@@ -215,6 +215,56 @@
   .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: baseline; }
   .footer-note { font-size: 16px; color: var(--sub); margin-top: 20px; text-align: center; }
 
+  /* 結果を画像で保存・共有 */
+  .btn-save-top { margin-top: 14px; }
+
+  /* 画像の保存用モームル（共有が使いないとき） */
+  .img-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(40, 30, 20, 0.6);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+  .img-modal[hidden] { display: none; }
+  .img-modal-box {
+    max-width: 520px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px 14px 18px;
+  }
+  .img-modal-lead {
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    margin: 0 0 12px;
+  }
+  .img-modal img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    -webkit-touch-callout: default;
+  }
+  .img-modal .btn-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 14px;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
   /* ボタン（サブ） */
   .btn-sub {
     display: block;
@@ -364,6 +414,8 @@
       <p class="result-sub" id="result-sub" hidden></p>
     </div>
 
+    <button id="btn-save-top" class="btn-sub btn-save btn-save-top" type="button">結果を画像で保存・共有</button>
+
     <h2>4つの傾向の点数（30点満点）</h2>
     <div class="card">
       <ul class="bars" id="bars"></ul>
@@ -385,9 +437,21 @@
 
     <button id="btn-explain-result" class="btn-sub" type="button">4タイプぜんぶの説明と付き合い方を見る</button>
 
+    <button id="btn-save-bottom" class="btn-sub btn-save" type="button">結果を画像で保存・共有</button>
+
     <p class="footer-note">楽しむための診断です。何度でもやり直せます。</p>
     <button id="btn-retry" class="btn-primary" type="button">もう一度やる</button>
   </section>
+
+  <!-- 画像の保存用モーダル -->
+  <div id="img-modal" class="img-modal" role="dialog" aria-modal="true" aria-labelledby="img-modal-lead" hidden>
+    <div class="img-modal-box">
+      <p class="img-modal-lead" id="img-modal-lead">画像を長押しして保存してください</p>
+      <img id="img-modal-img" alt="4タイプ傾向しらべの結果の画像">
+      <a id="img-modal-download" class="btn-download" download="4type-result.png">画像をダウンロード</a>
+      <button id="img-modal-close" class="btn-back" type="button">閉じる</button>
+    </div>
+  </div>
 
   <!-- 4タイプ説明画面 -->
   <section id="screen-explain" class="screen" aria-labelledby="explain-title">
@@ -920,6 +984,347 @@
 
     // 強い傾向のタイプ説明・付き合い方
     renderResultExtras(top);
+
+    // 結果画像を先に作っておく（保存・共有ボタン用）
+    lastResult = { scores: scores, top: top };
+    prepareResultImage();
+  }
+
+  // ---- 結果を画像にする（canvas で描く。外部ライブラリなし）
+  var IMG_W = 1080;
+  var IMG_FONT = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif';
+  var IMG_COLORS = { chumoku: "#e8813a", shirei: "#3b7dd8", hosoku: "#3aa37a", risou: "#9a63c9" };
+  var resultImage = null;   // { blob, file, url } 結果画面を出したときに先に作っておく
+  var lastResult = null;    // { scores, top }
+
+  // 日本語の折り返し（行頭に来てはいけない文字、行末に来てはいけない文字を避ける）
+  var NO_LINE_START = "、。，．）」』】〕〉》!?！？：；・ー〜ぁぃぅぇぉっゃゅょァィゥェォッャュョ";
+  var NO_LINE_END = "（「『【〔〈《";
+  // 文節に分ける（Intl.Segmenter の単語を、助詞・助動詞などとまとめる）
+  var ATTACH_WORDS = ["の","に","を","は","が","と","で","も","や","へ","より","から","まで","など","ない","なく","たい","た","て","だ","です","する","し","して","した","いる","ある","こと","もの","よう","な","ね","よ","ば","たり","だけ","けど","ので","のに","ます","ません","せん","ました","ください"];
+  function phraseUnits(text) {
+    var words;
+    try {
+      if (window.Intl && Intl.Segmenter) {
+        words = [];
+        var seg = new Intl.Segmenter("ja", { granularity: "word" });
+        var it = seg.segment(text)[Symbol.iterator]();
+        var n = it.next();
+        while (!n.done) { words.push(n.value.segment); n = it.next(); }
+      }
+    } catch (e) { words = null; }
+    if (!words) words = Array.from(text);
+    var units = [];
+    words.forEach(function (w) {
+      var prev = units.length ? units[units.length - 1] : "";
+      var attach = units.length && (
+        ATTACH_WORDS.indexOf(w) >= 0 ||
+        /^[、。，．）」』】〕〉》!?！？：；・ー〜]/.test(w) ||
+        /[（「『【〔〈《]$/.test(prev)
+      );
+      if (attach) units[units.length - 1] = prev + w;
+      else units.push(w);
+    });
+    return units;
+  }
+
+  function wrapText(ctx, text, maxWidth) {
+    var lines = [];
+    text.split("\n").forEach(function (para) {
+      var line = "";
+      phraseUnits(para).forEach(function (u) {
+        if (line !== "" && ctx.measureText(line + u).width > maxWidth) {
+          // 行頭・行末の禁則
+          if (NO_LINE_START.indexOf(u.charAt(0)) >= 0) { line += u; return; }
+          lines.push(line);
+          line = u;
+        } else {
+          line += u;
+        }
+      });
+      lines.push(line);
+    });
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function setFont(ctx, size, weight) {
+    ctx.font = (weight || "normal") + " " + size + "px " + IMG_FONT;
+  }
+
+  function todayText() {
+    var d = new Date();
+    return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+  }
+
+  // 結果画像を描いて canvas を返す
+  function drawResultImage(scores, top) {
+    var PAD = 60;            // 外側の余白
+    var CARD_PAD = 56;       // カード内の余白
+    var cardX = PAD, cardW = IMG_W - PAD * 2;
+    var innerX = cardX + CARD_PAD, innerW = cardW - CARD_PAD * 2;
+
+    // 測定用
+    var measure = document.createElement("canvas").getContext("2d");
+
+    // 見出し（画面と同じ文言）
+    var nameLines;
+    if (top.length === 4) {
+      nameLines = [joinNames(top.slice(0, 2), "・") + "・", joinNames(top.slice(2), "・")];
+    } else if (top.length === 2) {
+      nameLines = [TYPES[top[0]].name + "寄りの" + TYPES[top[1]].name];
+    } else {
+      nameLines = [joinNames(top, "・")];
+    }
+    var subText = top.length >= 3 ? top.length + "つとも同じ点数です" : "";
+    var nameSize = top.length >= 3 ? 84 : 104;
+
+    // 強い傾向の一行説明
+    var descItems = top.map(function (k) { return TYPES[k].oneline; });
+
+    // ---- 高さの計算
+    var y = 0;
+    var headerH = 200;
+    y += headerH;
+
+    // 結果カード
+    var resultCardTop = y;
+    var resultCardH = 70 + 60 + nameLines.length * (nameSize + 24) + (subText ? 70 : 0) + 40;
+    y += resultCardH + 40;
+
+    // 点数カード
+    var barsTop = y;
+    var barRowH = 150;
+    var barsCardH = 60 + 70 + ORDER.length * barRowH + 10;
+    y += barsCardH + 40;
+
+    // 一行説明カード
+    var descTop = y;
+    setFont(measure, 40);
+    var descLines = descItems.map(function (t) { return wrapText(measure, t, innerW - 40); });
+    var descCardH = 60 + 70;
+    descLines.forEach(function (ls, i) { descCardH += (top.length > 1 ? 60 : 0) + ls.length * 64 + 24; });
+    descCardH += 16;
+    y += descCardH + 50;
+
+    // 日付・注意書き
+    setFont(measure, 34);
+    var disc = "楽しむための診断です。本人（岡田さん）による公式の診断ではありません";
+    var discLines = wrapText(measure, disc, IMG_W - PAD * 2);
+    y += 56 + discLines.length * 52 + 60;
+
+    var IMG_H = Math.ceil(y);
+
+    // ---- 描画
+    var canvas = document.createElement("canvas");
+    canvas.width = IMG_W;
+    canvas.height = IMG_H;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff8f1";
+    ctx.fillRect(0, 0, IMG_W, IMG_H);
+    ctx.textBaseline = "alphabetic";
+
+    // ヘッダー
+    ctx.fillStyle = "#e8813a";
+    ctx.fillRect(0, 0, IMG_W, headerH);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    setFont(ctx, 64, "bold");
+    ctx.fillText("4タイプ傾向しらべ（おうち用）", IMG_W / 2, 125);
+
+    // 結果カード
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, cardX, resultCardTop, cardW, resultCardH, 36);
+    ctx.fill();
+    ctx.strokeStyle = "#eadfd3";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    var ty = resultCardTop + 70 + 44;
+    ctx.fillStyle = "#4a3f35";
+    setFont(ctx, 50, "600");
+    ctx.fillText("いちばん強い傾向：", IMG_W / 2, ty);
+    ty += 20;
+    ctx.fillStyle = "#2b2b2b";
+    setFont(ctx, nameSize, "bold");
+    nameLines.forEach(function (ln) {
+      ty += nameSize + 4;
+      ctx.fillText(ln, IMG_W / 2, ty);
+      ty += 20;
+    });
+    if (subText) {
+      ty += 50;
+      ctx.fillStyle = "#5a5a5a";
+      setFont(ctx, 46);
+      ctx.fillText(subText, IMG_W / 2, ty);
+    }
+
+    // 点数カード
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, cardX, barsTop, cardW, barsCardH, 36);
+    ctx.fill();
+    ctx.strokeStyle = "#eadfd3";
+    ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#2b2b2b";
+    setFont(ctx, 50, "bold");
+    ctx.fillText("4つの傾向の点数（30点満点）", innerX, barsTop + 60 + 50);
+    var by = barsTop + 60 + 70;
+    ORDER.forEach(function (k) {
+      var isTop = top.indexOf(k) >= 0;
+      // ラベルと点数
+      ctx.fillStyle = IMG_COLORS[k];
+      ctx.beginPath();
+      ctx.arc(innerX + 18, by + 44, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#2b2b2b";
+      setFont(ctx, 48, "bold");
+      ctx.fillText(TYPES[k].name + (isTop ? " ★" : ""), innerX + 56, by + 60);
+      ctx.textAlign = "right";
+      ctx.fillText(scores[k] + " / " + MAX_PER_TYPE, innerX + innerW, by + 60);
+      ctx.textAlign = "left";
+      // 棒
+      var trackY = by + 84, trackH = 40;
+      ctx.fillStyle = "#f0e4d8";
+      roundRect(ctx, innerX, trackY, innerW, trackH, trackH / 2);
+      ctx.fill();
+      var w = innerW * scores[k] / MAX_PER_TYPE;
+      if (w > 0) {
+        ctx.fillStyle = IMG_COLORS[k];
+        roundRect(ctx, innerX, trackY, w, trackH, trackH / 2);
+        ctx.fill();
+      }
+      by += barRowH;
+    });
+
+    // 一行説明カード
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, cardX, descTop, cardW, descCardH, 36);
+    ctx.fill();
+    ctx.strokeStyle = "#eadfd3";
+    ctx.stroke();
+    ctx.fillStyle = "#2b2b2b";
+    setFont(ctx, 50, "bold");
+    ctx.fillText(top.length === 1 ? "強い傾向のタイプ" : "強い傾向のタイプ（同じ点数）", innerX, descTop + 60 + 50);
+    var dy = descTop + 60 + 70;
+    top.forEach(function (k, i) {
+      if (top.length > 1) {
+        ctx.fillStyle = IMG_COLORS[k];
+        ctx.fillRect(innerX, dy + 6, 12, 48);
+        ctx.fillStyle = "#2b2b2b";
+        setFont(ctx, 44, "bold");
+        ctx.fillText(TYPES[k].name, innerX + 32, dy + 48);
+        dy += 60;
+      }
+      ctx.fillStyle = "#2b2b2b";
+      setFont(ctx, 40);
+      descLines[i].forEach(function (ln) {
+        dy += 64;
+        ctx.fillText(ln, innerX + (top.length > 1 ? 32 : 0), dy - 14);
+      });
+      dy += 24;
+    });
+
+    // 日付・注意書き
+    var fy = descTop + descCardH + 50;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#5a5a5a";
+    setFont(ctx, 36);
+    fy += 40;
+    ctx.fillText(todayText(), IMG_W / 2, fy);
+    setFont(ctx, 34);
+    discLines.forEach(function (ln) {
+      fy += 52;
+      ctx.fillText(ln, IMG_W / 2, fy);
+    });
+    return canvas;
+  }
+
+  // dataURL を Blob にする（同期。ユーザー操作の直後に共有を呼ぶため）
+  function dataURLToBlob(dataURL) {
+    var parts = dataURL.split(",");
+    var mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
+    var bin = atob(parts[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  function clearResultImage() {
+    if (resultImage && resultImage.url) {
+      try { URL.revokeObjectURL(resultImage.url); } catch (e) {}
+    }
+    resultImage = null;
+  }
+
+  // 結果画面を出したときに、画像（PNG）を先に作っておく
+  function prepareResultImage() {
+    clearResultImage();
+    if (!lastResult) return;
+    try {
+      var canvas = drawResultImage(lastResult.scores, lastResult.top);
+      var blob = dataURLToBlob(canvas.toDataURL("image/png"));
+      var file = null;
+      try { file = new File([blob], "4type-result.png", { type: "image/png" }); } catch (e) { file = null; }
+      var url = "";
+      try { url = URL.createObjectURL(blob); } catch (e) { url = canvas.toDataURL("image/png"); }
+      resultImage = { blob: blob, file: file, url: url };
+    } catch (e) {
+      resultImage = null;
+    }
+  }
+
+  function openImageModal() {
+    if (!resultImage) prepareResultImage();
+    if (!resultImage) return;
+    $("img-modal-img").src = resultImage.url;
+    var a = $("img-modal-download");
+    a.href = resultImage.url;
+    a.setAttribute("download", "4type-result.png");
+    $("img-modal").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("img-modal-close").focus();
+  }
+  function closeImageModal() {
+    $("img-modal").hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  // クリック（ユーザー操作）の中で、すぐに共有を呼ぶ
+  function onSaveImageClick() {
+    if (!resultImage) prepareResultImage();
+    if (!resultImage) return;
+    var file = resultImage.file;
+    var canShareFiles = false;
+    try {
+      canShareFiles = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+    } catch (e) { canShareFiles = false; }
+    if (canShareFiles) {
+      var p;
+      try {
+        p = navigator.share({ files: [file], title: "4タイプ傾向しらべの結果" });
+      } catch (e) {
+        openImageModal();
+        return;
+      }
+      if (p && p.catch) {
+        p.catch(function (err) {
+          if (err && err.name === "AbortError") return;  // ユーザーが閉じただけ
+          openImageModal();
+        });
+      }
+      return;
+    }
+    openImageModal();
   }
 
   // イベント
@@ -930,6 +1335,11 @@
   $("btn-explain-result").addEventListener("click", function () { openExplain("result"); });
   $("btn-explain-back").addEventListener("click", closeExplain);
   $("btn-explain-back-top").addEventListener("click", closeExplain);
+  $("btn-save-top").addEventListener("click", onSaveImageClick);
+  $("btn-save-bottom").addEventListener("click", onSaveImageClick);
+  $("img-modal-close").addEventListener("click", closeImageModal);
+  $("img-modal").addEventListener("click", function (e) { if (e.target === $("img-modal")) closeImageModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("img-modal").hidden) closeImageModal(); });
   buildExplainScreen();
   var answerBtns = document.querySelectorAll(".answer");
   for (var i = 0; i < answerBtns.length; i++) {
