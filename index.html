@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>4タイプ傾向しらべ（おうち用）</title>
+<!--
+  4タイプの定義（Grokが公開情報をもとに自分の言葉でまとめたもの。原文は写していません）
+  ・注目型：まわりの人に認めてもらい、気持ちを通わせたい思いが強い。場を盛り上げ、人とのつながりに喜びを感じる。
+  ・司令型：勝負や成果にこだわり、目に見える結果や上下のけじめを大事にする。目標に向かって努力するのが得意。
+  ・法則型：物事の仕組みや理由を自分なりに理解したい。一歩引いてよく観察し、納得できる根拠を求める。
+  ・理想型：自分の中にある理想やこだわりを貫きたい。結果より取り組み方や筋の通し方を大事にする。
+
+  答え方：とてもそう＝3点、ややそう＝2点、あまり＝1点、ちがう＝0点。1タイプ10問なので、各タイプ最大30点。
+  保存・外部通信は一切しません。
+-->
+<style>
+  :root {
+    --bg: #fff8f1;
+    --card: #ffffff;
+    --text: #2b2b2b;
+    --sub: #5a5a5a;
+    --accent: #e8813a;
+    --accent-dark: #c9661f;
+    --line: #eadfd3;
+    --chumoku: #e8813a;
+    --shirei:  #3b7dd8;
+    --hosoku:  #3aa37a;
+    --risou:   #9a63c9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  h1 { font-size: 26px; line-height: 1.4; margin: 8px 0 16px; text-align: center; }
+  h2 { font-size: 20px; margin: 24px 0 10px; }
+  .lead { font-size: 17px; margin: 0 0 14px; }
+  .note {
+    background: #fff1e3;
+    border: 1px solid #f2d3b5;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 16px;
+    margin: 16px 0;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  button {
+    font-family: inherit;
+    font-size: 18px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn-primary {
+    display: block;
+    width: 100%;
+    min-height: 60px;
+    border: none;
+    border-radius: 16px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 24px;
+    box-shadow: 0 4px 0 var(--accent-dark);
+  }
+  .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-dark); }
+
+  /* 質問画面 */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .progress-text {
+    font-size: 20px;
+    font-weight: 700;
+    min-width: 64px;
+    white-space: nowrap;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 14px;
+    background: #f0e4d8;
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 7px;
+    transition: width .2s ease;
+  }
+  .q-label { font-size: 16px; color: var(--sub); margin: 0 0 6px; }
+  .q-text {
+    word-break: auto-phrase;
+    line-break: strict;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin: 0;
+  }
+  .answers {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .answer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 18px;
+    border: 2px solid #e3d3c3;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .answer .pts { font-size: 16px; color: var(--sub); font-weight: 400; }
+  .answer:active { background: #fff1e3; }
+  .answer.selected {
+    border-color: var(--accent);
+    background: #fff1e3;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .btn-back {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 22px;
+    border: 2px solid #d8c8b8;
+    border-radius: 14px;
+    background: transparent;
+    color: #5a4a3c;
+    font-size: 17px;
+  }
+  .btn-back:disabled { cursor: default; }
+
+  /* 結果画面 */
+  .result-top { text-align: center; padding: 20px 14px; }
+  .result-title .prefix { display: block; font-size: 19px; font-weight: 600; color: #4a3f35; margin-bottom: 2px; }
+  .result-title {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin: 4px 0 0;
+  }
+  .result-sub { font-size: 17px; margin: 10px 0 0; color: var(--sub); }
+  .bars { list-style: none; padding: 0; margin: 0; }
+  .bars li { margin: 0 0 14px; }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 24px;
+    background: #f0e4d8;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; width: 0%; border-radius: 12px; transition: width .4s ease; }
+  .t-chumoku { background: var(--chumoku); }
+  .t-shirei  { background: var(--shirei); }
+  .t-hosoku  { background: var(--hosoku); }
+  .t-risou   { background: var(--risou); }
+  .detail {
+    border-left: 6px solid var(--line);
+    padding: 4px 0 4px 12px;
+    margin: 0 0 18px;
+  }
+  .detail.t-chumoku, .detail.t-shirei, .detail.t-hosoku, .detail.t-risou { background: transparent; }
+  .detail.t-chumoku { border-left-color: var(--chumoku); }
+  .detail.t-shirei  { border-left-color: var(--shirei); }
+  .detail.t-hosoku  { border-left-color: var(--hosoku); }
+  .detail.t-risou   { border-left-color: var(--risou); }
+  .detail h3 { font-size: 19px; margin: 0 0 6px; }
+  .detail p { margin: 0 0 6px; font-size: 17px; }
+  .oneline { list-style: none; padding: 0; margin: 0; }
+  .oneline li {
+    padding: 10px 0 10px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 16px;
+  }
+  .oneline li:last-child { border-bottom: none; }
+  .oneline li b { margin-right: 6px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: baseline; }
+  .footer-note { font-size: 16px; color: var(--sub); margin-top: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 最初の画面 -->
+  <section id="screen-start" class="screen active" aria-labelledby="start-title">
+    <h1 id="start-title">4タイプ傾向しらべ<br>（おうち用）</h1>
+    <div class="card">
+      <p class="lead">人の「うれしい」と感じる理由は、人によってちがいます。</p>
+      <p class="lead">40個の質問に答えると、<strong>注目型・司令型・法則型・理想型</strong>の4つの傾向が、それぞれどのくらい強いかがわかります。</p>
+      <p class="lead">かかる時間は3分くらいです。</p>
+    </div>
+    <div class="note">
+      楽しむための診断です。本人（岡田さん）による公式の診断ではありません。
+    </div>
+    <button id="btn-start" class="btn-primary" type="button">はじめる</button>
+  </section>
+
+  <!-- 質問画面 -->
+  <section id="screen-quiz" class="screen" aria-labelledby="q-text">
+    <div class="progress-row">
+      <div class="progress-text" id="progress-text" aria-live="polite">1/40</div>
+      <div class="progress-bar" role="progressbar" aria-valuemin="1" aria-valuemax="40" aria-valuenow="1" id="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="q-label">自分にどのくらいあてはまる？</p>
+      <p class="q-text" id="q-text"></p>
+    </div>
+    <div class="answers" id="answers">
+      <button class="answer" type="button" data-score="3"><span>とてもそう</span><span class="pts">3点</span></button>
+      <button class="answer" type="button" data-score="2"><span>ややそう</span><span class="pts">2点</span></button>
+      <button class="answer" type="button" data-score="1"><span>あまり</span><span class="pts">1点</span></button>
+      <button class="answer" type="button" data-score="0"><span>ちがう</span><span class="pts">0点</span></button>
+    </div>
+    <button id="btn-back" class="btn-back" type="button">← 前の問題にもどる</button>
+  </section>
+
+  <!-- 結果画面 -->
+  <section id="screen-result" class="screen" aria-labelledby="result-title">
+    <div class="card result-top">
+      <p class="result-title" id="result-title"><span class="prefix">いちばん強い傾向：</span><span id="result-name"></span></p>
+      <p class="result-sub" id="result-sub" hidden></p>
+    </div>
+
+    <h2>4つの傾向の点数（30点満点）</h2>
+    <div class="card">
+      <ul class="bars" id="bars"></ul>
+    </div>
+
+    <h2 id="detail-heading">強い傾向について</h2>
+    <div class="card" id="details"></div>
+
+    <h2>4タイプの一行説明</h2>
+    <div class="card">
+      <ul class="oneline" id="oneline"></ul>
+    </div>
+
+    <p class="footer-note">楽しむための診断です。何度でもやり直せます。</p>
+    <button id="btn-retry" class="btn-primary" type="button">もう一度やる</button>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // 表示順（同点のときの並び順にも使う）
+  var ORDER = ["chumoku", "shirei", "hosoku", "risou"];
+
+  // 4タイプの定義・一行説明・解説（すべてGrokが公開情報をもとに自分の言葉で書いたもの）
+  var TYPES = {
+    chumoku: {
+      name: "注目型",
+      oneline: "まわりの人に認めてもらい、気持ちを通わせたい思いが強い。場を盛り上げ、人とのつながりに喜びを感じる。",
+      good: "まわりの空気を明るくして、人とのつながりを育てるのが得意です。",
+      tips: "気持ちを込めて感謝やほめ言葉を伝え、話をちゃんと聞いてあげると、うれしく受け取ってもらえます。"
+    },
+    shirei: {
+      name: "司令型",
+      oneline: "勝負や成果にこだわり、目に見える結果や上下のけじめを大事にする。目標に向かって努力するのが得意。",
+      good: "目標を決めて、最後までやり切り、結果を出すのが得意です。",
+      tips: "結論や目標をはっきり伝え、出した成果や努力を具体的に認めると、気持ちよく力を発揮してくれます。"
+    },
+    hosoku: {
+      name: "法則型",
+      oneline: "物事の仕組みや理由を自分なりに理解したい。一歩引いてよく観察し、納得できる根拠を求める。",
+      good: "物事の仕組みや原因を見つけ、すじ道を立てて考えるのが得意です。",
+      tips: "なぜそうするのかという理由や手順をていねいに伝え、相手のペースや距離を大切にすると、安心して付き合えます。"
+    },
+    risou: {
+      name: "理想型",
+      oneline: "自分の中にある理想やこだわりを貫きたい。結果より取り組み方や筋の通し方を大事にする。",
+      good: "自分の信じることにていねいに向き合い、こだわりを形にするのが得意です。",
+      tips: "その人が大事にしている考えやこだわりを、まず分かろうとする姿勢で聞くと、心を開いてもらいやすくなります。"
+    }
+  };
+
+  // 質問40問（1タイプ10問）。学校でも職場でも当てはまる場面で、Grokが新しく書いたもの。
+  var QUESTIONS = [
+    { type: "chumoku", text: "みんなの前で発表したり、場を盛り上げたりするのが好きだ。" },
+    { type: "chumoku", text: "がんばったことを「すごいね」「助かったよ」と言われると、とてもうれしい。" },
+    { type: "chumoku", text: "グループの中で、ひとりだけ外されている人がいると気になる。" },
+    { type: "chumoku", text: "楽しかったことやうれしかったことを、だれかに話したくなる。" },
+    { type: "chumoku", text: "だれかに相談されたり、たよられたりすると、うれしくなる。" },
+    { type: "chumoku", text: "まわりに元気のない人がいると、自分まで落ちこんでしまう。" },
+    { type: "chumoku", text: "みんなから「いないと困る人」と思われたい。" },
+    { type: "chumoku", text: "楽しい集まりやイベントの計画を立てて、みんなをさそうのが好きだ。" },
+    { type: "chumoku", text: "みんなとおしゃべりしたり、いっしょに何かをしたりする時間が好きだ。" },
+    { type: "chumoku", text: "会話の中で、自分の話にみんなが笑ってくれるとうれしい。" },
+
+    { type: "shirei",  text: "テストや試合、勝負ごとでは、勝ちたい気持ちが強い。" },
+    { type: "shirei",  text: "目標や順位がはっきりしていると、やる気が出る。" },
+    { type: "shirei",  text: "グループの中で、自分がまとめ役になって進めたいと思う。" },
+    { type: "shirei",  text: "先輩・後輩や上司・部下など、立場のけじめは大切だと思う。" },
+    { type: "shirei", text: "きのうの自分より、きょうの自分のほうができるようになりたい。" },
+    { type: "shirei", text: "係やグループの仕事で、だれが何を担当するかを、はっきり決めておきたい。" },
+    { type: "shirei", text: "失敗しても、次はどうすれば勝てるかを考えて、すぐ動き出すほうだ。" },
+    { type: "shirei", text: "むずかしい課題に、自分から挑戦したくなる。" },
+    { type: "shirei", text: "がんばった分だけ、結果や評価ではっきり報われたい。" },
+    { type: "shirei", text: "決めたことが、自分の思ったとおりに進まないと、くやしい。" },
+
+    { type: "hosoku",  text: "何かをするとき、「なぜそうするのか」という理由がわかると安心する。" },
+    { type: "hosoku",  text: "うまくいったときも失敗したときも、その原因を考えてみたくなる。" },
+    { type: "hosoku",  text: "物事のしくみやルールを、自分なりに整理して理解するのが好きだ。" },
+    { type: "hosoku",  text: "グループで決めた予定が、だれかの気分で急に変わると困る。" },
+    { type: "hosoku", text: "答えをすぐに出すより、いろいろな可能性を並べて比べてみたい。" },
+    { type: "hosoku", text: "お店や行き方、勉強のやり方など、自分のいつものパターンがある。" },
+    { type: "hosoku", text: "うわさや思いこみより、自分で確かめたことを信じたい。" },
+    { type: "hosoku", text: "ルールや約束は、みんなに同じように当てはまるべきだと思う。" },
+    { type: "hosoku", text: "人の行動を見ていて、「この人はこういうときにこうする」と気づくことがある。" },
+    { type: "hosoku", text: "自分なりの考えを持っていても、あとで新しいことがわかれば、考えを変えられる。" },
+
+    { type: "risou",   text: "結果がどうであれ、自分のやり方に納得できることのほうが大切だ。" },
+    { type: "risou",   text: "「ここはこうあるべきだ」という、自分の中の基準やこだわりがある。" },
+    { type: "risou",   text: "みんながそうしているから、という理由だけでは、やりたくないことがある。" },
+    { type: "risou",   text: "自分の考えやこだわりを、わかってくれる人がいるとうれしい。" },
+    { type: "risou", text: "ていねいに作った物や、美しいと思う物に心を動かされる。" },
+    { type: "risou", text: "作品や発表を作るとき、細かいところまで自分の思うとおりに仕上げたい。" },
+    { type: "risou", text: "お金や人気よりも、自分が「これは本物だ」と思えるものを選びたい。" },
+    { type: "risou", text: "「正しくない」と思うことには、まわりと意見がちがっても言いたくなる。" },
+    { type: "risou", text: "一つのことを、とことん深くつきつめて考えるのが好きだ。" },
+    { type: "risou", text: "はやりのものより、自分が心から好きだと思えるものを大切にしたい。" },
+  ];
+
+  var MAX_PER_TYPE = 30;
+
+  // 状態（メモリ上だけ。保存しない）
+  var order = [];      // 出題順（QUESTIONS のインデックス）
+  var answers = [];    // 各出題位置の回答（0〜3）。未回答は null
+  var pos = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = {
+    start: $("screen-start"),
+    quiz: $("screen-quiz"),
+    result: $("screen-result")
+  };
+
+  function show(name) {
+    Object.keys(screens).forEach(function (k) {
+      screens[k].classList.toggle("active", k === name);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function startQuiz() {
+    order = shuffle(QUESTIONS.map(function (_, i) { return i; }));
+    answers = QUESTIONS.map(function () { return null; });
+    pos = 0;
+    renderQuestion();
+    show("quiz");
+  }
+
+  function renderQuestion() {
+    var q = QUESTIONS[order[pos]];
+    var total = QUESTIONS.length;
+    $("q-text").textContent = q.text;
+    $("progress-text").textContent = (pos + 1) + "/" + total;
+    $("progress-fill").style.width = ((pos + 1) / total * 100) + "%";
+    $("progress-bar").setAttribute("aria-valuenow", String(pos + 1));
+
+    var btns = document.querySelectorAll(".answer");
+    for (var i = 0; i < btns.length; i++) {
+      var s = Number(btns[i].getAttribute("data-score"));
+      btns[i].classList.toggle("selected", answers[pos] === s);
+    }
+    $("btn-back").disabled = (pos === 0);
+    $("btn-back").style.opacity = (pos === 0) ? "0.45" : "1";
+  }
+
+  function answer(score) {
+    answers[pos] = score;
+    if (pos < QUESTIONS.length - 1) {
+      pos++;
+      renderQuestion();
+    } else {
+      renderResult();
+      show("result");
+    }
+  }
+
+  function goBack() {
+    if (pos > 0) {
+      pos--;
+      renderQuestion();
+    }
+  }
+
+  function calcScores() {
+    var scores = { chumoku: 0, shirei: 0, hosoku: 0, risou: 0 };
+    for (var i = 0; i < order.length; i++) {
+      var q = QUESTIONS[order[i]];
+      scores[q.type] += (answers[i] === null ? 0 : answers[i]);
+    }
+    return scores;
+  }
+
+  // 1位（最高点）のタイプを、表示順で返す
+  function topTypes(scores) {
+    var max = Math.max.apply(null, ORDER.map(function (k) { return scores[k]; }));
+    return ORDER.filter(function (k) { return scores[k] === max; });
+  }
+
+  function joinNames(keys, sep) {
+    return keys.map(function (k) { return TYPES[k].name; }).join(sep);
+  }
+
+  function renderResult() {
+    var scores = calcScores();
+    var top = topTypes(scores);
+    var title = $("result-name");
+    var sub = $("result-sub");
+    sub.hidden = true;
+    sub.textContent = "";
+
+    if (top.length === 1) {
+      // 「いちばん強い傾向：○○型」
+      title.textContent = TYPES[top[0]].name;
+    } else if (top.length === 2) {
+      // 同点で1位が2つ：「○○型寄りの△△型」
+      // 表示順（注目型→司令型→法則型→理想型）で先に来る方を「寄り」、後に来る方を後ろに置く。
+      title.textContent = TYPES[top[0]].name + "寄りの" + TYPES[top[1]].name;
+    } else {
+      // 1位が3つ以上：「いちばん強い傾向：注目型・司令型・法則型（3つ同じ点数）」
+      // 4つ同点のときは、2つずつで改行して読みやすくする
+      if (top.length === 4) {
+        title.innerHTML = "";
+        title.appendChild(document.createTextNode(joinNames(top.slice(0, 2), "・") + "・"));
+        title.appendChild(document.createElement("br"));
+        title.appendChild(document.createTextNode(joinNames(top.slice(2), "・")));
+      } else {
+        title.textContent = joinNames(top, "・");
+      }
+      title.style.fontSize = top.length >= 4 ? "26px" : "28px";
+      sub.hidden = false;
+      sub.textContent = top.length + "つとも同じ点数です";
+    }
+    if (top.length <= 2) { title.style.fontSize = ""; }
+
+    // 横棒グラフ
+    var bars = $("bars");
+    bars.innerHTML = "";
+    ORDER.forEach(function (k) {
+      var li = document.createElement("li");
+      var head = document.createElement("div");
+      head.className = "bar-head";
+      var label = document.createElement("span");
+      label.innerHTML = '<span class="dot t-' + k + '"></span>';
+      label.appendChild(document.createTextNode(TYPES[k].name + (top.indexOf(k) >= 0 ? " ★" : "")));
+      var val = document.createElement("span");
+      val.textContent = scores[k] + "点";
+      head.appendChild(label);
+      head.appendChild(val);
+      var track = document.createElement("div");
+      track.className = "bar-track";
+      var fill = document.createElement("div");
+      fill.className = "bar-fill t-" + k;
+      fill.style.width = (scores[k] / MAX_PER_TYPE * 100) + "%";
+      track.appendChild(fill);
+      li.appendChild(head);
+      li.appendChild(track);
+      bars.appendChild(li);
+    });
+
+    // 強い傾向の解説
+    $("detail-heading").textContent = top.length === 1 ? "強い傾向について" : "強い傾向について（同じ点数のタイプ）";
+    var details = $("details");
+    details.innerHTML = "";
+    top.forEach(function (k) {
+      var d = document.createElement("div");
+      d.className = "detail t-" + k;
+      var h = document.createElement("h3");
+      h.textContent = TYPES[k].name;
+      var p1 = document.createElement("p");
+      p1.innerHTML = "<b>得意なこと：</b>";
+      p1.appendChild(document.createTextNode(TYPES[k].good));
+      var p2 = document.createElement("p");
+      p2.innerHTML = "<b>うまく付き合うコツ：</b>";
+      p2.appendChild(document.createTextNode(TYPES[k].tips));
+      d.appendChild(h); d.appendChild(p1); d.appendChild(p2);
+      details.appendChild(d);
+    });
+
+    // 4タイプの一行説明
+    var oneline = $("oneline");
+    oneline.innerHTML = "";
+    ORDER.forEach(function (k) {
+      var li = document.createElement("li");
+      var b = document.createElement("b");
+      b.innerHTML = '<span class="dot t-' + k + '"></span>';
+      b.appendChild(document.createTextNode(TYPES[k].name));
+      li.appendChild(b);
+      li.appendChild(document.createTextNode(TYPES[k].oneline));
+      oneline.appendChild(li);
+    });
+  }
+
+  // イベント
+  $("btn-start").addEventListener("click", startQuiz);
+  $("btn-back").addEventListener("click", goBack);
+  $("btn-retry").addEventListener("click", function () { show("start"); });
+  var answerBtns = document.querySelectorAll(".answer");
+  for (var i = 0; i < answerBtns.length; i++) {
+    (function (btn) {
+      btn.addEventListener("click", function () {
+        answer(Number(btn.getAttribute("data-score")));
+      });
+    })(answerBtns[i]);
+  }
+})();
+</script>
+</body>
+</html>
