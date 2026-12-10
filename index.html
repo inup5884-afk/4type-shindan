@@ -214,6 +214,108 @@
   .oneline li b { margin-right: 6px; }
   .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: baseline; }
   .footer-note { font-size: 16px; color: var(--sub); margin-top: 20px; text-align: center; }
+
+  /* ボタン（サブ） */
+  .btn-sub {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--accent-dark);
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .btn-sub:active { background: #fff1e3; }
+  .btn-top { margin-top: 22px; }
+
+  /* タイプ説明 */
+  .type-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0 6px;
+  }
+  .type-nav button {
+    min-height: 48px;
+    border: 2px solid var(--line);
+    border-left-width: 8px;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .type-nav button.nav-relate { grid-column: 1 / -1; border-left-width: 2px; }
+  .bl-chumoku { border-left-color: var(--chumoku) !important; }
+  .bl-shirei  { border-left-color: var(--shirei)  !important; }
+  .bl-hosoku  { border-left-color: var(--hosoku)  !important; }
+  .bl-risou   { border-left-color: var(--risou)   !important; }
+
+  .type-card, .tip, .relate-block > h3, .note, .lead, .detail, .oneline li {
+    word-break: auto-phrase;
+    line-break: strict;
+  }
+.type-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 8px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 16px 10px;
+    margin: 18px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .type-card h2.type-name { font-size: 22px; margin: 0 0 4px; }
+  .type-card .catch { font-size: 17px; font-weight: 700; color: #4a3f35; margin: 0 0 6px; }
+  .badge {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 999px;
+    padding: 1px 12px;
+    margin: 0 0 8px 8px;
+    vertical-align: 3px;
+  }
+  .badge.t-chumoku { background: var(--chumoku); }
+  .badge.t-shirei  { background: var(--shirei); }
+  .badge.t-hosoku  { background: var(--hosoku); }
+  .badge.t-risou   { background: var(--risou); }
+  .attrs { margin: 0; }
+  .attrs dt {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #5a4a3c;
+    background: #f6ece2;
+    border-radius: 8px;
+    padding: 0 10px;
+    margin-top: 10px;
+  }
+  .attrs dd { margin: 4px 0 6px; font-size: 17px; }
+
+  /* 付き合い方 */
+  .relate-block { margin: 22px 0; }
+  .relate-block > h3 {
+    font-size: 20px;
+    margin: 0 0 10px;
+    padding-left: 12px;
+    border-left: 8px solid var(--line);
+  }
+  .tip {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 0 0 12px;
+  }
+  .tip h4 { font-size: 18px; margin: 0 0 6px; }
+  .tip p { font-size: 17px; margin: 0 0 6px; }
+  .tip p.care { color: #5a4a3c; margin-bottom: 0; }
+  .relate-self { font-size: 16px; color: var(--sub); margin: 0; }
 </style>
 </head>
 <body>
@@ -231,6 +333,7 @@
       楽しむための診断です。本人（岡田さん）による公式の診断ではありません。
     </div>
     <button id="btn-start" class="btn-primary" type="button">はじめる</button>
+    <button id="btn-explain-start" class="btn-sub" type="button">4タイプの説明を見る</button>
   </section>
 
   <!-- 質問画面 -->
@@ -274,8 +377,35 @@
       <ul class="oneline" id="oneline"></ul>
     </div>
 
+    <h2 id="top-explain-heading">強い傾向のタイプ説明</h2>
+    <div id="top-explain"></div>
+
+    <h2 id="top-relate-heading">ほかのタイプと付き合うコツ</h2>
+    <div id="top-relate"></div>
+
+    <button id="btn-explain-result" class="btn-sub" type="button">4タイプぜんぶの説明と付き合い方を見る</button>
+
     <p class="footer-note">楽しむための診断です。何度でもやり直せます。</p>
     <button id="btn-retry" class="btn-primary" type="button">もう一度やる</button>
+  </section>
+
+  <!-- 4タイプ説明画面 -->
+  <section id="screen-explain" class="screen" aria-labelledby="explain-title">
+    <h1 id="explain-title">4タイプの説明</h1>
+    <button id="btn-explain-back-top" class="btn-back btn-top" type="button" style="margin-top:0;margin-bottom:16px;">← もどる</button>
+    <div class="note">
+      だれの中にも、4つの傾向が少しずつあります。どれか一つに決まるわけではなく、場面によって強く出る傾向がちがうこともあります。人を決めつけるためではなく、おたがいを知るヒントとしてお使いください。
+    </div>
+    <div class="type-nav" id="type-nav" aria-label="見たいところへ移動"></div>
+
+    <div id="explain-types"></div>
+
+    <h2 id="relate-all">ほかのタイプとの付き合い方</h2>
+    <p class="lead">同じ言葉でも、うれしい受け取り方は人によってちがいます。相手のタイプごとに、話し方や接し方のヒントをまとめました。</p>
+    <div id="explain-relate"></div>
+
+    <p class="footer-note">楽しむための診断です。本人（岡田さん）による公式の診断ではありません。</p>
+    <button id="btn-explain-back" class="btn-back" type="button">← もどる</button>
   </section>
 
 </main>
@@ -312,6 +442,110 @@
       oneline: "自分の中にある理想やこだわりを貫きたい。結果より取り組み方や筋の通し方を大事にする。",
       good: "自分の信じることにていねいに向き合い、こだわりを形にするのが得意です。",
       tips: "その人が大事にしている考えやこだわりを、まず分かろうとする姿勢で聞くと、心を開いてもらいやすくなります。"
+    }
+  };
+
+  // 4タイプ説明と付き合い方の文章（すべてGrokが公開情報をもとに自分の言葉で書いたもの。原文は写していません）
+  var EXPLAIN = {
+    chumoku: {
+      catch: "認められたい・つながりたい",
+      rows: [
+        ["いちばんの願い", "まわりの人に認めてもらい、気持ちを通わせてつながっていたい。"],
+        ["得意なこと", "場の空気を明るくして、みんなを巻き込んだり、人と人をつないだりすること。"],
+        ["苦手になりやすいこと", "反応がなかったり、ひとりだけ外されたりする場面。さみしくなりやすいです。"],
+        ["うれしいこと", "がんばりを見てもらって、「すごいね」「助かったよ」と気持ちを込めて言われること。"],
+        ["ちょっとつらいこと", "無視されたり、話をちゃんと聞いてもらえなかったりすること。"]
+      ]
+    },
+    shirei: {
+      catch: "勝ちたい・結果を出したい",
+      rows: [
+        ["いちばんの願い", "勝負に勝ちたい。目標に向かって、目に見える成果を出したい。"],
+        ["得意なこと", "目標を決めて努力し、最後までやり切って結果を出すこと。みんなをまとめて前に進めること。"],
+        ["苦手になりやすいこと", "目標があいまいなまま進むことや、がんばりが結果に結びつかないこと。"],
+        ["うれしいこと", "出した結果や努力を、具体的にはっきり認めてもらえること。"],
+        ["ちょっとつらいこと", "決めたことが思いどおりに進まないことや、がんばりを評価してもらえないこと。"]
+      ]
+    },
+    hosoku: {
+      catch: "仕組みや理由を知りたい",
+      rows: [
+        ["いちばんの願い", "物事の仕組みや理由を、自分なりに理解したい。"],
+        ["得意なこと", "一歩引いてよく観察し、原因や手順を整理して、すじ道を立てて考えること。"],
+        ["苦手になりやすいこと", "理由がわからないまま急かされることや、決めた予定が気分で急に変わること。"],
+        ["うれしいこと", "「なぜそうなるのか」がわかったとき。理由や手順をていねいに教えてもらえたとき。"],
+        ["ちょっとつらいこと", "今なにが起きているのかわからないまま、話が進んでしまうこと。"]
+      ]
+    },
+    risou: {
+      catch: "理想や筋を大事にしたい",
+      rows: [
+        ["いちばんの願い", "自分の中にある理想やこだわりを貫きたい。結果より、取り組み方や筋の通し方を大事にしたい。"],
+        ["得意なこと", "自分の信じることにていねいに向き合い、こだわりを形にすること。"],
+        ["苦手になりやすいこと", "中途半端なやり方や、その場しのぎで筋の通らない進め方。"],
+        ["うれしいこと", "自分の考えやこだわりを、わかろうとしてもらえること。"],
+        ["ちょっとつらいこと", "大事にしている考えを、わかってもらえないことや、軽くあつかわれること。"]
+      ]
+    }
+  };
+
+  // RELATE[自分][相手] = { tip: コツ, care: 気をつけたいこと }
+  var RELATE = {
+    chumoku: {
+      shirei: {
+        tip: "はじめに結論や目標を伝えて、出した結果や努力を具体的にほめると、話がスムーズに進みます。",
+        care: "気持ちの話だけで長くなると、相手は「それで、どうするの？」と感じることがあります。"
+      },
+      hosoku: {
+        tip: "「なぜそうするのか」を順番に伝えて、考える時間をあげると、相手は安心してくれます。",
+        care: "急かしたり、理由なしに予定を変えたりすると、落ち着かなくなりやすいです。"
+      },
+      risou: {
+        tip: "その人が大事にしている考えやこだわりを、まずわかろうとして聞くと、心を開いてもらいやすくなります。",
+        care: "こだわりを軽いものとして流してしまうと、「わかってもらえなかった」と感じやすいです。"
+      }
+    },
+    shirei: {
+      chumoku: {
+        tip: "結果だけでなく、がんばっている様子も見て、「見てたよ」「助かったよ」と気持ちを込めて伝えると、うれしく受け取ってもらえます。",
+        care: "成果の話だけだと、相手はさびしく感じることがあります。"
+      },
+      hosoku: {
+        tip: "ゴールだけでなく、なぜその方法なのか、どんな手順で進めるのかも添えると、納得してもらいやすくなります。",
+        care: "「とにかくやろう」と急かすと、理由が見えずに困ってしまうことがあります。"
+      },
+      risou: {
+        tip: "勝ち負けや結果だけでなく、その人が大事にしているやり方やこだわりにも目を向けると、信頼が深まります。",
+        care: "「結果がすべて」と言い切ると、相手の大事な部分を見落としたように感じさせてしまうことがあります。"
+      }
+    },
+    hosoku: {
+      chumoku: {
+        tip: "説明の前に、相手の話にうなずいたり、気持ちにふれたりすると、つながりを感じてもらいやすくなります。",
+        care: "理由や正しさだけを伝えると、少し冷たいと思われてしまうことがあります。"
+      },
+      shirei: {
+        tip: "考えたことのあとに、「だから、こうすればうまくいく」という結論や次の一手を短く伝えると、相手に届きやすくなります。",
+        care: "いろいろな可能性を並べるだけで終わると、相手は先に進みたいと感じることがあります。"
+      },
+      risou: {
+        tip: "仕組みの話だけでなく、その人が大事にしている意味やこだわりも聞いてみると、わかり合えるところが見つかります。",
+        care: "理屈だけで話すと、相手の思いや理想が置いていかれることがあります。"
+      }
+    },
+    risou: {
+      chumoku: {
+        tip: "自分のこだわりを話すときも、相手のがんばりや気持ちをいっしょに認めると、あたたかく伝わります。",
+        care: "正しさだけを強く言うと、相手は責められたように感じることがあります。"
+      },
+      shirei: {
+        tip: "理想やこだわりを、相手にもわかる目標や結果の言葉に少し言い換えると、話がかみ合いやすくなります。",
+        care: "取り組み方だけを大事にして結果にふれないと、相手は物足りなく感じることがあります。"
+      },
+      hosoku: {
+        tip: "「こうありたい」という思いに加えて、なぜそう考えるのか、どう進めるのかを整理して伝えると、相手が理解しやすくなります。",
+        care: "思いだけを伝えて理由があいまいだと、相手は納得しにくいかもしれません。"
+      }
     }
   };
 
@@ -373,14 +607,156 @@
   var screens = {
     start: $("screen-start"),
     quiz: $("screen-quiz"),
-    result: $("screen-result")
+    result: $("screen-result"),
+    explain: $("screen-explain")
   };
+  // 説明画面をどこから開いたか（もどる先）と、そのときのスクロール位置
+  var explainFrom = "start";
+  var explainScroll = 0;
+  var current = "start";
 
-  function show(name) {
+  function show(name, keepScroll) {
     Object.keys(screens).forEach(function (k) {
       screens[k].classList.toggle("active", k === name);
     });
-    window.scrollTo(0, 0);
+    current = name;
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+
+  // ---- タイプ説明の部品づくり
+  function typeCard(k, badgeText) {
+    var card = document.createElement("div");
+    card.className = "type-card bl-" + k;
+    var h = document.createElement("h2");
+    h.className = "type-name";
+    h.appendChild(document.createTextNode(TYPES[k].name));
+    if (badgeText) {
+      var badge = document.createElement("span");
+      badge.className = "badge t-" + k;
+      badge.textContent = badgeText;
+      h.appendChild(badge);
+    }
+    var c = document.createElement("p");
+    c.className = "catch";
+    c.textContent = EXPLAIN[k].catch;
+    var dl = document.createElement("dl");
+    dl.className = "attrs";
+    EXPLAIN[k].rows.forEach(function (r) {
+      var dt = document.createElement("dt"); dt.textContent = r[0];
+      var dd = document.createElement("dd"); dd.textContent = r[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    card.appendChild(h); card.appendChild(c); card.appendChild(dl);
+    return card;
+  }
+
+  function tipBox(from, to) {
+    var r = RELATE[from][to];
+    var box = document.createElement("div");
+    box.className = "tip";
+    var h = document.createElement("h4");
+    h.innerHTML = '<span class="dot t-' + to + '"></span>';
+    h.appendChild(document.createTextNode(TYPES[to].name + "の人には"));
+    var p1 = document.createElement("p");
+    p1.appendChild(document.createTextNode(r.tip));
+    var p2 = document.createElement("p");
+    p2.className = "care";
+    var b = document.createElement("b");
+    b.textContent = "気をつけたいこと：";
+    p2.appendChild(b);
+    p2.appendChild(document.createTextNode(r.care));
+    box.appendChild(h); box.appendChild(p1); box.appendChild(p2);
+    return box;
+  }
+
+  // from の立場から、ほかの3タイプへのコツ
+  function relateBlock(from, headingText) {
+    var block = document.createElement("div");
+    block.className = "relate-block";
+    var h = document.createElement("h3");
+    h.className = "bl-" + from;
+    // 「、」のあとで改行できるようにして、見出しの途中で文字が割れないようにする
+    var cut = headingText.indexOf("、");
+    if (cut >= 0 && cut < headingText.length - 1) {
+      h.appendChild(document.createTextNode(headingText.slice(0, cut + 1)));
+      h.appendChild(document.createElement("br"));
+      h.appendChild(document.createTextNode(headingText.slice(cut + 1)));
+    } else {
+      h.textContent = headingText;
+    }
+    block.appendChild(h);
+    ORDER.forEach(function (to) {
+      if (to !== from) block.appendChild(tipBox(from, to));
+    });
+    return block;
+  }
+
+  // 説明画面（4タイプ説明＋付き合い方の全体）は最初に1回だけ作る
+  function buildExplainScreen() {
+    var nav = $("type-nav");
+    ORDER.forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "bl-" + k;
+      b.textContent = TYPES[k].name;
+      b.addEventListener("click", function () { jumpTo("explain-" + k); });
+      nav.appendChild(b);
+    });
+    var br = document.createElement("button");
+    br.type = "button";
+    br.className = "nav-relate";
+    br.textContent = "ほかのタイプとの付き合い方";
+    br.addEventListener("click", function () { jumpTo("relate-all"); });
+    nav.appendChild(br);
+
+    var types = $("explain-types");
+    ORDER.forEach(function (k) { var c = typeCard(k); c.id = "explain-" + k; types.appendChild(c); });
+
+    var rel = $("explain-relate");
+    ORDER.forEach(function (k) {
+      rel.appendChild(relateBlock(k, TYPES[k].name + "が、ほかのタイプと付き合うコツ"));
+    });
+    var note = document.createElement("p");
+    note.className = "relate-self";
+    note.textContent = "同じタイプどうしでも、感じ方は一人ひとりちがいます。あくまで参考にしてください。";
+    rel.appendChild(note);
+  }
+
+  function jumpTo(id) {
+    var el = $(id);
+    if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - 12);
+  }
+
+  function openExplain(from) {
+    explainFrom = from;
+    explainScroll = window.pageYOffset || 0;
+    show("explain");
+  }
+  function closeExplain() {
+    show(explainFrom, true);
+    window.scrollTo(0, explainScroll);
+  }
+
+  // 結果画面：強い傾向のタイプ説明と、ほかのタイプとの付き合い方
+  function renderResultExtras(top) {
+    var ex = $("top-explain");
+    ex.innerHTML = "";
+    $("top-explain-heading").textContent = "強い傾向のタイプ説明";
+    top.forEach(function (k) {
+      ex.appendChild(typeCard(k, top.length === 1 ? "あなたの強い傾向" : "強い傾向のひとつ"));
+    });
+
+    var rel = $("top-relate");
+    rel.innerHTML = "";
+    if (top.length === 1) {
+      $("top-relate-heading").textContent = "ほかのタイプと付き合うコツ";
+      rel.appendChild(relateBlock(top[0], TYPES[top[0]].name + "のあなたが、ほかのタイプと付き合うコツ"));
+    } else {
+      $("top-relate-heading").textContent = "ほかのタイプと付き合うコツ";
+      top.forEach(function (k) {
+        rel.appendChild(relateBlock(k, TYPES[k].name + "の立場から見ると"));
+      });
+    }
   }
 
   function shuffle(arr) {
@@ -541,12 +917,20 @@
       li.appendChild(document.createTextNode(TYPES[k].oneline));
       oneline.appendChild(li);
     });
+
+    // 強い傾向のタイプ説明・付き合い方
+    renderResultExtras(top);
   }
 
   // イベント
   $("btn-start").addEventListener("click", startQuiz);
   $("btn-back").addEventListener("click", goBack);
   $("btn-retry").addEventListener("click", function () { show("start"); });
+  $("btn-explain-start").addEventListener("click", function () { openExplain("start"); });
+  $("btn-explain-result").addEventListener("click", function () { openExplain("result"); });
+  $("btn-explain-back").addEventListener("click", closeExplain);
+  $("btn-explain-back-top").addEventListener("click", closeExplain);
+  buildExplainScreen();
   var answerBtns = document.querySelectorAll(".answer");
   for (var i = 0; i < answerBtns.length; i++) {
     (function (btn) {
