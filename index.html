@@ -171,7 +171,7 @@
     line-height: 1.4;
     margin: 4px 0 0;
   }
-  .result-sub { font-size: 17px; margin: 10px 0 0; color: var(--sub); }
+  .result-sub { font-size: 17px; margin: 10px 0 0; color: var(--sub); white-space: pre-line; }
   .bars { list-style: none; padding: 0; margin: 0; }
   .bars li { margin: 0 0 14px; }
   .bar-head {
@@ -218,7 +218,7 @@
   /* 結果を画像で保存・共有 */
   .btn-save-top { margin-top: 14px; }
 
-  /* 画像の保存用モームル（共有が使いないとき） */
+  /* 画像の保存用モーダル（共有が使えないとき） */
   .img-modal {
     position: fixed;
     inset: 0;
@@ -305,7 +305,7 @@
   .bl-hosoku  { border-left-color: var(--hosoku)  !important; }
   .bl-risou   { border-left-color: var(--risou)   !important; }
 
-  .type-card, .tip, .relate-block > h3, .note, .lead, .detail, .oneline li {
+  .type-card, .tip, .relate-block > h3, .note, .lead, .detail, .oneline li, .combo, .combo-note, .scene {
     word-break: auto-phrase;
     line-break: strict;
   }
@@ -366,6 +366,65 @@
   .tip p { font-size: 17px; margin: 0 0 6px; }
   .tip p.care { color: #5a4a3c; margin-bottom: 0; }
   .relate-self { font-size: 16px; color: var(--sub); margin: 0; }
+
+  /* 傾向の強さ・組み合わせ・場面ごと */
+  .result-sub.pill {
+    display: inline-block;
+    background: #fff1e3;
+    border: 1px solid #f2d3b5;
+    border-radius: 999px;
+    padding: 2px 18px;
+    color: #4a3f35;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .result-axis { margin: 14px 0 0; font-size: 19px; font-weight: 700; line-height: 1.5; }
+  .result-axis .nick { display: block; font-size: 17px; font-weight: 600; color: var(--sub); margin-top: 2px; }
+  .combo {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 8px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 16px 10px;
+    margin: 0 0 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .combo h3.combo-axis { font-size: 21px; margin: 0 0 2px; line-height: 1.5; }
+  .combo .combo-nick { font-size: 17px; font-weight: 700; color: #4a3f35; margin: 0 0 6px; }
+  .combo > p { margin: 0 0 8px; font-size: 17px; }
+  .combo-note { font-size: 16px; color: var(--sub); margin: 0 0 12px; }
+  .scene { margin: 0 0 16px; padding: 16px 16px 12px; }
+  .scene h3 { font-size: 19px; margin: 0 0 6px; line-height: 1.5; }
+  .scene .scene-top { margin: 0 0 4px; font-size: 18px; }
+  .scene .scene-text { margin: 0 0 10px; font-size: 17px; }
+  .scene-bars { list-style: none; padding: 0; margin: 0; }
+  .scene-row { display: grid; grid-template-columns: 58px 1fr 46px; gap: 8px; align-items: center; margin: 6px 0; font-size: 16px; }
+  .scene-track { display: block; height: 14px; background: #f0e4d8; border-radius: 7px; overflow: hidden; }
+  .scene-fill { display: block; height: 100%; border-radius: 7px; }
+  .scene-val { text-align: right; color: var(--sub); }
+  .scene-lead { margin: 0 0 12px; }
+  .combo .combo-sup { font-size: 16px; color: var(--sub); margin: 0 0 4px; }
+  .ref-tag {
+    display: inline-block;
+    font-size: 16px;
+    color: var(--sub);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 10px;
+    margin-left: 8px;
+    background: #fff;
+    vertical-align: 1px;
+  }
+  .scene-details summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    cursor: pointer;
+  }
+  .scene-details[open] summary { margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -380,7 +439,7 @@
       <p class="lead">かかる時間は3分くらいです。</p>
     </div>
     <div class="note">
-      楽しむための診断です。本人（岡田さん）による公式の診断ではありません。
+      楽しむための診断です。公式の診断ではありません。
     </div>
     <button id="btn-start" class="btn-primary" type="button">はじめる</button>
     <button id="btn-explain-start" class="btn-sub" type="button">4タイプの説明を見る</button>
@@ -412,6 +471,7 @@
     <div class="card result-top">
       <p class="result-title" id="result-title"><span class="prefix">いちばん強い傾向：</span><span id="result-name"></span></p>
       <p class="result-sub" id="result-sub" hidden></p>
+      <p class="result-axis" id="result-axis" hidden><span id="result-axis-text"></span><span class="nick" id="result-nick"></span></p>
     </div>
 
     <button id="btn-save-top" class="btn-sub btn-save btn-save-top" type="button">結果を画像で保存・共有</button>
@@ -420,6 +480,13 @@
     <div class="card">
       <ul class="bars" id="bars"></ul>
     </div>
+
+    <h2 id="combo-heading">あなたの読み解き</h2>
+    <div id="combo"></div>
+
+    <h2 id="scene-heading">場面ごとの傾向（参考）</h2>
+    <p class="lead scene-lead" id="scene-summary"></p>
+    <div id="scenes"></div>
 
     <h2 id="detail-heading">強い傾向について</h2>
     <div class="card" id="details"></div>
@@ -468,7 +535,7 @@
     <p class="lead">同じ言葉でも、うれしい受け取り方は人によってちがいます。相手のタイプごとに、話し方や接し方のヒントをまとめました。</p>
     <div id="explain-relate"></div>
 
-    <p class="footer-note">楽しむための診断です。本人（岡田さん）による公式の診断ではありません。</p>
+    <p class="footer-note">楽しむための診断です。公式の診断ではありません。</p>
     <button id="btn-explain-back" class="btn-back" type="button">← もどる</button>
   </section>
 
@@ -518,7 +585,9 @@
         ["得意なこと", "場の空気を明るくして、みんなを巻き込んだり、人と人をつないだりすること。"],
         ["苦手になりやすいこと", "反応がなかったり、ひとりだけ外されたりする場面。さみしくなりやすいです。"],
         ["うれしいこと", "がんばりを見てもらって、「すごいね」「助かったよ」と気持ちを込めて言われること。"],
-        ["ちょっとつらいこと", "無視されたり、話をちゃんと聞いてもらえなかったりすること。"]
+        ["ちょっとつらいこと", "無視されたり、話をちゃんと聞いてもらえなかったりすること。"],
+        ["伸ばし方", "反応を待つだけでなく、自分から「ありがとう」を伝えると、つながりがもっと深まります。ひとりで過ごす時間も、少しだけ大切にしてみましょう。"],
+        ["向いている環境", "人と話す機会が多く、感謝やほめ言葉が飛びかう、明るい雰囲気の場所。みんなで力を合わせる活動。"]
       ]
     },
     shirei: {
@@ -528,7 +597,9 @@
         ["得意なこと", "目標を決めて努力し、最後までやり切って結果を出すこと。みんなをまとめて前に進めること。"],
         ["苦手になりやすいこと", "目標があいまいなまま進むことや、がんばりが結果に結びつかないこと。"],
         ["うれしいこと", "出した結果や努力を、具体的にはっきり認めてもらえること。"],
-        ["ちょっとつらいこと", "決めたことが思いどおりに進まないことや、がんばりを評価してもらえないこと。"]
+        ["ちょっとつらいこと", "決めたことが思いどおりに進まないことや、がんばりを評価してもらえないこと。"],
+        ["伸ばし方", "結果だけでなく、途中の努力や、まわりの人の得意なことにも目を向けると、チームがさらに強くなります。"],
+        ["向いている環境", "目標や順位がはっきりして、役割が決まっている場所。挑戦して、成果が目に見える活動。"]
       ]
     },
     hosoku: {
@@ -538,7 +609,9 @@
         ["得意なこと", "一歩引いてよく観察し、原因や手順を整理して、すじ道を立てて考えること。"],
         ["苦手になりやすいこと", "理由がわからないまま急かされることや、決めた予定が気分で急に変わること。"],
         ["うれしいこと", "「なぜそうなるのか」がわかったとき。理由や手順をていねいに教えてもらえたとき。"],
-        ["ちょっとつらいこと", "今なにが起きているのかわからないまま、話が進んでしまうこと。"]
+        ["ちょっとつらいこと", "今なにが起きているのかわからないまま、話が進んでしまうこと。"],
+        ["伸ばし方", "考えがまとまる前でも、途中の考えをひとこと話してみましょう。「だいたいで始めてみる」練習もおすすめです。"],
+        ["向いている環境", "ルールや手順がはっきりしていて、理由を聞ける、落ち着いた場所。予定が急に変わりにくい活動。"]
       ]
     },
     risou: {
@@ -548,7 +621,9 @@
         ["得意なこと", "自分の信じることにていねいに向き合い、こだわりを形にすること。"],
         ["苦手になりやすいこと", "中途半端なやり方や、その場しのぎで筋の通らない進め方。"],
         ["うれしいこと", "自分の考えやこだわりを、わかろうとしてもらえること。"],
-        ["ちょっとつらいこと", "大事にしている考えを、わかってもらえないことや、軽くあつかわれること。"]
+        ["ちょっとつらいこと", "大事にしている考えを、わかってもらえないことや、軽くあつかわれること。"],
+        ["伸ばし方", "こだわりの理由を言葉にして伝えると、わかってくれる人が増えます。ときには「まあいいか」の範囲を少し広げてみましょう。"],
+        ["向いている環境", "自分のやり方やペースを認めてもらえて、じっくり取り絔める場所。作ったり、深く学んだりできる活動。"]
       ]
     }
   };
@@ -613,51 +688,198 @@
     }
   };
 
+  // ---- 場面（質問の scene 番号と対応。各場面10問）
+  var SCENES = [
+    { name: "人との関わり方" },
+    { name: "決め方・考え方" },
+    { name: "うれしいとき・やる気が出るとき" },
+    { name: "つかれたとき" }
+  ];
+
+  // 場面ごとに出やすいタイプの一言（Grokが自分の言葉で書いたもの。短めに）
+  var SCENE_TEXT = [
+    {
+      chumoku: "自分から話しかけて、場を明るくします。",
+      shirei:  "まとめ役になって、役割をはっきりさせます。",
+      hosoku:  "一歩引いて様子を見て、落ち着いて関わります。",
+      risou:   "わかってくれる人との深いつながりを求めます。"
+    },
+    {
+      chumoku: "まわりの気持ちを気にしながら決めます。",
+      shirei:  "目標をはっきりさせて、役割を決めて進めます。",
+      hosoku:  "確かめた事実を比べて、じっくり決めます。",
+      risou:   "自分の基準と納得感を大切にして選びます。"
+    },
+    {
+      chumoku: "ほめられたり笑ってもらえたりすると燃えます。",
+      shirei:  "目標や順位があると、やる気が出ます。",
+      hosoku:  "しくみがわかると、わくわくします。",
+      risou:   "好きなことを深く追いかけると力が出ます。"
+    },
+    {
+      chumoku: "反応がうすいと、気持ちが沈みやすいです。",
+      shirei:  "思いどおりに進まないと、くやしさが出ます。",
+      hosoku:  "急な変更があると落ち着かなくなります。",
+      risou:   "自分のやり方を乱されると、きゅうくつになります。"
+    }
+  ];
+
+  // 1位×2位の組み合わせ（12通り）。COMBO[1位][2位]
+  // nick=あだ名風の一言 / who=どんな人か / strong=強み / trip=つまずきやすいところ / grow=伸ばし方 / around=周りとの関わり
+  // すべてGrokが自分の言葉で書いたもの（他の診断の文章は写していません）
+  var COMBO = {
+    chumoku: {
+      shirei: {
+        nick: "みんなを引っぱる、元気なリーダー",
+        who: "人とのつながりを大事にしながら、目標に向かってみんなを動かす力もある人です。場を盛り上げつつ、「やるからには結果も出したい」と思っています。",
+        strong: "人を巻きこむ明るさと、やり切る力がそろっています。チームの空気をよくして、成果にもつなげられます。",
+        trip: "がんばりを認めてもらえないと、気持ちが空回りしやすいです。勢いで進めて、ついにい人の気持ちを見落とすこともあります。",
+        grow: "ときどき立ち止まって、「みんなのペースはどうかな」と聞いてみましょう。ほめ言葉を結果だけでなく過程にも向けられると、さらに頼られます。",
+        around: "気持ちを見てくれる人と、目標をはっきりしてくれる人が近くにいると力を出せます。感謝は具体的に伝えてあげると喜ばれます。"
+      },
+      hosoku: {
+        nick: "気持ちも仕組みも見える、やさしい調整役",
+        who: "人の気持ちに敏感で、仲間とのつながりを大切にしながら、「なぜそうなるのか」を考えるのも好きな人です。にぎやかな場も、静かに考える時間も、どちらも必要です。",
+        strong: "人の様子をよく見て、理由をわかりやすく伝えられます。みんなが納得できる形で話してまとめるのが得意です。",
+        trip: "反応が気になる気持ちと、きちんと考えたい気持ちの間で迷って、疲れることがあります。予定が急に変わると落ち着かなくなります。",
+        grow: "「ここまで考えたから大丈夫」と自分で区切りをつけると、動きやすくなります。感じたことを理由といっしょに言葉にする練習も役立ちます。",
+        around: "理由を添えて話してくれる人や、急かさない人と相性がよいです。相談するときは、先に気持ちを聞いてもらうと安心できます。"
+      },
+      risou: {
+        nick: "あたたかくて、芯のある表現者",
+        who: "人に認められたい気持ちと、自分らしくありたい気持ちの両方を持つ人です。みんなに見てもらいたいけれど、自分の「これが好き」は曲げたくありません。",
+        strong: "人の心に届く表現や、気持ちのこもった言葉が得意です。こだわりを、まわりに楽しく伝える力があります。",
+        trip: "自分らしさを出すか、まわりに合わせるかで迷うことがあります。わかってもらえないと感じると、強くへこみやすいです。",
+        grow: "全員にわかってもらおうとせず、「わかってくれる人が何人かいればいい」と考えると気が楽になります。こだわりの理由を話してみると、仲間が増えます。",
+        around: "こだわりを面白がって聞いてくれる人が近くにいると輝きます。軽く流さず、「それいいね」と具体的に返してあげてください。"
+      }
+    },
+    shirei: {
+      chumoku: {
+        nick: "勝ちを目ざす、みんなのまとめ役",
+        who: "勝ちたい、結果を出したいという気持ちが中心にあり、そこに「みんなと喜びたい」という思いが加わった人です。仲間と盛り上がりながら目標に進むのが好きです。",
+        strong: "目標を決めて動き出す力と、人を元気にする力があります。チームの士気を上げて、最後まで引っぱれます。",
+        trip: "結果が出ないときに、自分にもまわりにも厳しくなりがちです。ほめてほしい気持ちが強いと、さびしくなることもあります。",
+        grow: "結果が出なかった日も、「ここまでできた」と自分と仲間に声をかけてみましょう。まわりの人の得意なことを見つけて任せると、チームがさらに強くなります。",
+        around: "成果と、がんばりの両方を見てくれる人と相性がよいです。意見がちがうときは、まず目標が同じかどうかを確かめると話が進みます。"
+      },
+      hosoku: {
+        nick: "作戦を立てて勝ちにいく、冷静な戦略家",
+        who: "勝ちたい気持ちが強く、しかも感情だけで動かず、理由や手順を考えて進める人です。「どうすれば結果が出るか」を整理するのが好きです。",
+        strong: "目標から逆算して、計画を組み立てるのが得意です。落ち着いて状況を見られるので、失敗からも学べます。",
+        trip: "考えすぎて動き出しが遅れたり、計画どおりにいかないと強くいらだったりすることがあります。人の気持ちの話が後回しになりやすいです。",
+        grow: "計画は6割できたら試してみる、と決めておくと動きやすくなります。結論に加えて、相手の気持ちにひとこと触れると、伝わり方がやわらかくなります。",
+        around: "理由を説明してくれる人や、約束を守る人と組むと安心です。まわりの人は、結論→理由の順に話すと伝わります。"
+      },
+      risou: {
+        nick: "高い目標をつらぬく、ストイックな挑戦者",
+        who: "結果を出したい気持ちと、自分のやり方で納得したい気持ちの両方が強い人です。「勝つだけでなく、自分らしい勝ち方をしたい」と思っています。",
+        strong: "高い目標に向かって、ていねいに努力を重ねられます。妥協しない姿勢が、質の高い結果につながります。",
+        trip: "自分にもまわりにも基準が高くなり、きゅうくつに感じさせることがあります。思いどおりにいかないと、必要以上に自分を責めやすいです。",
+        grow: "「今日はここまでで十分」という合格ラインを、あらかじめ決めておきましょう。やり方がちがう人の工夫にも、少し耳をかたむけてみてください。",
+        around: "こだわりを認めつつ、結果もきちんと見てくれる人と相性がよいです。まわりの人は、細かい点を指摘する前に、まずがんばりを認めてあげてください。"
+      }
+    },
+    hosoku: {
+      chumoku: {
+        nick: "わかりやすく教えてくれる、おだやかな解説者",
+        who: "物事の仕組みや理由を知るのが好きで、さらに人に伝えたい、喜んでもらいたいという気持ちも持つ人です。静かに考えて、わかったことを人に話すのが楽しい人です。",
+        strong: "むずかしいことを順番に整理して、人にわかりやすく伝えられます。聞き上手で、場の雰囲気にも気をくばれます。",
+        trip: "考えがまとまる前に急かされると、固まってしまいます。反応が薄いと、話すこと自体がおっくうになることもあります。",
+        grow: "まとまっていなくても、途中の考えをひとこと共有してみましょう。「教えてくれてありがとう」と言われる経験が、自信になります。",
+        around: "最後まで話を聞いてくれる人が近くにいると、力を出せます。急な予定の変更は、理由もいっしょに伝えてあげてください。"
+      },
+      shirei: {
+        nick: "筋道を立てて前へ進む、頼れる計画係",
+        who: "仕組みや理由を考えるのが好きで、さらに「結果を出したい」という推進力も持つ人です。物事を整理して、段取りよく進めていきます。",
+        strong: "目標までの道筋を、順序立てて描けます。ルールや約束を守り、最後までやり切る安定感があります。",
+        trip: "「正しい手順」にこだわりすぎて、やり方を変えるのが苦手になることがあります。急な変更や、あいまいな指示に負担を感じやすいです。",
+        grow: "「うまくいかなかったら別の方法」という逃げ道も、先に用意しておくと柔軟になれます。人の気持ちを聞く時間も、作業の一部に入れてみましょう。",
+        around: "目標と理由をはっきり示してくれる人と相性がよいです。まわりの人は、変更があるときは早めに理由つきで伝えると、協力してもらえます。"
+      },
+      risou: {
+        nick: "深く考えて、静かにこだわる研究者",
+        who: "仕組みを理解したい気持ちと、自分の考えや基準を大事にしたい気持ちが重なった人です。納得できるまで、じっくりと考え抜きます。",
+        strong: "ひとつのことを深く調べて、自分の言葉にできます。根拠があるので、ぶれにくい考え方を持っています。",
+        trip: "納得できるまで動けず、まわりに「何を考えているのかわからない」と思われることがあります。自分のペースを乱されると、とても疲れます。",
+        grow: "考えの途中でも、少しだけ人に話してみると、新しい視点がもらえます。「70点で出す」と決めて形にする練習も役立ちます。",
+        around: "自分のペースと考え方を尊重してくれる人と相性がよいです。まわりの人は、答えを急がず、「どう考えてる？」と聞いてあげてください。"
+      }
+    },
+    risou: {
+      chumoku: {
+        nick: "自分らしさで人をひきつける、表現者",
+        who: "自分のこだわりや理想を大切にしながら、それを人に見てもらい、わかってもらいたい気持ちも強い人です。好きなことをみんなと分け合うとうれしくなります。",
+        strong: "心から好きなことを、熱をこめて伝えられます。その熱意が、人の心を動かします。",
+        trip: "こだわりを理解してもらえないと、さみしさとくやしさが同時にきます。まわりの反応に、気持ちが大きく揺れることがあります。",
+        grow: "反応が少なくても、自分が納得していればOK、という軸を持ちましょう。相手のこだわりにも興味をもつと、おたがいの輪が広がります。",
+        around: "こだわりをしっかり受け止めてくれる人と相性がよいです。まわりの人は、「いいね」だけでなく、どこがよかったかを具体的に伝えてあげてください。"
+      },
+      shirei: {
+        nick: "信念を結果に変える、意志の強い実行者",
+        who: "自分の信じる理想を、実際の成果にしたいと考える人です。気持ちだけでなく、形にしてこそ意味があると思っています。",
+        strong: "筋を通しながら、最後までやり抜く力があります。目標が自分の価値観と合うと、すごい集中力を発揮します。",
+        trip: "自分のやり方に自信があるぶん、まわりに「きびしい」と感じさせることがあります。理想と現実の差に、いらだつこともあります。",
+        grow: "理想を小さな目標に分けて、できたことを数えてみましょう。人に任せる勇気も、実現のための大事な力です。",
+        around: "理想を、目標の言葉に変えて話してくれる人と相性がよいです。まわりの人は、結果だけでなく、どんな思いでやったかも聞いてあげてください。"
+      },
+      hosoku: {
+        nick: "筋と理由を大事にしる、こだわりの職人",
+        who: "自分の中の理想を持ちながら、理由や仕組みをしっかり理解して進めたい人です。思いつきではなく、納得して積み上げていくタイプです。",
+        strong: "ていねいに、筋を通して作り上げる力があります。基準がはっきりしているので、仕上がりの質が安定します。",
+        trip: "納得できない方法には、動きにくくなります。まわりの気分で予定やルールが変わると、強くとまどいます。",
+        grow: "「今回はこの方法で試す」と期間を決めて、やってみる経験を増やしましょう。思いを言葉にして伝えると、わかってくれる人が増えます。",
+        around: "理由を説明して、約束を守ってくれる人と相性がよいです。まわりの人は、こだわりを軽く扱わず、変更は早めに伝えてあげてください。"
+      }
+    }
+  };
+
   // 質問40問（1タイプ10問）。学校でも職場でも当てはまる場面で、Grokが新しく書いたもの。
+  // scene は「場面」の番号（SCENES の並び順）。各場面10問ずつ。
   var QUESTIONS = [
-    { type: "chumoku", text: "みんなの前で発表したり、場を盛り上げたりするのが好きだ。" },
-    { type: "chumoku", text: "がんばったことを「すごいね」「助かったよ」と言われると、とてもうれしい。" },
-    { type: "chumoku", text: "グループの中で、ひとりだけ外されている人がいると気になる。" },
-    { type: "chumoku", text: "楽しかったことやうれしかったことを、だれかに話したくなる。" },
-    { type: "chumoku", text: "だれかに相談されたり、たよられたりすると、うれしくなる。" },
-    { type: "chumoku", text: "まわりに元気のない人がいると、自分まで落ちこんでしまう。" },
-    { type: "chumoku", text: "みんなから「いないと困る人」と思われたい。" },
-    { type: "chumoku", text: "楽しい集まりやイベントの計画を立てて、みんなをさそうのが好きだ。" },
-    { type: "chumoku", text: "みんなとおしゃべりしたり、いっしょに何かをしたりする時間が好きだ。" },
-    { type: "chumoku", text: "会話の中で、自分の話にみんなが笑ってくれるとうれしい。" },
+    { type: "chumoku", scene: 0, text: "みんなの前で発表したり、場を盛り上げたりするのが好きだ。" },
+    { type: "chumoku", scene: 2, text: "がんばったことを「すごいね」「助かったよ」と言われると、とてもうれしい。" },
+    { type: "chumoku", scene: 1, text: "グループの中で、ひとりだけ外されている人がいると気になる。" },
+    { type: "chumoku", scene: 2, text: "楽しかったことやうれしかったことを、だれかに話したくなる。" },
+    { type: "chumoku", scene: 3, text: "話しかけたのに反応がうすいと、気になってしまう。" },
+    { type: "chumoku", scene: 3, text: "まわりに元気のない人がいると、自分まで落ちこんでしまう。" },
+    { type: "chumoku", scene: 1, text: "みんなから「いないと困る人」と思われたい。" },
+    { type: "chumoku", scene: 0, text: "楽しい集まりやイベントの計画を立てて、みんなをさそうのが好きだ。" },
+    { type: "chumoku", scene: 0, text: "みんなとおしゃべりしたり、いっしょに何かをしたりする時間が好きだ。" },
+    { type: "chumoku", scene: 2, text: "会話の中で、自分の話にみんなが笑ってくれるとうれしい。" },
 
-    { type: "shirei",  text: "テストや試合、勝負ごとでは、勝ちたい気持ちが強い。" },
-    { type: "shirei",  text: "目標や順位がはっきりしていると、やる気が出る。" },
-    { type: "shirei",  text: "グループの中で、自分がまとめ役になって進めたいと思う。" },
-    { type: "shirei",  text: "先輩・後輩や上司・部下など、立場のけじめは大切だと思う。" },
-    { type: "shirei", text: "きのうの自分より、きょうの自分のほうができるようになりたい。" },
-    { type: "shirei", text: "係やグループの仕事で、だれが何を担当するかを、はっきり決めておきたい。" },
-    { type: "shirei", text: "失敗しても、次はどうすれば勝てるかを考えて、すぐ動き出すほうだ。" },
-    { type: "shirei", text: "むずかしい課題に、自分から挑戦したくなる。" },
-    { type: "shirei", text: "がんばった分だけ、結果や評価ではっきり報われたい。" },
-    { type: "shirei", text: "決めたことが、自分の思ったとおりに進まないと、くやしい。" },
+    { type: "shirei", scene: 1, text: "テストや試合、勝負ごとでは、勝ちたい気持ちが強い。" },
+    { type: "shirei", scene: 2, text: "目標や順位がはっきりしていると、やる気が出る。" },
+    { type: "shirei", scene: 0, text: "グループの中で、自分がまとめ役になって進めたいと思う。" },
+    { type: "shirei", scene: 0, text: "先輩・後輩や上司・部下など、立場のけじめは大切だと思う。" },
+    { type: "shirei", scene: 1, text: "きのうの自分より、きょうの自分のほうができるようになりたい。" },
+    { type: "shirei", scene: 1, text: "係やグループの仕事で、だれが何を担当するかを、はっきり決めておきたい。" },
+    { type: "shirei", scene: 3, text: "失敗しても、次はどうすれば勝てるかを考えて、すぐ動き出すほうだ。" },
+    { type: "shirei", scene: 2, text: "むずかしい課題に、自分から挑戦したくなる。" },
+    { type: "shirei", scene: 3, text: "がんばった分だけ、結果や評価ではっきり報われたい。" },
+    { type: "shirei", scene: 3, text: "決めたことが、自分の思ったとおりに進まないと、くやしい。" },
 
-    { type: "hosoku",  text: "何かをするとき、「なぜそうするのか」という理由がわかると安心する。" },
-    { type: "hosoku",  text: "うまくいったときも失敗したときも、その原因を考えてみたくなる。" },
-    { type: "hosoku",  text: "物事のしくみやルールを、自分なりに整理して理解するのが好きだ。" },
-    { type: "hosoku",  text: "グループで決めた予定が、だれかの気分で急に変わると困る。" },
-    { type: "hosoku", text: "答えをすぐに出すより、いろいろな可能性を並べて比べてみたい。" },
-    { type: "hosoku", text: "お店や行き方、勉強のやり方など、自分のいつものパターンがある。" },
-    { type: "hosoku", text: "うわさや思いこみより、自分で確かめたことを信じたい。" },
-    { type: "hosoku", text: "ルールや約束は、みんなに同じように当てはまるべきだと思う。" },
-    { type: "hosoku", text: "人の行動を見ていて、「この人はこういうときにこうする」と気づくことがある。" },
-    { type: "hosoku", text: "自分なりの考えを持っていても、あとで新しいことがわかれば、考えを変えられる。" },
+    { type: "hosoku", scene: 3, text: "何かをするとき、「なぜそうするのか」という理由がわかると安心する。" },
+    { type: "hosoku", scene: 3, text: "うまくいったときも失敗したときも、その原因を考えてみたくなる。" },
+    { type: "hosoku", scene: 2, text: "物事のしくみやルールを、自分なりに整理して理解するのが好きだ。" },
+    { type: "hosoku", scene: 0, text: "グループで決めた予定が、だれかの気分で急に変わると困る。" },
+    { type: "hosoku", scene: 2, text: "答えをすぐに出すより、いろいろな可能性を並べて比べてみたい。" },
+    { type: "hosoku", scene: 3, text: "お店や行き方、勉強のやり方など、自分のいつものパターンがある。" },
+    { type: "hosoku", scene: 1, text: "うわさや思いこみより、自分で確かめたことを信じたい。" },
+    { type: "hosoku", scene: 0, text: "ルールや約束は、みんなに同じように当てはまるべきだと思う。" },
+    { type: "hosoku", scene: 0, text: "人の行動を見ていて、「この人はこういうときにこうする」と気づくことがある。" },
+    { type: "hosoku", scene: 1, text: "自分なりの考えを持っていても、あとで新しいことがわかれば、考えを変えられる。" },
 
-    { type: "risou",   text: "結果がどうであれ、自分のやり方に納得できることのほうが大切だ。" },
-    { type: "risou",   text: "「ここはこうあるべきだ」という、自分の中の基準やこだわりがある。" },
-    { type: "risou",   text: "みんながそうしているから、という理由だけでは、やりたくないことがある。" },
-    { type: "risou",   text: "自分の考えやこだわりを、わかってくれる人がいるとうれしい。" },
-    { type: "risou", text: "ていねいに作った物や、美しいと思う物に心を動かされる。" },
-    { type: "risou", text: "作品や発表を作るとき、細かいところまで自分の思うとおりに仕上げたい。" },
-    { type: "risou", text: "お金や人気よりも、自分が「これは本物だ」と思えるものを選びたい。" },
-    { type: "risou", text: "「正しくない」と思うことには、まわりと意見がちがっても言いたくなる。" },
-    { type: "risou", text: "一つのことを、とことん深くつきつめて考えるのが好きだ。" },
-    { type: "risou", text: "はやりのものより、自分が心から好きだと思えるものを大切にしたい。" },
+    { type: "risou", scene: 1, text: "結果がどうであれ、自分のやり方に納得できることのほうが大切だ。" },
+    { type: "risou", scene: 1, text: "「ここはこうあるべきだ」という、自分の中の基準やこだわりがある。" },
+    { type: "risou", scene: 3, text: "みんながそうしているから、という理由だけでは、やりたくないことがある。" },
+    { type: "risou", scene: 0, text: "自分の考えやこだわりを、わかってくれる人がいるとうれしい。" },
+    { type: "risou", scene: 2, text: "ていねいに作った物や、美しいと思う物に心を動かされる。" },
+    { type: "risou", scene: 3, text: "思うとおりに仕上がらないと、いつまでも気になってしまう。" },
+    { type: "risou", scene: 1, text: "お金や人気よりも、自分が「これは本物だ」と思えるものを選びたい。" },
+    { type: "risou", scene: 0, text: "「正しくない」と思うことには、まわりと意見がちがっても言いたくなる。" },
+    { type: "risou", scene: 2, text: "一つのことを、とことん深くつきつめて考えるのが好きだ。" },
+    { type: "risou", scene: 2, text: "はやりのものより、自分が心から好きだと思えるものを大切にしたい。" },
   ];
 
   var MAX_PER_TYPE = 30;
@@ -774,7 +996,7 @@
     nav.appendChild(br);
 
     var types = $("explain-types");
-    ORDER.forEach(function (k) { var c = typeCard(k); c.id = "explain-" + k; types.appendChild(c); });
+    ORDER.forEach(function (k) { var c = typeCark(k); c.id = "explain-" + k; types.appendChild(c); });
 
     var rel = $("explain-relate");
     ORDER.forEach(function (k) {
@@ -901,29 +1123,14 @@
     sub.hidden = true;
     sub.textContent = "";
 
-    if (top.length === 1) {
-      // 「いちばん強い傾向：○○型」
-      title.textContent = TYPES[top[0]].name;
-    } else if (top.length === 2) {
-      // 同点で1位が2つ：「○○型寄りの△△型」
-      // 表示順（注目型→司令型→法則型→理想型）で先に来る方を「寄り」、後に来る方を後ろに置く。
-      title.textContent = TYPES[top[0]].name + "寄りの" + TYPES[top[1]].name;
-    } else {
-      // 1位が3つ以上：「いちばん強い傾向：注目型・司令型・法則型（3つ同じ点数）」
-      // 4つ同点のときは、2つずつで改行して読みやすくする
-      if (top.length === 4) {
-        title.innerHTML = "";
-        title.appendChild(document.createTextNode(joinNames(top.slice(0, 2), "・") + "・"));
-        title.appendChild(document.createElement("br"));
-        title.appendChild(document.createTextNode(joinNames(top.slice(2), "・")));
-      } else {
-        title.textContent = joinNames(top, "・");
-      }
-      title.style.fontSize = top.length >= 4 ? "26px" : "28px";
-      sub.hidden = false;
-      sub.textContent = top.length + "つとも同じ点数です";
-    }
-    if (top.length <= 2) { title.style.fontSize = ""; }
+    // 見出し：1位が1つなら「はっきりした○○型」または「△△型寄りの○○型」（△△＝2位）
+    //         1位が2つ同点なら「○○型と△△型の両方をもつ人」、3つ以上同点（全部0点を含む）なら「バランス型」
+    title.textContent = analyze(scores, top).headline;
+    title.style.fontSize = "";
+
+    // 傾向の強さ・組み合わせ・場面ごと
+    var scenes = calcScenes();
+    renderDepth(scores, top, scenes);
 
     // 横棒グラフ
     var bars = $("bars");
@@ -951,7 +1158,7 @@
     });
 
     // 強い傾向の解説
-    $("detail-heading").textContent = top.length === 1 ? "強い傾向について" : "強い傾向について（同じ点数のタイプ）";
+    $("detail-heading").textContent = top.length === 1 ? "強い傾向について" : "強い傾向について（" + joinNames(top, "・") + "）";
     var details = $("details");
     details.innerHTML = "";
     top.forEach(function (k) {
@@ -986,8 +1193,269 @@
     renderResultExtras(top);
 
     // 結果画像を先に作っておく（保存・共有ボタン用）
-    lastResult = { scores: scores, top: top };
+    lastResult = { scores: scores, top: top, scenes: scenes };
     prepareResultImage();
+  }
+
+  // ---- 傾向の強さ（1位と2位の点数の差で決める）
+  //   差が4点以上 … 「はっきりした○○型」
+  //   差が1〜3点 … 「△△型寄りの○○型」（△△＝2位、○○＝1位。2位が同点なら「△△型・□□型寄りの○○型」）
+  //   差が0点（1位どうしの同点）… 1位が2つ→「○○型と△△型の両方をもつ人」（表示順で並べるだけ）、3つ以上（全部0点を含む）→「バランス型」
+  var GAP_CLEAR = 4;
+  var BALANCED_SPREAD = 6;   // 最高点と最低点の差がこれ以下なら「バランス型」のひとこと
+
+  // 結果の読み解き情報をまとめる（1位が1つのときだけ2位との組み合わせが決まる）
+  function analyze(scores, top) {
+    var all = ORDER.map(function (k) { return scores[k]; });
+    var info = {
+      gap: 0, seconds: [], clear: false, headline: "", label: "", nick: "",
+      balanced: (Math.max.apply(null, all) - Math.min.apply(null, all)) <= BALANCED_SPREAD
+    };
+    info.allZero = ORDER.every(function (k) { return scores[k] === 0; });
+    if (top.length === 2) {
+      info.headline = joinNames(top, "と") + "の両方をもつ人";
+      info.label = "2つの傾向が同じくらい強く出ています";
+    } else if (top.length >= 3) {
+      info.headline = "バランス型";
+      info.label = top.map(function (k) { return TYPES[k].name; }).join("・") + "\n同じくらい強く出ています";
+    } else if (top.length === 1) {
+      var a = top[0];
+      var rest = ORDER.filter(function (k) { return k !== a; });
+      var m2 = Math.max.apply(null, rest.map(function (k) { return scores[k]; }));
+      info.seconds = rest.filter(function (k) { return scores[k] === m2; });
+      info.gap = scores[a] - m2;
+      info.clear = info.gap >= GAP_CLEAR;
+      info.headline = info.clear
+        ? "はっきりした" + TYPES[a].name
+        : joinNames(info.seconds, "・") + "寄りの" + TYPES[a].name;
+      info.label = (info.clear ? "2位との差が大きい（" : "2位が近い（") + info.gap + "点差）";
+      if (info.seconds.length === 1) info.nick = COMBO[a][info.seconds[0]].nick;
+    }
+    return info;
+  }
+
+  // ---- 場面ごとの点数（各場面10問。タイプごとに2〜3問なので、満点に対する割合でくらべる）
+  function calcScenes() {
+    var res = SCENES.map(function () {
+      var o = { sum: {}, count: {}, pct: {}, top: [], zero: false };
+      ORDER.forEach(function (k) { o.sum[k] = 0; o.count[k] = 0; });
+      return o;
+    });
+    for (var i = 0; i < order.length; i++) {
+      var q = QUESTIONS[order[i]];
+      res[q.scene].sum[q.type] += (answers[i] === null ? 0 : answers[i]);
+      res[q.scene].count[q.type] += 1;
+    }
+    res.forEach(function (r) {
+      var best = -1;
+      ORDER.forEach(function (k) {
+        r.pct[k] = Math.round(r.sum[k] / (r.count[k] * 3) * 1000);   // 0〜1000
+        if (r.pct[k] > best) best = r.pct[k];
+      });
+      r.zero = (best === 0);
+      r.top = ORDER.filter(function (k) { return r.pct[k] === best; });
+    });
+    return res;
+  }
+
+  function sceneSentence(i, r) {
+    if (r.zero) return "この場面は、どのタイプもあまり当てはまらないようです。";
+    if (r.top.length === 1) return SCENE_TEXT[i][r.top[0]];
+    if (r.top.length === 2) return joinNames(r.top, "と") + "が同じくらい強く出る場面です。";
+    return "どのタイプも同じくらいで、バランスよく出る場面です。";
+  }
+  function sceneTopLabel(r) {
+    if (r.zero) return "どれも低め";
+    if (r.top.length >= 3) return "どれも同じくらい";
+    return joinNames(r.top, "・");
+  }
+
+  // 場面ぜんぶを見たひとこと
+  function sceneSummary(top, scenes) {
+    if (top.length !== 1) return "場面ごとに見ると、どんなときにどのタイプが出やすいかのヒントになります。";
+    var a = top[0];
+    var diff = [];
+    scenes.forEach(function (r, i) {
+      if (r.zero || r.top.indexOf(a) < 0) diff.push(i);
+    });
+    if (diff.length === 0) return "どの場面でも「" + TYPES[a].name + "」が出やすいようです。場面がかわっても、自分らしさがぶれにくいタイプです。";
+    var parts = diff.map(function (i) {
+      var r = scenes[i];
+      return "「" + SCENES[i].name + "」では" + (r.zero ? "どのタイプも低め" : sceneTopLabel(r));
+    });
+    return "ふだんは" + TYPES[a].name + "が出やすいですが、" + parts.join("、") + "という傾向です。場面によって顔がちがうのは自然なことです。";
+  }
+
+  // ---- 組み合わせの読み解きの表示（1位×2位の12通り。順番を区別する）
+  var COMBO_ROWS = [
+    ["どんな人か", "who"], ["強み", "strong"], ["つまずきやすいところ", "trip"],
+    ["伸ばし方", "grow"], ["周りとの関わり", "around"]
+  ];
+  // a=1位、b=2位。clear=差が大きいとき
+  function comboBlock(a, b, brief, clear, tiePair) {
+    var c = COMBO[a][b];
+    var box = document.createElement("div");
+    box.className = "combo bl-" + a;
+    var h = document.createElement("h3");
+    h.className = "combo-axis";
+    h.textContent = tiePair ? TYPES[a].name + "の読み方（" + TYPES[b].name + "も同じくらい）"
+      : (clear ? "はっきりした" + TYPES[a].name + "（2位：" + TYPES[b].name + "）" : TYPES[b].name + "寄りの" + TYPES[a].name);
+    var sup = document.createElement("p");
+    sup.className = "combo-sup";
+    sup.textContent = tiePair ? TYPES[a].name + "に、" + TYPES[b].name + "の色合いも加わったときの読み方です。"
+      : "1位の" + TYPES[a].name + "に、2位の" + TYPES[b].name + "が" + (clear ? "あとに続くとき" : "近いとき") + "の読み方です。";
+    var nick = document.createElement("p");
+    nick.className = "combo-nick";
+    nick.textContent = c.nick;
+    box.appendChild(h); box.appendChild(nick); box.appendChild(sup);
+    var dl = document.createElement("dl");
+    dl.className = "attrs";
+    COMBO_ROWS.forEach(function (r) {
+      if (brief && r[1] !== "who" && r[1] !== "grow") return;
+      var dt = document.createElement("dt"); dt.textContent = r[0];
+      var dd = document.createElement("dd"); dd.textContent = c[r[1]];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    box.appendChild(dl);
+    return box;
+  }
+  function plainNote(text) {
+    var p = document.createElement("p");
+    p.className = "combo-note";
+    p.textContent = text;
+    return p;
+  }
+
+  function renderCombo(scores, top, info) {
+    var wrap = $("combo");
+    wrap.innerHTML = "";
+    if (top.length === 1) {
+      if (info.seconds.length > 1) {
+        wrap.appendChild(plainNote("2位が同点（" + joinNames(info.seconds, "・") + "）なので、それぞれの読み方を並べます。"));
+      }
+      info.seconds.forEach(function (b) { wrap.appendChild(comboBlock(top[0], b, false, info.clear)); });
+      wrap.appendChild(plainNote("1位と2位の点数の差は" + info.gap + "点です。差が" + GAP_CLEAR + "点以上なら「はっきりした○○型」、" + (GAP_CLEAR - 1) + "点以下なら「△△型寄りの○○型」（△△が2位）と表示しています。"));
+      if (info.balanced) wrap.appendChild(plainNote("4つの点数が近いので、どのタイプも同じくらい持っている、バランスのよい結果です。"));
+    } else if (top.length === 2) {
+      wrap.appendChild(plainNote(joinNames(top, "と") + "が同じ点数なので、それぞれの読み方を並べます。"));
+      top.forEach(function (a) {
+        var b = top[0] === a ? top[1] : top[0];
+        wrap.appendChild(comboBlock(a, b, false, false, true));
+      });
+    } else {
+      var p = document.createElement("div");
+      p.className = "combo bl-" + top[0];
+      var h = document.createElement("h3");
+      h.className = "combo-axis";
+      h.textContent = "バランス型";
+      var t = document.createElement("p");
+      t.textContent = (top.length === 4 ? "4つのタイプすべて" : joinNames(top, "・")) + "が同じくらい強く出ています。いくつもの傾向をバランスよく持っていて、場面に応じて使い分けられる人です。下の「場面ごとの傾向（参考）」で、どんなときにどのタイプが出やすいかを見てみてください。";
+      p.appendChild(h); p.appendChild(t);
+      if (info.allZero) {
+        var z = document.createElement("p");
+        z.textContent = "今回は「あまり」「ちがう」という答えが多かったようです。その日の気分でも答えは変わります。気軽に、もう一度やってみるのもおすすめです。";
+        p.appendChild(z);
+      }
+      wrap.appendChild(p);
+      top.forEach(function (k) {
+        var box = document.createElement("div");
+        box.className = "combo bl-" + k;
+        var hh = document.createElement("h3");
+        hh.className = "combo-axis";
+        hh.textContent = TYPES[k].name;
+        var pp = document.createElement("p");
+        pp.textContent = TYPES[k].oneline;
+        box.appendChild(hh); box.appendChild(pp);
+        wrap.appendChild(box);
+      });
+    }
+  }
+
+  // 場面の一言（「この場面では○○型が出やすい」）
+  function sceneHeadline(r) {
+    if (r.zero) return "この場面は、どれもあまり当てはまりません";
+    if (r.top.length === 1) return "この場面では" + TYPES[r.top[0]].name + "が出やすい";
+    if (r.top.length === 2) return "この場面では" + joinNames(r.top, "と") + "が同じくらい出やすい";
+    return "この場面では、どのタイプも同じくらい";
+  }
+
+  function renderScenes(top, scenes) {
+    $("scene-summary").textContent = sceneSummary(top, scenes);
+    var wrap = $("scenes");
+    wrap.innerHTML = "";
+    scenes.forEach(function (r, i) {
+      var box = document.createElement("div");
+      box.className = "card scene";
+      var h = document.createElement("h3");
+      h.textContent = SCENES[i].name;
+      var tp = document.createElement("p");
+      tp.className = "scene-top";
+      var b = document.createElement("b");
+      if (!r.zero && r.top.length <= 2) {
+        r.top.forEach(function (k) { var d = document.createElement("span"); d.className = "dot t-" + k; b.appendChild(d); });
+      }
+      b.appendChild(document.createTextNode(sceneHeadline(r)));
+      var ref = document.createElement("span");
+      ref.className = "ref-tag";
+      ref.textContent = "参考";
+      tp.appendChild(b); tp.appendChild(ref);
+
+      var det = document.createElement("details");
+      det.className = "scene-details";
+      var sm = document.createElement("summary");
+      sm.textContent = "くわしく見る";
+      det.appendChild(sm);
+      var sp = document.createElement("p");
+      sp.className = "scene-text";
+      sp.textContent = sceneSentence(i, r);
+      det.appendChild(sp);
+      var ul = document.createElement("ul");
+      ul.className = "scene-bars";
+      ORDER.forEach(function (k) {
+        var li = document.createElement("li");
+        li.className = "scene-row";
+        var nm = document.createElement("span");
+        nm.className = "scene-name";
+        nm.textContent = TYPES[k].name;
+        var track = document.createElement("span");
+        track.className = "scene-track";
+        var fill = document.createElement("span");
+        fill.className = "scene-fill t-" + k;
+        fill.style.width = (r.pct[k] / 10) + "%";
+        track.appendChild(fill);
+        var v = document.createElement("span");
+        v.className = "scene-val";
+        v.textContent = r.sum[k] + "/" + (r.count[k] * 3);
+        li.appendChild(nm); li.appendChild(track); li.appendChild(v);
+        ul.appendChild(li);
+      });
+      det.appendChild(ul);
+      box.appendChild(h); box.appendChild(tp); box.appendChild(det);
+      wrap.appendChild(box);
+    });
+  }
+
+  // 結果画面の「傾向の強さ」「組み合わせ」「場面ごと」をまとめて描く
+  function renderDepth(scores, top, scenes) {
+    var info = analyze(scores, top);
+    var sub = $("result-sub");
+    var axis = $("result-axis");
+    if (top.length === 1) {
+      sub.hidden = false;
+      sub.className = "result-sub pill";
+      sub.textContent = info.label;
+      axis.hidden = !info.nick;
+      $("result-axis-text").textContent = info.seconds.length === 1 ? "2位：" + TYPES[info.seconds[0]].name : "";
+      $("result-nick").textContent = info.nick ? info.nick : "";
+    } else {
+      sub.hidden = false;
+      sub.className = "result-sub";
+      sub.textContent = info.label;
+      axis.hidden = true;
+    }
+    $("combo-heading").textContent = top.length === 1 ? "あなたの読み解き" : "あなたの読み解き（同点）";
+    renderCombo(scores, top, info);
+    renderScenes(top, scenes);
   }
 
   // ---- 結果を画像にする（canvas で描く。外部ライブラリなし）
@@ -1068,7 +1536,7 @@
   }
 
   // 結果画像を描いて canvas を返す
-  function drawResultImage(scores, top) {
+  function drawResultImage(scores, top, scenes) {
     var PAD = 60;            // 外側の余白
     var CARD_PAD = 56;       // カード内の余白
     var cardX = PAD, cardW = IMG_W - PAD * 2;
@@ -1079,15 +1547,20 @@
 
     // 見出し（画面と同じ文言）
     var nameLines;
-    if (top.length === 4) {
-      nameLines = [joinNames(top.slice(0, 2), "・") + "・", joinNames(top.slice(2), "・")];
-    } else if (top.length === 2) {
-      nameLines = [TYPES[top[0]].name + "寄りの" + TYPES[top[1]].name];
-    } else {
-      nameLines = [joinNames(top, "・")];
-    }
-    var subText = top.length >= 3 ? top.length + "つとも同じ点数です" : "";
-    var nameSize = top.length >= 3 ? 84 : 104;
+    var nameSize;
+    var headText = analyze(scores, top).headline;
+    nameSize = top.length >= 2 ? 84 : (headText.length <= 7 ? 104 : (headText.length <= 10 ? 84 : 72));
+    setFont(measure, nameSize, "bold");
+    nameLines = wrapText(measure, headText, innerW);
+    var info = analyze(scores, top);
+    var subText = info.label;
+    setFont(measure, 40);
+    var subLines = subText ? wrapText(measure, subText, innerW) : [];
+    // 組み合わせ（1位が1つのときだけ）
+    setFont(measure, 38);
+    var nickLines = (top.length === 1 && info.nick) ? wrapText(measure, info.nick, innerW) : [];
+    var secondText = (top.length === 1 && info.seconds.length === 1) ? "2位：" + TYPES[info.seconds[0]].name : "";
+    var extraH = (secondText ? 20 + 66 : 0) + nickLines.length * 56 + (secondText && !nickLines.length ? 0 : 0);
 
     // 強い傾向の一行説明
     var descItems = top.map(function (k) { return TYPES[k].oneline; });
@@ -1099,7 +1572,7 @@
 
     // 結果カード
     var resultCardTop = y;
-    var resultCardH = 70 + 60 + nameLines.length * (nameSize + 24) + (subText ? 70 : 0) + 40;
+    var resultCardH = 70 + 60 + nameLines.length * (nameSize + 24) + subLines.length * 60 + (subText ? 20 : 0) + extraH + 40;
     y += resultCardH + 40;
 
     // 点数カード
@@ -1107,6 +1580,12 @@
     var barRowH = 150;
     var barsCardH = 60 + 70 + ORDER.length * barRowH + 10;
     y += barsCardH + 40;
+
+    // 場面ごとのカード
+    var sceneTop = y;
+    var sceneRowH = 136;
+    var sceneCardH = 60 + 70 + SCENES.length * sceneRowH + 10;
+    y += sceneCardH + 40;
 
     // 一行説明カード
     var descTop = y;
@@ -1119,7 +1598,7 @@
 
     // 日付・注意書き
     setFont(measure, 34);
-    var disc = "楽しむための診断です。本人（岡田さん）による公式の診断ではありません";
+    var disc = "楽しむための診断です。公式の診断ではありません";
     var discLines = wrapText(measure, disc, IMG_W - PAD * 2);
     y += 56 + discLines.length * 52 + 60;
 
@@ -1162,10 +1641,27 @@
       ty += 20;
     });
     if (subText) {
-      ty += 50;
+      ty += 20;
       ctx.fillStyle = "#5a5a5a";
-      setFont(ctx, 46);
-      ctx.fillText(subText, IMG_W / 2, ty);
+      setFont(ctx, 40);
+      subLines.forEach(function (ln) {
+        ty += 56;
+        ctx.fillText(ln, IMG_W / 2, ty);
+      });
+    }
+    if (secondText) {
+      ty += 20 + 66;
+      ctx.fillStyle = IMG_COLORS[info.seconds[0]];
+      setFont(ctx, 44, "bold");
+      ctx.fillText(secondText, IMG_W / 2, ty);
+    }
+    if (nickLines.length) {
+      ctx.fillStyle = "#5a5a5a";
+      setFont(ctx, 38, "600");
+      nickLines.forEach(function (ln) {
+        ty += 56;
+        ctx.fillText(ln, IMG_W / 2, ty - 8);
+      });
     }
 
     // 点数カード
@@ -1206,6 +1702,30 @@
       by += barRowH;
     });
 
+    // 場面ごとのカード
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, cardX, sceneTop, cardW, sceneCardH, 36);
+    ctx.fill();
+    ctx.strokeStyle = "#eadfd3";
+    ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#2b2b2b";
+    setFont(ctx, 50, "bold");
+    ctx.fillText("場面ごとの傾向（参考）", innerX, sceneTop + 60 + 50);
+    var sy = sceneTop + 60 + 70;
+    scenes.forEach(function (r, i) {
+      ctx.fillStyle = "#5a5a5a";
+      setFont(ctx, 36, "600");
+      ctx.fillText(SCENES[i].name, innerX, sy + 40);
+      var oneColor = (!r.zero && r.top.length <= 2) ? IMG_COLORS[r.top[0]] : "#9a8f85";
+      ctx.fillStyle = oneColor;
+      ctx.fillRect(innerX, sy + 62, 12, 50);
+      ctx.fillStyle = "#2b2b2b";
+      setFont(ctx, 46, "bold");
+      ctx.fillText(sceneTopLabel(r) + (r.zero || r.top.length >= 3 ? "" : "が出やすい"), innerX + 32, sy + 102);
+      sy += sceneRowH;
+    });
+
     // 一行説明カード
     ctx.fillStyle = "#ffffff";
     roundRect(ctx, cardX, descTop, cardW, descCardH, 36);
@@ -1214,7 +1734,7 @@
     ctx.stroke();
     ctx.fillStyle = "#2b2b2b";
     setFont(ctx, 50, "bold");
-    ctx.fillText(top.length === 1 ? "強い傾向のタイプ" : "強い傾向のタイプ（同じ点数）", innerX, descTop + 60 + 50);
+    ctx.fillText(top.length === 1 ? "強い傾向のタイプ" : "強い傾向のタイプ", innerX, descTop + 60 + 50);
     var dy = descTop + 60 + 70;
     top.forEach(function (k, i) {
       if (top.length > 1) {
@@ -1271,7 +1791,7 @@
     clearResultImage();
     if (!lastResult) return;
     try {
-      var canvas = drawResultImage(lastResult.scores, lastResult.top);
+      var canvas = drawResultImage(lastResult.scores, lastResult.top, lastResult.scenes);
       var blob = dataURLToBlob(canvas.toDataURL("image/png"));
       var file = null;
       try { file = new File([blob], "4type-result.png", { type: "image/png" }); } catch (e) { file = null; }
