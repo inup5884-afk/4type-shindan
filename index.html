@@ -1100,6 +1100,169 @@
   @media(prefers-reduced-motion:reduce) {
     *,*::before,*::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
   }
+  /* 履歴。カード本体と、編集や比較の操作を分ける */
+  #history-count {font-size:12px;line-height:21px;min-width:21px;border-radius:16px;padding:0 5px;color:#9a3915;background:#ffead4}
+  #screen-log {max-width:860px}
+  #log-tools {max-width:600px;margin:18px auto 0}
+  .log-search {position:relative}
+  .log-search .icon {position:absolute;left:16px;top:14px;color:#91684b;pointer-events:none}
+  .log-search input,.log-filters select,#memo-input {font:inherit;color:var(--text);border:1px solid #decbb5;border-radius:15px;background:#fff;min-width:0;width:100%;padding:10px 14px;min-height:46px;font-size:16px}
+  .log-search input {padding-left:46px;box-shadow:0 3px 0 #74410c07}
+  .log-search input::placeholder {color:#876f61;font-size:14px}
+  .log-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  .log-filters select {font-size:14px;padding:8px 10px;cursor:pointer;background:#fffdf9}
+  .log-status {display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:45px;font-size:13px;color:var(--sub)}
+  #log-reset {font-size:13px;text-decoration:underline;color:#973717;text-underline-offset:3px}
+  #records {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px;max-width:600px;margin:0 auto}
+  .empty-log {grid-column:1/-1;width:100%;max-width:550px;margin:18px auto}
+  .logitem {margin:0;display:block;overflow:hidden;padding:0;background:#fff;box-shadow:0 4px 0 #e2c69e36}
+  .logitem .rowbtn {padding:15px 14px;gap:14px;background:transparent;min-height:130px}
+  .logitem .rowbtn:hover {background:#fffbf2}
+  .logitem .rowbtn:focus-visible {outline-offset:-4px;border-radius:18px}
+  .logitem .rowbtn:after {display:block;color:#b58763;margin-left:auto}
+  .entry {min-width:0;gap:4px}
+  .entry b {font-size:17px;line-height:1.45;color:#463127}
+  .entry-type {color:#725542;font-size:13px;font-weight:600}
+  .entry .record-meta {font-size:11px;line-height:1.55;gap:0 7px}
+  .entry .release-label {font-weight:500;color:#7a6354}
+  .rowbtn .mini-art {flex:0 0 82px;height:82px;width:82px;border-radius:50%;background:linear-gradient(160deg,#ffefd3,#fff9ef)}
+  .rowbtn .mini-art[data-count="2"],.rowbtn .mini-art[data-count="3"] {flex-wrap:wrap;align-content:center}
+  .rowbtn .mini-art[data-count="2"] .animal {width:50%}
+  .rowbtn .mini-art[data-count="3"] .animal {width:45%}
+  .small-scores {gap:1px 9px;font-variant-numeric:tabular-nums;margin:1px 0}
+  .small-scores span {white-space:nowrap}
+  .memo-line {font-weight:600;width:fit-content;max-width:100%;background:#fff1cb;color:#7f501e;border-radius:8px;padding:3px 8px;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+  .memo-line .icon {width:14px;margin-right:5px}
+  .record-actions {padding:2px 7px;border-top:1px dashed #eadbc9;display:flex;align-items:center;background:#fffcf6;justify-content:space-around}
+  .record-actions button,.memo-after-save {font:inherit;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:bold;border:0;background:none;color:#804022;min-height:43px;min-width:0;padding:4px 9px;border-radius:12px}
+  .record-actions button:hover,.record-actions button[aria-expanded=true] {background:#fbeddd}
+  .record-actions .bare {color:#7d695c;font-size:13px;padding:4px 9px;border:0}
+  .record-actions .bare:hover {color:#ad331e;background:#ffefe6}
+  .record-actions .icon,.memo-after-save .icon {width:16px;height:16px}
+  .memo-after-save {margin:4px auto 0;color:#934729;text-decoration:underline;text-underline-offset:4px}
+  .record-modes {padding:0 14px 6px}
+  .mode-action {display:flex;gap:9px;align-items:center;text-align:left;width:100%;min-height:48px;color:#643c26;font-size:15px;font-weight:700;border:0;border-top:1px solid var(--line);background:white}
+  .mode-action .icon {color:#b24e21}
+  .mode-action:after {content:"›";margin-left:auto;font-size:20px}
+  .mode-action:hover {color:var(--accent)}
+  #memo-dialog {background:#fffdf8;color:var(--text);padding:0;width:min(420px,93vw);max-height:90svh;border:none;border-radius:23px;box-shadow:0 8px 50px #58371133}
+  #memo-dialog::backdrop {background:#38241277;backdrop-filter:blur(3px)}
+  body:has(#memo-dialog[open]) {overflow:hidden}
+  #memo-form {padding:24px}
+  #memo-title {margin:0;font-size:20px}
+  #memo-record {font-size:13px;color:var(--sub);margin:4px 0 18px}
+  #memo-form label {font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap}
+  #memo-form label span {font-weight:500;font-size:12px;color:var(--sub)}
+  .memo-privacy,#memo-error {font-size:13px;color:#70564a;line-height:1.7;margin:12px 0}
+  #memo-error {color:#a23016}
+  #memo-form button {font-size:16px;min-height:48px;margin:8px 0 3px;padding:8px 2px}
+  #compare-source {background:#fff7ea;display:grid;grid-template-columns:64px 1fr;gap:2px 12px;align-items:center;padding:10px 16px;border-radius:17px;margin:0 0 14px}
+  #compare-source .mini-art {height:60px;grid-row:1/3}
+  #compare-source b {align-self:end;font-size:16px}
+  #compare-source small {align-self:start;color:var(--sub);font-size:13px}
+  #choose-instructions {margin:0 0 10px;line-height:1.75;font-size:15px}
+  #candidates .rowbtn {gap:10px}
+  #candidates .mini-art {flex-basis:60px;width:60px;height:60px}
+  #candidates .entry b {font-size:15px}
+  #candidates .small-scores {font-size:11px;gap:1px 7px}
+  @media(min-width:850px){
+    #records:has(.logitem:nth-child(2)) {max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #log-tools:has(+ #records .logitem:nth-child(2)) {max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+    .log-filters {margin-top:0}
+    .log-status {grid-column:1/-1}
+  }
+  @media(max-width:480px) {
+    .logitem .rowbtn {padding:13px 10px;gap:9px}
+    .logitem .rowbtn:after {display:none}
+    .logitem .entry b {font-size:16px}
+    .rowbtn .mini-art {flex-basis:72px;width:72px;height:72px}
+    .small-scores {gap:2px 6px;font-size:11px}
+    #screen-choose .card {padding:14px}
+    #candidate-list {padding:10px}
+    .record-actions button,.record-actions .bare {font-size:13px;padding-inline:5px}
+  }
+  @media(max-width:360px){
+    .log-filters select {font-size:13px;padding-inline:5px}
+    .rowbtn .mini-art,#candidates .mini-art {flex-basis:54px;width:54px;height:54px}
+    .log-search input {padding-inline:40px 10px}
+    .log-search input::placeholder {font-size:13px}
+    .log-status,#log-reset {font-size:12px}
+    .record-actions button {font-size:12px}
+  }
+  /* 比較結果。画面と画像でオレンジ・青の対応を統一 */
+  #screen-compare {max-width:670px}
+  #pair-top {margin:12px auto 0;font-size:14px;color:#884628}
+  #advice .sample-phrase {display:block;background:#fff4de;border-radius:6px 16px 16px 16px;padding:11px 14px;font-weight:bold;color:#733e20;margin-top:10px}
+  @media(min-width:850px){
+    #records:not(:has(.record-modes:not([hidden]))) {align-items:stretch}
+    .logitem {display:flex;flex-direction:column;align-items:stretch;gap:0}
+    .logitem .rowbtn {flex:1}
+  }
+  #compare-title {font-size:clamp(21px,5.7vw,28px);margin-bottom:10px}
+  #save-pair {display:flex;justify-content:center;align-items:center;margin:0 auto 18px;border:1px solid #edc9ac;background:#fffef9;color:#954221;min-height:43px;padding:6px 17px;width:fit-content;border-radius:24px;font-size:15px;box-shadow:0 2px 0 #eedab77d}
+  #save-pair:hover {background:#ffebdc}
+  #comparison {padding:20px;border-radius:25px}
+  #comparison .grid {gap:12px}
+  #comparison .grid>div {padding:12px 5px;border-radius:20px;background:linear-gradient(#fff0d8,#fff8ef);color:#a6421c}
+  #comparison .grid>div+div {background:linear-gradient(#ddecff,#f4f8ff);color:#225d99}
+  #comparison .grid b {font-size:15px}
+  #comparison .grid strong {color:#462f23;line-height:1.5;margin:2px 0 0}
+  .pair-type {font-size:13px;font-weight:700}
+  #comparison .grid small {color:#715b4e;padding-top:6px;line-height:1.45}
+  #comparison .mini-art {width:100%;height:105px;margin:3px auto 0}
+  #comparison .radar {max-width:300px;margin:15px auto 20px}
+  #comparison table {table-layout:fixed;font-variant-numeric:tabular-nums}
+  #comparison caption {color:#755644;padding:0 0 14px;text-align:center;font-size:14px}
+  #comparison tr:first-child th {color:#644734;background:#f8f2e8;padding:9px 2px}
+  #comparison tr:first-child th:first-child {border-radius:11px 0 0 11px}
+  #comparison tr:first-child th:last-child {border-radius:0 11px 11px 0}
+  #comparison th,#comparison td {font-size:15px;padding:11px 2px;line-height:1.5;border-bottom:1px solid #f1e6d7}
+  #comparison tr:first-child th:nth-child(2),#comparison td:nth-child(2) {color:#ac4118;--bar:#e57c43}
+  #comparison tr:first-child th:nth-child(3),#comparison td:nth-child(3) {color:#215d9f;--bar:#5089cb}
+  #comparison .notable {background:#fffaed}
+  #comparison td {font-weight:700}
+  .pair-track {height:6px;width:83%;margin:5px auto 0;background:#f0e9df;border-radius:8px}
+  .pair-track div {height:100%;background:var(--bar);border-radius:8px}
+  .difference {display:inline-block;padding:3px 5px;min-width:44px;border-radius:9px;background:#f6f2ea;color:#775f51}
+  .difference[data-side="a"] {color:#a84017;background:#ffebd5}
+  .difference[data-side="b"] {color:#235b95;background:#e5f0ff}
+  #comparison .note {font-size:15px;line-height:1.8;border-radius:17px;background:#fff6de;color:#62402b;padding:14px 17px}
+  #advice .card {padding:20px 24px}
+  #advice h2 {font-size:19px;margin-bottom:12px}
+  #advice .rating {padding:10px 0;border-bottom:1px dashed #e6d5bf}
+  #advice .rating span {color:#bd6319;letter-spacing:.14em;font-size:18px;white-space:nowrap}
+  #advice dt {margin-top:14px}
+  #advice dd {line-height:1.85;margin-top:5px}
+  .pair-links {display:flex;align-items:center;gap:12px;margin-top:18px}
+  .pair-links button {flex:1;padding:8px 4px;margin:0;min-height:50px;border:1px solid #efbb90;background:#fff4e4;color:#923913;font-weight:700;font-size:15px}
+  .pair-links button+button {border-color:#b1d0ef;background:#edf6ff;color:#235f98}
+  .pair-links button:hover {filter:brightness(.97)}
+  @media(min-width:895px) {
+    #screen-compare {max-width:970px}
+    #comparison {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:26px;padding:26px;align-items:center}
+    #comparison .radar {margin-bottom:0}
+    #comparison .note {font-size:16px}
+    #advice .card {padding:24px 28px;display:grid;grid-template-columns:1fr 1fr;column-gap:38px;align-items:start}
+    #advice .card>* {grid-column:1}
+    #advice .card h2:nth-of-type(2) {grid-column:2;grid-row:1;margin-top:0}
+    #advice .card dl {grid-column:2;grid-row:2/7}
+    #advice dt:first-child {margin-top:0}
+    #advice .card p:only-child {grid-column:1/-1}
+  }
+  @media(max-width:480px) {
+    #comparison {padding:12px}
+    #comparison .grid {gap:8px}
+    #comparison .mini-art {height:80px}
+    #comparison .mini-art .animal:only-child {width:82px}
+    #comparison .radar {max-width:246px;margin:12px auto}
+    #comparison .grid small {font-size:11px}
+    #comparison th,#comparison td {font-size:14px;padding-block:9px}
+    #comparison .note {font-size:14px;padding:12px}
+    #advice .card {padding:17px}
+    #advice .rating span {font-size:16px;letter-spacing:.06em}
+    .pair-links {gap:8px}
+    .pair-links button {font-size:14px}
+  }
 </style>
 </head>
 <body>
@@ -1126,6 +1289,9 @@
     <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 17a5 5 0 1 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8M10 16l-1 4m6-4-1 4"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.2 6.6 7.1 1-5.2 5 1.3 7L12 18l-6.4 3.6 1.3-7-5.2-5 7.1-1Z"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 16 12-12q1.5-1.5 3 0l1 1q1.5 1.5 0 3L8 20l-5 1zM14 6l4 4M4 16l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 14q0 1 1 1h8q1 0 1-1l1-14M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
   </defs></svg>
   <svg id="hills" viewBox="0 0 1440 188" aria-hidden="true" preserveAspectRatio="none">
     <defs>
@@ -1152,7 +1318,7 @@
   <header class="mast">
     <button id="intro-open" class="bare" aria-haspopup="dialog" aria-controls="intro-guide"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>使い方</button>
     <button id="home" hidden class="bare"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 2l10 9v10H2Z" fill="#db572d"/><path d="M9 21v-8h6v8" fill="#fff8e8"/></svg>ホーム</button>
-    <button id="history" class="bare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>診断履歴</button>
+    <button id="history" class="bare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>診断履歴<span id="history-count" hidden></span></button>
   </header>
   <dialog id="intro-guide" aria-labelledby="intro-title">
     <div class="intro-body">
@@ -1214,14 +1380,43 @@
   </section>
   <section id="screen-log" class="screen">
     <h1><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>診断履歴</h1>
-    <p class="hint">保存した結果を開くと、同じ質問数の結果と比べられます。</p>
+    <div id="log-tools" hidden>
+      <div class="log-search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="log-query" type="search" aria-label="履歴を検索" placeholder="メモ・キャラ名・タイプで検索" autocomplete="off" maxlength="60">
+      </div>
+      <div class="log-filters">
+        <select id="log-size" aria-label="質問数で絞り込み">
+          <option value="">すべての質問数</option><option value="12">12問</option><option value="40">40問</option>
+        </select>
+        <select id="log-who" aria-label="回答の視点で絞り込み">
+          <option value="">すべての視点</option><option value="self">本人の回答</option><option value="other">他者視点</option>
+        </select>
+      </div>
+      <div class="log-status"><span id="log-count" role="status"></span><button id="log-reset" class="bare" hidden>絞り込みを解除</button></div>
+    </div>
     <div id="records"></div>
+    <div id="no-records" class="card empty-log" hidden>
+      <b>一致する履歴がありません</b><p class="hint">検索する言葉や、質問数・視点の条件を変えてみてね。</p>
+    </div>
     <button class="btn-back" data-return>← もどる</button>
   </section>
+  <dialog id="memo-dialog" aria-labelledby="memo-title">
+    <form id="memo-form">
+      <h2 id="memo-title">履歴のメモ</h2>
+      <p id="memo-record"></p>
+      <label for="memo-input">ひとことメモ<span>任意・20文字まで</span></label>
+      <input id="memo-input" type="text" placeholder="例　春休みの自分" maxlength="20" autocomplete="off" autofocus>
+      <p class="memo-privacy">このブラウザの履歴を見る人にも読めます。保存画像には入りません。</p>
+      <p id="memo-error" role="alert"></p>
+      <div class="grid"><button type="button" class="btn-back" id="memo-cancel">キャンセル</button><button class="btn-primary">保存する</button></div>
+    </form>
+  </dialog>
   <section id="screen-choose" class="screen">
     <h1 id="choose-title"></h1>
     <div class="card">
       <p id="choose-instructions"></p>
+      <div id="compare-source"></div>
       <button id="second" class="btn-primary"></button>
       <details id="candidate-list" class="fold">
         <summary>この端末の履歴から選ぶ</summary>
@@ -1247,10 +1442,14 @@
   </section>
   <section id="screen-compare" class="screen">
     <h1 id="compare-title"></h1>
+    <button class="btn-sub" id="save-pair"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>比較カードを保存・共有</button>
     <div class="card" id="comparison"></div>
     <div id="advice"></div>
+    <div class="pair-links">
     <button class="btn-sub" id="show-second"></button>
     <button class="btn-back" id="show-first"></button>
+    </div>
+    <button class="bare" id="pair-top"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>比較結果の先頭へ</button>
   </section>
 
   <!-- 質問画面 -->
@@ -1364,7 +1563,7 @@
         <h2 class="img-modal-lead" id="img-modal-lead">画像で保存・共有</h2>
         <button id="img-modal-close" class="bare" type="button" autofocus>閉じる ×</button>
       </div>
-      <div class="grid formats" role="group" aria-label="保存する画像の種類">
+      <div class="grid formats" id="formats" role="group" aria-label="保存する画像の種類">
         <button id="format-full" aria-pressed="true">詳細版<small>取扱説明書つき</small></button>
         <button id="format-short" aria-pressed="false">SNS用<small>縦長カード 4：5</small></button>
       </div>
@@ -1700,6 +1899,14 @@
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
     {
+      version:"2.2.0", date:"2026-12-12",
+      notes:[
+        "保存した履歴にメモを付けて、キャラ名やタイプでも検索できます。",
+        "履歴から比較を始められます。点差や2人の持ち味も読みやすくしました。",
+        "比較結果を1枚の画像に保存できます。履歴のメモは画像に入りません。"
+      ]
+    },
+    {
       version:"2.1.0", date:"2026-12-12",
       notes:[
         "使い方と、質問数ごとの違いをスタート画面で確認できます。",
@@ -1878,11 +2085,11 @@
     });
     const up=$("to-top");
     const update=()=>{
-      up.hidden=window.scrollY<460 || current==="result" || current==="quiz" || current==="pass";
+      up.hidden=window.scrollY<460 || current==="compare" || current==="result" || current==="quiz" || current==="pass";
       refreshNav();
     };
     window.addEventListener("scroll",update,{passive:true});
-    $("result-top-link").onclick=up.onclick=()=>{
+    $("pair-top").onclick=$("result-top-link").onclick=up.onclick=()=>{
       requested=null;
       screens[current].focus({preventScroll:true});
       window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
@@ -2163,6 +2370,8 @@
       return data.filter(validRecord).map(r=>{
         r.revision=r.revision || 1;
         if(typeof r.appVersion!=="string" || !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(r.appVersion)) delete r.appVersion;
+        if(typeof r.memo!=="string" || !r.memo.trim()) delete r.memo;
+        else r.memo=r.memo.trim().slice(0,20);
         r.scenes.forEach((s,i)=>{
           if(i===3 && r.revision===1) s.legacy=true;
           s.count={};
@@ -2176,8 +2385,8 @@
   function writeLog(items) {
     try {
       if(!items.length) localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey,JSON.stringify(items.map(({id,appVersion,revision,size,other,scores,scenes})=>
-        ({id,appVersion,revision,size,other,scores,scenes:scenes.map(s=>({sum:s.sum}))}))));
+      else localStorage.setItem(storageKey,JSON.stringify(items.map(({id,memo,appVersion,revision,size,other,scores,scenes})=>
+        ({id,memo,appVersion,revision,size,other,scores,scenes:scenes.map(s=>({sum:s.sum}))}))));
       return true;
     } catch {return false;}
   }
@@ -2188,9 +2397,15 @@
       $("saved").textContent="履歴が50件あります。不要な履歴を削除してから保存してください。";
       return;
     }
-    if(writeLog([lastResult,...items])) {
+    if(writeLog([{...lastResult,memo:undefined},...items])) {
+      updateLogCount(items.length+1);
       markSaved(true);
       $("saved").textContent="このブラウザに保存しました。共有端末ではほかの人も履歴を見られます。";
+      const memo=el("button","メモをつける","memo-after-save");
+      memo.prepend(icon("pencil"));
+      const savedId=lastResult.id;
+      memo.onclick=()=>editMemo(savedId);
+      $("saved").append(memo);
     } else $("saved").textContent="保存できませんでした。ブラウザの設定や空き容量をご確認ください。";
   }
   function recordButton(r,action) {
@@ -2200,11 +2415,21 @@
     ORDER.forEach((k,i)=>{
       const s=el("span",TYPES[k].name.slice(0,2)+" "+r.scores[k]);
       s.style.color=dark[i];
+      s.style.setProperty("--score-color",dark[i]);
       points.append(s);
     });
     const meta=el("small",null,"record-meta");
     renderMeta(meta,r);
-    label.append(meta,el("b",analyze(r.scores,topTypes(r.scores),r.size).headline),points);
+    const info=analyze(r.scores,topTypes(r.scores),r.size);
+    if(r.memo) {
+      const memo=el("span",r.memo,"memo-line");
+      memo.prepend(icon("pencil"));
+      label.append(memo);
+    }
+    const name=portraitName(r);
+    label.append(el("b",name||info.headline));
+    if(name && !isBalanced(r.scores)) label.append(el("span",info.headline,"entry-type"));
+    label.append(points,meta);
     button.append(tinyPortrait(r),label);
     button.onclick=action;
     return button;
@@ -2229,32 +2454,158 @@
     if(origin.pair) compare(origin.pair.request,origin.pair.second,false);
     openResult(origin.result,!!origin.pair);
   }
-  function openLog(){
-    const records=$("records");
-    const items=readLog();
+  function portraitName(r) {
+    if(isBalanced(r.scores)) return catName;
+    const pairs=characters(r.scores,r.size);
+    if(pairs.length!==1) return "";
+    const [a,b]=pairs[0];
+    return names[a][b];
+  }
+  function updateLogCount(n) {
+    $("history-count").hidden=!n;
+    $("history-count").textContent=n?String(n):"";
+  }
+  function normalizeQuery(value) {
+    return value.normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+  }
+  function filterLog(){
+    const terms=normalizeQuery($("log-query").value).trim().split(/\s+/);
+    const size=$("log-size").value, who=$("log-who").value;
+    const rows=$("records").querySelectorAll(".logitem");
+    let count=0;
+    for(const row of rows){
+      row.hidden=!!((size && row.dataset.size!==size) || (who && row.dataset.who!==who)
+        || !terms.every(term=>row.dataset.search.includes(term)));
+      if(!row.hidden) count++;
+    }
+    const filtered=!!(size || who || terms[0]);
+    $("log-count").textContent=filtered ? count+"件を表示 / 全"+rows.length+"件" : rows.length+"件の履歴　（最大50件）";
+    $("log-reset").hidden=!filtered;
+    $("no-records").hidden=!rows.length || !!count;
+  }
+  function clearLogFilters() {
+    $("log-query").value=$("log-size").value=$("log-who").value="";
+  }
+  function initLog() {
+    updateLogCount(readLog().length);
+    $("log-query").oninput=filterLog;
+    $("log-size").onchange=$("log-who").onchange=filterLog;
+    $("log-reset").onclick=()=>{
+      clearLogFilters();
+      filterLog();
+      $("log-query").focus();
+    };
+    const dialog=$("memo-dialog");
+    $("memo-cancel").onclick=()=>dialog.close();
+    dialog.onclick=e=>{if(e.target===dialog) dialog.close();};
+    dialog.onclose=()=>{
+      $("memo-input").value="";
+      $("memo-form").onsubmit=null;
+    };
+  }
+  function editMemo(id) {
+    const record=readLog().find(r=>r.id===id);
+    if(!record) {
+      if(current==="log") renderLog();
+      else {markSaved(false);$("saved").textContent="この履歴はすでに削除されています。";}
+      return;
+    }
+    const dialog=$("memo-dialog");
+    $("memo-record").textContent=recordDetails(record).join("　");
+    $("memo-input").value=record.memo||"";
+    $("memo-error").textContent="";
+    $("memo-form").onsubmit=e=>{
+      e.preventDefault();
+      const items=readLog(), entry=items.find(r=>r.id===id);
+      if(!entry) {
+        $("memo-error").textContent="この履歴はすでに削除されています。";
+        return;
+      }
+      entry.memo=$("memo-input").value.trim()||undefined;
+      if(!writeLog(items)) {
+        $("memo-error").textContent="保存できませんでした。ブラウザの空き容量や設定をご確認ください。";
+        return;
+      }
+      dialog.close();
+      if(current==="log") {
+        renderLog();
+        const button=$("records").querySelector('[data-id="'+id+'"]:not([hidden]) .edit-memo');
+        (button || $("log-query")).focus({preventScroll:true});
+      } else {
+        const action=$("saved").querySelector("button");
+        if(action) action.replaceChildren(icon("pencil"),entry.memo?"メモを編集":"メモをつける");
+      }
+    };
+    dialog.showModal();
+  }
+  function renderLog(){
+    const records=$("records"), items=readLog();
+    updateLogCount(items.length);
+    $("log-tools").hidden=!items.length;
     records.replaceChildren();
     if(!items.length) {
       const empty=el("div",null,"card empty-log");
-      empty.append(animal(2,2),el("b","まだ履歴はありません"),el("p","結果画面の「履歴に保存」を押すと、ここから見返せます。","hint"));
+      empty.append(animal(2,2),el("b","まだ履歴はありません"),el("p","診断したあと「履歴に保存」を押すと、ここから見返したり、結果を比べたりできます。","hint"));
       records.append(empty);
     }
     items.forEach(r=>{
       const row=el("div",null,"card logitem");
+      row.dataset.id=String(r.id);
+      row.dataset.size=String(r.size);
+      row.dataset.who=r.other?"other":"self";
+      const open=recordButton(r,()=>openSavedResult(r,items));
+      const family=topTypes(r.scores);
+      const title=analyze(r.scores,family,r.size);
+      const group=title.sparse || title.allZero ? "" : isBalanced(r.scores)?"ネコ バランス型":family.map(k=>["キツネ","クマ","フクロウ","ウサギ"][ORDER.indexOf(k)]).join(" ");
+      row.dataset.search=normalizeQuery([r.memo,group,title.headline,recordDetails(r).join(" "),...characters(r.scores,r.size).map(([a,b])=>names[a][b])].join(" "));
+      const actions=el("div",null,"record-actions");
+      const memo=el("button",r.memo?"メモを編集":"メモ","log-tool edit-memo");
+      memo.prepend(icon("pencil"));
+      memo.onclick=()=>editMemo(r.id);
+      const pick=el("button","くらべる","log-tool");
+      pick.prepend(icon("compare"));
+      const options=el("div",null,"record-modes");
+      options.hidden=true;
+      options.id="options-"+r.id;
+      pick.setAttribute("aria-controls",options.id);
+      pick.setAttribute("aria-expanded","false");
+      pick.onclick=()=>{
+        options.hidden=!options.hidden;
+        pick.setAttribute("aria-expanded",String(!options.hidden));
+        if(!options.hidden) options.scrollIntoView({block:"nearest"});
+      };
+      for(const mode of ["change","view","match"]){
+        const btn=el("button",modes[mode],"mode-action");
+        btn.prepend(icon({change:"clock",view:"compare",match:"heart"}[mode]));
+        btn.onclick=()=>{
+          openSavedResult(r,items);
+          choose(mode);
+          $("candidate-list").open=true;
+        };
+        options.append(btn);
+      }
       const del=el("button","削除","bare");
+      del.prepend(icon("trash"));
       del.onclick=()=>{
-        if(!confirm(recordDetails(r).join(" ・ ")+" の履歴を削除しますか？")) return;
+        if(!confirm(recordDetails(r).join(" ・ ")+(r.memo?"　「"+r.memo+"」":"")+" の履歴を削除しますか？")) return;
         if(writeLog(readLog().filter(x=>x.id!==r.id))) {
           if(lastResult && r.id===lastResult.id) {
             markSaved(false);
             $("saved").textContent="";
           }
-          openLog();
+          renderLog();
         } else alert("履歴を削除できませんでした。");
       };
-      row.append(recordButton(r,()=>openSavedResult(r,items)),del);
+      actions.append(memo,pick,del);
+      row.append(open,actions,options);
       records.append(row);
     });
+    filterLog();
+  }
+  function openLog(){
     if(current!=="log"){previous=current;previousY=window.scrollY;}
+    clearLogFilters();
+    renderLog();
     show("log");
   }
   const modes={
@@ -2287,6 +2638,8 @@
     const observer=mode==="view"?!first.other:mode==="change"?first.other:false;
     const request={mode,first};
     $("choose-title").textContent=modes[mode];
+    $("compare-source").replaceChildren(tinyPortrait(first),el("b",portraitName(first)||analyze(first.scores,topTypes(first.scores),first.size).headline),
+      el("small",first.size+"問・"+(first.other?"他者視点":"本人の回答")));
     const change=mode==="change";
     const task=mode==="match"?"2人目の方は、自分のことを答えてください。":
       observer?"あなたに端末を渡した人の、普段の様子を答えてください。":
@@ -3679,6 +4032,7 @@
     const scores=[same,shared("shirei","hosoku"),shared("chumoku","risou"),complement];
     return scores.map(v=>1+Math.round(4*Math.max(0,v)));
   }
+  const ratingLabels=["会話のペース","問題解決","気持ちの共有","お互いを補う力"];
   function matchAdvice(data){
     const {x,y}=data;
     const target=$("advice");
@@ -3693,11 +4047,14 @@
       return;
     }
     const starsByCategory=ratings(data);
-    card.append(el("h2","2人の持ち味"));
-    ["会話のペース","問題解決","気持ちの共有","お互いを補う力"].forEach((label,i)=>{
+    const heading=el("h2","2人の持ち味");
+    heading.prepend(icon("heart"));
+    card.append(heading);
+    ratingLabels.forEach((label,i)=>{
       const n=starsByCategory[i];
       const line=el("div",null,"rating");
       const stars=el("span","★".repeat(n)+"☆".repeat(5-n));
+      stars.setAttribute("role","img");
       stars.setAttribute("aria-label","星5つ中"+n+"つ");
       line.append(el("b",label),stars);
       card.append(line);
@@ -3714,26 +4071,52 @@
         if(used.has(key)) continue;
         used.add(key);
         const [careful,say]=conversations[key];
-        rows.push([joinNames([l,r]," × "),careful+" こんなひと言を試してみよう。"+say]);
+        rows.push([joinNames([l,r]," × "),careful,say]);
       }
     }
-    card.append(el("h2","すれ違いと声のかけ方"),definitions(rows));
+    const heading2=el("h2","すれ違いと声のかけ方");
+    heading2.prepend(icon("bubble"));
+    const tips=el("dl");
+    for(const [title,text,example] of rows) {
+      const detail=el("dd",text);
+      if(example) detail.append(el("span",example,"sample-phrase"));
+      tips.append(el("dt",title),detail);
+    }
+    card.append(heading2,tips);
+  }
+  function pairTitle(r) {
+    if(isSparse(r.scores,r.size)) return "傾向は控えめ";
+    if(isBalanced(r.scores)) return "バランス型";
+    return ORDER.some(k=>r.scores[k])?joinNames(topTypes(r.scores),"・"):"傾向なし";
+  }
+  function scoreCell(value,max) {
+    const cell=el("td",value);
+    const track=el("div",null,"pair-track");
+    const fill=el("div");
+    fill.style.width=value/max*100+"%";
+    track.append(fill);
+    cell.append(track);
+    return cell;
   }
   function compare(request,second,activate=true){
     const {first,mode}=request;
-    pair={request,second};
     const reverse=(mode==="view" && first.other) || (mode==="change" && (!second.id || second.id<first.id));
     const [a,b]=reverse?[second,first]:[first,second];
     const labels={match:["1人目","2人目"],view:["本人","周り"],change:["前回","今回"]}[mode];
     $("compare-title").textContent=modes[mode];
+    $("compare-title").prepend(icon({match:"heart",view:"compare",change:"clock"}[mode]));
     const box=$("comparison");
     box.replaceChildren();
+    const profiles=el("div",null,"pair-profiles");
+    const numbers=el("div",null,"pair-numbers");
     const headers=el("div",null,"grid");
     [a,b].forEach((r,i)=>{
       const h=el("div");
-      h.append(el("b",(i?"■ ":"● ")+labels[i]));
-      h.style.color=i?"#2466ac":"#b64019";
-      h.append(tinyPortrait(r),el("strong",isSparse(r.scores,r.size)?"傾向は控えめ":isBalanced(r.scores)?"バランス型":ORDER.some(k=>r.scores[k])?joinNames(topTypes(r.scores),"・"):"傾向なし"),el("small",shortMeta(r)));
+      h.append(el("b",(i?"■ ":"● ")+labels[i]),tinyPortrait(r));
+      const name=portraitName(r);
+      h.append(el("strong",name||pairTitle(r)));
+      if(name) h.append(el("span",pairTitle(r),"pair-type"));
+      h.append(el("small",shortMeta(r)));
       headers.append(h);
     });
     const chart=el("canvas",null,"radar");
@@ -3743,15 +4126,23 @@
     radar(chart,x,y,max);
     const table=el("table");
     const title=table.insertRow();
-    ["傾向",...labels,"差"].forEach(t=>title.append(el("th",t)));
+    ["傾向",...labels,"差"].forEach(t=>{const th=el("th",t);th.scope="col";title.append(th);});
     ORDER.forEach((k,i)=>{
       const row=table.insertRow();
-      row.append(el("th",TYPES[k].name),el("td",x[k]),el("td",y[k]),el("td",(delta[i]>0?"+":"")+delta[i]));
-      if(largest && notable.length<4 && Math.abs(delta[i])===largest) row.style.background="#fff1d9";
+      const type=el("th",TYPES[k].name);
+      type.scope="row";
+      const diff=el("td");
+      const value=el("span",(delta[i]>0?"+":"")+delta[i],"difference");
+      value.dataset.side=delta[i]===0?"same":delta[i]>0?"b":"a";
+      diff.append(value);
+      row.append(type,scoreCell(x[k],max),scoreCell(y[k],max),diff);
+      if(largest && notable.length<4 && Math.abs(delta[i])===largest) row.className="notable";
     });
     const scale=a.size===12?"12問版・換算前の9点満点（各3問の合計）":"40問版・30点満点";
     table.createCaption().textContent=scale;
-    box.append(headers,chart,table,el("p","差は「"+labels[1]+" − "+labels[0]+"」です。","hint"));
+    profiles.append(headers,chart);
+    numbers.append(table,el("p","差は「"+labels[1]+" − "+labels[0]+"」です。","hint"));
+    box.append(profiles,numbers);
     const traits=["人と気持ちを分かち合えたとき","目標を達成したとき","理由がわかって納得したとき","自分のこだわりを形にできたとき"];
     let comment;
     if(!largest) {
@@ -3767,17 +4158,21 @@
         comment+=(delta[i]>0?labels[1]:labels[0])+"の点数が高めです。"+traits[i]+"のことを思い出してみよう。";
       }
     }
+    pair={request,second,card:{a,b,labels,mode,data,summary:comment.split("。")[0]}};
     if(mode==="view") comment+=" 同じ出来事をどう覚えているか、二人で話してみよう。";
     if(mode==="change" && largest) comment+=" 最近、過ごす場所や一緒にいる人に変化はあったかな？";
-    box.append(el("div",comment,"note"));
+    numbers.append(el("div",comment,"note"));
     if(a.id && b.id && a.revision!==b.revision) {
-      box.append(el("p","一部の質問の文面が異なります。点数の差は目安として見てください。","hint"));
+      numbers.append(el("p","一部の質問の文面が異なります。点数の差は目安として見てください。","hint"));
     }
     $("advice").replaceChildren();
     if(mode==="match") matchAdvice(data);
     $("show-first").textContent=labels[reverse?1:0]+"の結果へ";
     $("show-second").textContent=labels[reverse?0:1]+"の結果へ";
     $("show-second").hidden=!second.id;
+    const buttons=$("show-first").parentElement;
+    const ordered=reverse?[$("show-second"),$("show-first")]:[$("show-first"),$("show-second")];
+    buttons.replaceChildren(...ordered);
     $("show-first").onclick=()=>openResult(first,true);
     $("show-second").onclick=()=>openResult(second,true);
     if(activate) show("compare");
@@ -3803,6 +4198,7 @@
     select(-1);
   }
   function initHome(){
+    initLog();
     renderReleases();
     drawFriends();
     // タブのアイコンを書き出せなくても診断は続けられる。
@@ -4225,15 +4621,12 @@
   }
 
   // 4:5の投稿用カード。個別の回答、取扱説明書、日付は載せない。
-  function drawSocialImage(r) {
+  // 共有画像には、履歴のメモや回答日時を描画しない。
+  function socialCard() {
     const canvas=el("canvas");
     canvas.width=1080;
     canvas.height=1350;
     const c=canvas.getContext("2d");
-    const scores=r.scores, top=topTypes(scores);
-    const info=analyze(scores,top,r.size);
-    const pairs=characters(scores,r.size), titles=badges(scores,r.size);
-    const accent="#b14320";
     function panel(x,y,w,h,radius,color) {
       c.fillStyle=color;
       roundRect(c,x,y,w,h,radius);
@@ -4250,6 +4643,76 @@
     for(let y=10;y<1350;y+=39) for(let x=12;x<1080;x+=39)
       oval(c,x,y,2.5,2.5,"#eddec1");
     panel(40,40,1000,1268,54,"#fff");
+    return {canvas,c,panel,line};
+  }
+  function drawComparisonImage({a,b,labels,mode,data,summary}) {
+    const {canvas,c,panel,line}=socialCard();
+    const {x,y,delta,max}=data;
+    const colors=["#ae411f","#245e9e"], fills=["#fae6cc","#deebff"];
+    line("4タイプ傾向しらべ",540,106,34,800,"#984c2e");
+    line(modes[mode],540,181,56,880);
+    for(const x of [155,925]) {
+      c.save();c.translate(x,153);
+      paint(c,"M0 -24Q5 -5 19 0Q5 4 0 24Q-5 4 -19 0Q-5 -5 0 -24","#f0ae45");
+      c.restore();
+    }
+    [a,b].forEach((r,i)=>{
+      const cx=296+488*i;
+      panel(cx-231,218,462,412,38,i?"#edf5ff":"#fff3e2");
+      line((i?"■ ":"● ")+labels[i],cx,278,37,395,colors[i]);
+      const pairs=characters(r.scores,r.size);
+      const top=topTypes(r.scores);
+      if(isBalanced(r.scores)) drawCat(c,cx-109,288,218);
+      else if(pairs.length) {
+        const slot=422/pairs.length,w=Math.min(220,slot-4);
+        pairs.forEach(([p,q],j)=>drawAnimal(c,p,q,cx-211+slot*(j+.5)-w/2,397-w/2,w));
+      } else if(top.length===3 && !isSparse(r.scores,r.size)) {
+        drawThree(c,top,cx-213,326,426);
+      } else c.drawImage($("friends"),cx-200,335,400,123);
+      const name=portraitName(r);
+      line(name||pairTitle(r),cx,552,39,425);
+      const detail=[name?pairTitle(r):"",r.id?versionLabel(r):"手入力"].filter(Boolean).join(" ・ ");
+      line(detail,cx,600,28,418,colors[i],"center","normal");
+    });
+    panel(502,381,76,76,38,"#fff");
+    line(mode==="change"?"→":mode==="match"?"＆":"↔",540,432,38,61,"#926149");
+    line(a.size+"問版・"+(max===9?"換算前の9点満点":"30点満点")+"　｜　差は「"+labels[1]+" − "+labels[0]+"」",540,688,32,900,"#675142");
+    line("傾向",172,754,33,186);
+    line(labels[0],411,754,33,240,colors[0]);
+    line(labels[1],704,754,33,240,colors[1]);
+    line("差",937,754,33,126);
+    ORDER.forEach((k,i)=>{
+      const baseline=819+74*i;
+      line(TYPES[k].name,172,baseline,36,178,dark[i]);
+      [x[k],y[k]].forEach((v,j)=>{
+        const center=j?704:411;
+        line(String(v),center,baseline-4,37,116,colors[j]);
+        panel(center-112,baseline+6,224,10,5,fills[j]);
+        if(v) panel(center-112,baseline+6,224*v/max,10,5,j?"#4585cc":"#e2713e");
+      });
+      line((delta[i]>0?"+":"")+delta[i],937,baseline,36,125,delta[i]?colors[delta[i]>0?1:0]:"#867366");
+    });
+    panel(71,1084,938,122,26,"#fff6df");
+    if(mode==="match" && [x,y].every(s=>ORDER.some(k=>s[k]) && !isSparse(s))) {
+      const stars=ratings(data);
+      ratingLabels.forEach((label,i)=>{
+        const left=102+460*(i%2), baseline=1133+48*Math.floor(i/2);
+        line(label,left,baseline,29,221,ink,"left");
+        line("★".repeat(stars[i])+"☆".repeat(5-stars[i]),left+417,baseline,33,186,"#aa541d","right");
+      });
+    } else {
+      line(summary,540,1160,37,871,"#854225");
+    }
+    const notice=a.id && b.id && a.revision!==b.revision?"一部の質問が異なるため、比較は目安です":"楽しむための非公式の診断です";
+    line(notice+"　・　Ver. "+APP_VERSION,540,1270,31,920,"#725f55","center","normal");
+    return canvas;
+  }
+  function drawSocialImage(r) {
+    const {canvas,c,panel,line}=socialCard();
+    const scores=r.scores, top=topTypes(scores);
+    const info=analyze(scores,top,r.size);
+    const pairs=characters(scores,r.size), titles=badges(scores,r.size);
+    const accent="#b14320";
     panel(60,60,960,655,40,"#fff5dc");
     line("4タイプ傾向しらべ",540,143,53,800,accent);
     if(pairs.length){
@@ -4286,7 +4749,10 @@
 
   let imageOpener=null;
   function selectFormat(short) {
-    const format=short?"SNS用":"詳細版";
+    const comparing=current==="compare";
+    const format=comparing?"比較カード":short?"SNS用":"詳細版";
+    $("formats").hidden=comparing;
+    $("img-modal-lead").textContent=comparing?"比較カードを保存・共有":"画像で保存・共有";
     $("format-short").setAttribute("aria-pressed",String(short));
     $("format-full").setAttribute("aria-pressed",String(!short));
     const preview=$("img-modal-img"),download=$("img-modal-download");
@@ -4295,11 +4761,12 @@
     clearResultImage();
     try {
       const r=lastResult;
-      const canvas=short?drawSocialImage(r):drawResultImage(r.scores,topTypes(r.scores),r.scenes);
+      const canvas=comparing ? drawComparisonImage(pair.card) :
+        short?drawSocialImage(r):drawResultImage(r.scores,topTypes(r.scores),r.scenes);
       const data=canvas.toDataURL("image/png");
       if(!data.startsWith("data:image/png")) throw Error("PNG");
       const blob=dataURLToBlob(data);
-      const name=short?"4type-card.png":"4type-result.png";
+      const name=comparing?"4type-comparison.png":short?"4type-card.png":"4type-result.png";
       let file=null,url=data;
       try {url=URL.createObjectURL(blob);} catch {}
       try {file=new File([blob],name,{type:"image/png"});} catch {}
@@ -4310,7 +4777,7 @@
       download.download=name;
       $("img-status").textContent=format+" ・ "+canvas.width+" × "+canvas.height+" px";
     } catch {
-      $("img-status").textContent="画像を作れませんでした。もう一方の形式を試してください。";
+      $("img-status").textContent=comparing?"画像を作れませんでした。ブラウザの画像保存設定をご確認ください。":"画像を作れませんでした。もう一方の形式を試してください。";
     }
     preview.hidden=download.hidden=!resultImage;
     $("share-file").hidden=true;
@@ -4342,6 +4809,7 @@
   }
   function setupImages() {
     const modal=$("img-modal");
+    $("save-pair").onclick=onSaveImageClick;
     $("format-short").onclick=()=>selectFormat(true);
     $("format-full").onclick=()=>selectFormat(false);
     $("share-file").onclick=shareImage;
@@ -4357,7 +4825,7 @@
     });
     modal.addEventListener("keydown",event=>{
       if(event.key!=="Tab") return;
-      const items=modal.querySelectorAll("button:not([hidden]),a[href]:not([hidden])");
+      const items=[...modal.querySelectorAll("button,a[href]")].filter(item=>item.getClientRects().length && !item.disabled);
       const first=items[0],last=items[items.length-1];
       if(event.shiftKey && document.activeElement===first) {
         event.preventDefault();last.focus();
