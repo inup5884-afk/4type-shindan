@@ -175,7 +175,6 @@
   }
   .result-sub { font-size: 17px; margin: 10px 0 0; color: var(--sub); white-space: pre-line; }
   .bars { list-style: none; padding: 0; margin: 0; }
-  .bars li { margin: 0 0 14px; }
   .bar-head {
     display: flex;
     justify-content: space-between;
@@ -184,8 +183,6 @@
     margin-bottom: 4px;
   }
   .bar-track {
-    height: 24px;
-    background: #f0e4d8;
     border-radius: 12px;
     overflow: hidden;
   }
@@ -399,38 +396,37 @@
   .combo .combo-nick { font-size: 17px; font-weight: 700; color: #4a3f35; margin: 0 0 6px; }
   .combo > p { margin: 0 0 8px; font-size: 17px; }
   .combo-note { font-size: 16px; color: var(--sub); margin: 0 0 12px; }
-  .scene { margin: 0 0 16px; padding: 16px 16px 12px; }
-  .scene h3 { font-size: 19px; margin: 0 0 6px; line-height: 1.5; }
-  .scene .scene-top { margin: 0 0 4px; font-size: 18px; }
-  .scene .scene-text { margin: 0 0 10px; font-size: 17px; }
-  .scene-bars { list-style: none; padding: 0; margin: 0; }
-  .scene-row { display: grid; grid-template-columns: 58px 1fr 46px; gap: 8px; align-items: center; margin: 6px 0; font-size: 16px; }
-  .scene-track { display: block; height: 14px; background: #f0e4d8; border-radius: 7px; overflow: hidden; }
-  .scene-fill { display: block; height: 100%; border-radius: 7px; }
-  .scene-val { text-align: right; color: var(--sub); }
-  .scene-lead { margin: 0 0 12px; }
+  #view-scenes {display:flex;align-items:center;gap:7px;justify-content:center;background:#fffbf3;border:1px solid #edcfaa;font-weight:bold;color:#8c421f;margin:12px 0 0;width:100%;min-height:48px;border-radius:15px;font-size:15px}
+  #view-scenes:hover {background:#fff0d7}
+  #view-scenes .icon:last-child {width:1.1em}
+  #scene-area {scroll-margin-top:90px}
+  #scene-summary {color:#584030;font-size:15px;line-height:1.7;margin:11px 0;padding:12px 14px;background:#fff5e4;border-radius:13px;text-wrap:pretty}
+  #scene-heading {margin:11px 2px 8px;font-size:13px;color:var(--sub);font-weight:500;text-wrap:pretty;line-height:1.65}
+  .scene-details {margin-top:9px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fffefa}
+  .scene-details summary {display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;font-size:16px;font-weight:700;line-height:1.5;padding:12px 14px;outline-offset:-4px}
+  .scene-details summary::-webkit-details-marker {display:none}
+  .scene-details summary:hover {background:#fff8e9}
+  .scene-details summary:after {content:"";flex:none;width:7px;height:7px;border-right:2px solid #996343;border-bottom:2px solid #996343;transform:rotate(45deg);margin:-4px 3px 0 auto}
+  .scene-details[open] summary:after {transform:rotate(225deg);margin-top:5px}
+  .scene-details summary .icon {height:36px;width:36px;background:#ffecd0;color:#b75122;border-radius:12px;padding:7px}
+  .scene:nth-child(2) .icon {background:#e1efff;color:#28659d}
+  .scene:nth-child(3) .icon {background:#fff0b9;color:#a35b09}
+  .scene:nth-child(4) .icon {background:#eee7ff;color:#734e97}
+  .scene-leaders {display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .scene-leaders b {background:var(--soft,#f4eadd);color:var(--tone,#714e33);font-weight:bold;font-size:13px;line-height:1.5;padding:2px 9px;border-radius:20px}
+  .scene-text {margin:0 15px;padding:12px 0 10px;font-size:15px;line-height:1.7;border-top:1px dashed var(--line)}
+  .scene-bars {list-style:none;padding:0;margin:0 15px 14px}
+  .scene-row {display:grid;grid-template-columns:3.5em 1fr 3.6em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+  .scene-track {display:block;height:10px;background:#f1ece5;border-radius:7px;overflow:hidden}
+  .scene-fill {display:block;height:100%;border-radius:7px}
+  .scene-val {text-align:right;color:#654f42;font-variant-numeric:tabular-nums}
+  @media(max-width:390px) {
+    .scene-details summary {font-size:14px;padding:11px 10px;gap:8px}
+    .scene-details summary .icon {height:32px;width:32px}
+    .scene-leaders b {font-size:12px;padding-inline:6px}
+    .scene-text {font-size:14px}
+  }
   .combo .combo-sup { font-size: 16px; color: var(--sub); margin: 0 0 4px; }
-  .ref-tag {
-    display: inline-block;
-    font-size: 16px;
-    color: var(--sub);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0 10px;
-    margin-left: 8px;
-    background: #fff;
-    vertical-align: 1px;
-  }
-  .scene-details summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--accent-dark);
-    cursor: pointer;
-  }
-  .scene-details[open] summary { margin-bottom: 4px; }
   /* ホーム */
   [hidden] {display:none!important}
   :root {--accent:#ce4825;--accent-dark:#98311a;--text:#382d29;--sub:#725f55;--bg:#fff9eb}
@@ -822,12 +818,7 @@
   .jump .icon {color:#aa4824}
   .jump button:hover {color:var(--accent)}
   #points,#manual-section,#compare-section {scroll-margin:20px}
-  .scores {display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:center;padding:22px;gap:15px}
-  #scale {grid-column:1/-1;grid-row:2;margin:0;font-size:13px}
   .scores canvas {margin:auto}
-  .bars li:last-child {margin-bottom:0}
-  .bar-track {height:12px;background:#f5ede4}
-  .bar-head {font-size:16px}
   #guide {padding:6px 20px}
   #guide dt {display:flex;align-items:center;gap:9px;padding:13px 0 4px}
   #guide dt .icon {height:30px;width:30px;border-radius:10px;padding:5px;background:#ffead5;color:#bd4e25}
@@ -867,8 +858,6 @@
   #screen-pass h1 {margin-top:0}
   #fields input:focus,#fields select:focus {outline-offset:2px}
   @media(max-width:575px) {
-    .scores {grid-template-columns:1fr;padding:16px}
-    #scale {grid-row:3}
     .jump button {flex-direction:column;font-size:13px;gap:3px;min-height:52px}
     .jump .icon {font-size:17px}
     #guide {padding-inline:14px}
@@ -1043,7 +1032,7 @@
   .jump #result-top-link .icon {width:20px;height:20px}
   .jump #result-top-link:hover {background:#f9f0e2}
   @media(max-width:390px){.jump #result-top-link {flex-basis:32px}}
-  .jump {position:sticky;top:7px;z-index:2;gap:3px;padding:5px;box-shadow:0 3px 0 #764b240a,0 7px 18px #47240b0a;background:#fffefbf7}
+  .jump {position:sticky;top:7px;z-index:2;gap:3px;padding:5px;box-shadow:0 3px 0 #764b240a,0 7px 18px #47240b0a;background:#fffefb}
   .jump button {position:relative;border-radius:12px;gap:5px;font-size:14px;line-height:1.35;transition:background-color .16s}
   .jump button+button {border-left:0}
   .jump button[aria-current] {background:#ffead7;color:#9b3914}
@@ -1055,16 +1044,9 @@
   #scale-toggle button {font:inherit;font-size:14px;font-weight:700;background:transparent;border:0;flex:1;border-radius:10px;color:#695444;min-height:39px}
   #scale-toggle button[aria-pressed="true"] {color:#983411;background:#fff;box-shadow:0 1px 4px #42211120}
   .bar-head span:last-child {font-variant-numeric:tabular-nums;font-weight:bold}
-  .bar-track {height:10px}
-  .scores {gap:13px}
   @media(max-width:575px){
     .jump button {font-size:12px;gap:4px;min-height:49px;flex-direction:column}
     .jump button .icon {font-size:16px}
-    .scores canvas {max-width:275px}
-    .bar-head {font-size:15px}
-    #bars li:not(:last-child) {margin-bottom:10px}
-    .scores {padding:14px 20px 18px}
-    #scale {font-size:12px}
     #result-title {font-size:17px}
     #screen-result .trait {font-size:14px}
   }
@@ -1089,8 +1071,6 @@
     #portrait.grid b {font-size:16px}
     #portrait b {font-size:26px}
     .result-body h2 {font-size:19px}
-    .result-body .scores {padding:18px 20px}
-    .result-body .bar-head {font-size:15px}
     #points>h2 {display:inline-block}
     #scale-toggle {float:right;width:204px;margin:14px 0 12px}
     #scale-toggle button {min-height:34px;font-size:13px}
@@ -1287,8 +1267,6 @@
   #album-rule dt {font-weight:bold;color:#964221}
   #album-rule dd {margin:3px 0 0;line-height:1.8}
   #album-rule dt:not(:first-child) {margin-top:14px}
-  #show-profile {display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;color:#99411f;font-size:14px;font-weight:700;line-height:1.4;background:#fffefa;border:1px solid #eac6a5;border-radius:40px;margin:10px auto;padding:7px 16px;box-shadow:0 2px 0 #813b1310}
-  #show-profile .icon:last-child {width:1em}
 
   /* キャラの紹介。小さな画面でも移動と保存はいつでも押せるようにする。 */
   body:has(#character[open]) {overflow:hidden}
@@ -1330,13 +1308,146 @@
     .landscape {margin-block:5px 10px}
   }
   @media(hover:hover) {
-    .welcome-animal:hover span,#show-profile:hover,.profile-step:hover,#save-icon:hover,#profile-close:hover {background:#fff;box-shadow:0 3px 14px #67411524}
+    .welcome-animal:hover span,.profile-step:hover,#save-icon:hover,#profile-close:hover {background:#fff;box-shadow:0 3px 14px #67411524}
     #album .specimen:hover {border-color:#d3ad8d}
   }
   @media(prefers-reduced-motion:no-preference) and (hover:hover) {
     .welcome-animal .animal,#portrait .animal {transition:transform .2s ease}
     .welcome-animal:hover .animal,#portrait .specimen:hover .animal {transform:translateY(-5px) rotate(5deg)}
     .welcome-animal:nth-child(even):hover .animal {transform:translateY(-5px) rotate(-5deg)}
+  }
+  /* キャラに合わせた結果の風景 */
+  .result-top {
+    --sky-height:190px;
+    padding:10px 15px 16px;
+    background:linear-gradient(var(--soft),#fff8e3 var(--sky-height),#fffefa var(--sky-height));
+    border-color:color-mix(in srgb,var(--tint) 48%,#e8dece);
+  }
+  .result-top.group-art {--sky-height:136px}
+  #portrait.grid .specimen {display:flex;flex-direction:column;align-items:center}
+  #portrait.grid .specimen .animal {margin:0 auto}
+  #portrait.grid .specimen small {flex:none}
+  #portrait.grid .specimen b {line-height:1.45}
+  .result-top:has(#portrait:empty) {--sky-height:0px;padding-top:16px}
+  .result-top:before,.result-top:after {content:none}
+  .result-land {display:block;pointer-events:none;position:absolute;inset:0 0 auto;z-index:-1;width:100%;height:var(--sky-height)}
+  #portrait:not(.grid) .specimen .animal {width:156px;max-width:95%;background:transparent}
+  #portrait .specimen small {background:#fff;border-color:var(--tint);color:var(--tone);font-size:13px;padding:2px 12px}
+  #portrait:not(.grid) b {font-size:clamp(23px,5.6vw,28px);letter-spacing:.02em}
+  #portrait .specimen {padding-bottom:1px}
+  #portrait>canvas {height:auto;max-width:355px}
+  #screen-result .trait {margin-top:1px}
+  #portrait:not(:empty)~#result-title {padding-top:9px;margin-top:8px}
+  #result-title {line-height:1.5;line-break:strict}
+  #result-sub {margin-top:2px}
+  .result-actions {display:flex;justify-content:center;gap:9px;margin-top:13px}
+  #show-profile,#show-reason {
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;
+    margin:0;padding:7px 14px;background:#fff;color:#74492d;border:1px solid #e5ccb3;
+    font-weight:700;font-size:14px;line-height:1.35;border-radius:25px;box-shadow:0 2px 0 #813b130e
+  }
+  #show-profile {color:var(--tone);background:var(--soft);border-color:var(--tint)}
+  #show-profile .icon,#show-reason .icon {width:1.14em;height:1.14em}
+  @media(min-width:960px){
+    .result-top {--sky-height:212px;padding:13px 16px 18px}
+    #portrait:not(.grid) .specimen .animal {width:177px}
+    #portrait:not(.grid) .specimen small {margin:4px auto 6px}
+    .result-top.group-art {--sky-height:156px}
+  }
+  @media(max-width:400px){
+    .result-actions {gap:7px}
+    #show-profile,#show-reason {padding-inline:12px}
+    #portrait.grid~.result-actions button {padding-inline:9px;font-size:13px}
+  }
+  @media(max-width:355px){
+    .result-top {padding-inline:10px}
+    #portrait.grid~.result-actions button {padding-inline:8px;font-size:12px;gap:3px}
+  }
+
+  /* グラフと同じ4色のボタンから点数の内訳を開く */
+  #points .scores {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(223px,1.04fr);gap:12px 14px;padding:17px 18px 16px}
+  #scale {grid-column:1/-1;order:3;font-size:13px;margin:-4px 0 0;line-height:1.6;padding:0 4px}
+  .score-help {grid-column:1/-1;order:2;margin:0;padding:11px 0 0;line-height:1.5;text-align:center;font-size:13px;font-weight:600;color:#7a5037;border-top:1px dashed #ebdbca}
+  .score-help .icon {color:#ad5730;margin-right:4px}
+  #bars li+li {margin-top:6px}
+  .score-row {
+    display:grid;align-items:center;grid-template-columns:38px 1fr 14px;gap:8px;width:100%;
+    border:1px solid transparent;background:color-mix(in srgb,var(--soft) 44%,white);
+    padding:7px 8px 7px 6px;border-radius:15px;text-align:left;color:var(--tone)
+  }
+  .score-face {display:block;width:100%;height:auto;aspect-ratio:1;pointer-events:none}
+  .score-row .icon {width:100%;align-self:center;stroke-width:2.25}
+  .score-track {min-width:0}
+  #bars .bar-head {line-height:1.45;font-size:14px;align-items:baseline;gap:2px;white-space:nowrap}
+  .bar-head span:last-child {font-size:16px;letter-spacing:.025em}
+  .bar-head small {font-size:12px;font-weight:500;display:none;color:#655347}
+  #bars .bar-track,#bars .bar-fill {display:block}
+  #bars .bar-track {background:#fff;box-shadow:inset 0 0 0 1px #81573212;height:8px}
+  @media(max-width:575px) {
+    #points .scores {grid-template-columns:minmax(0,1fr);padding:14px 14px 16px}
+    #points #plot {width:min(90%,244px)}
+    .score-row {grid-template-columns:40px 1fr 15px;padding:6px 10px}
+    #bars .bar-head {font-size:15px}
+    .bar-head small {display:inline;padding-left:5px}
+  }
+  @media(max-width:374px){.bar-head small {display:none}}
+  @media(hover:hover){
+    .score-row:hover,#show-profile:hover,#show-reason:hover {background:#fff;box-shadow:0 2px 9px #67320e18;border-color:var(--tint)}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .score-row:hover .score-face {transform:rotate(-5deg)}
+    .score-row:active {transform:translateY(1px)}
+  }
+
+  /* 点数の読み方 */
+  body:has(#score-reader[open]) {overflow:hidden}
+  #score-reader {width:min(94vw,500px);max-width:none;border:0;padding:0;max-height:94vh;max-height:94dvh;border-radius:25px;overflow:hidden;color:var(--text);background:#fffdf8;box-shadow:0 20px 90px #4427134d}
+  #score-reader::backdrop {background:#3621168a;backdrop-filter:blur(4px)}
+  .reader-frame {display:flex;flex-direction:column;height:min(94vh,704px);height:min(94svh,704px);max-height:94dvh}
+  .reader-top {display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px;border-bottom:1px solid var(--line);background:#fff;padding:7px 10px 7px 20px}
+  #reader-title {font-size:18px;letter-spacing:.015em;margin:0;line-height:1.45}
+  #reader-close {background:transparent;color:#624636;line-height:1;font-size:25px;border:0;border-radius:50%;width:44px;height:44px;flex:none}
+  #reader-close:hover {background:#fff3df}
+  #reader-scroll {flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;outline-offset:-3px;padding:16px 18px 18px}
+  #reason {padding:15px 17px;border-radius:17px;background:#fff1d8;color:#573821;line-height:1.65}
+  #reason-unit {font-size:13px;line-height:1.5;color:#8f4415;font-weight:bold;margin:0 0 5px}
+  #reason-title {margin:0;font-size:17px;font-weight:800;text-wrap:balance;line-break:strict}
+  #reason-text {margin:4px 0 0;font-size:15px;text-wrap:pretty}
+  #reader-types {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 12px;gap:7px}
+  #reader-types button {padding:6px 1px 7px;border:1.5px solid var(--line);border-radius:15px;display:grid;justify-items:center;align-items:center;gap:1px;line-height:1.4;background:white;color:var(--tone);font-size:14px;font-weight:700}
+  #reader-types .score-face {max-width:49px;width:90%;margin-bottom:3px}
+  #reader-types button b {font-size:15px;font-variant-numeric:tabular-nums}
+  #reader-types button[aria-pressed=true] {background:var(--soft);border-color:var(--tone);box-shadow:inset 0 0 0 .8px var(--tone)}
+  #reader-types button:hover {border-color:var(--tone)}
+  #reader-detail {background:white;border:1px solid var(--line);border-radius:18px;padding:15px 17px}
+  #reader-concept {display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--tone);font-size:16px;margin:0 0 12px;line-height:1.5}
+  #reader-concept span {background:var(--soft);border-radius:20px;font-size:13px;padding:3px 10px}
+  #reader-total {display:flex;align-items:center;justify-content:space-evenly;text-align:center;color:var(--tone);border-block:1px dashed var(--line);padding:9px 0 8px;line-height:1.4}
+  #reader-total small {display:block;font-size:13px;color:#6c584d}
+  #reader-total strong {font-size:24px;font-variant-numeric:tabular-nums}
+  #reader-total span {font-size:14px}
+  #reader-heading {margin:12px 0 8px;font-size:15px;line-height:1.5}
+  #reader-list {list-style:none;padding:0;margin:0;color:#50392b;font-size:15px;line-height:1.58}
+  .reader-prompt {position:relative;padding-left:17px;margin-top:8px;line-break:strict;text-wrap:pretty}
+  .reader-prompt:before {content:"";width:7px;height:7px;background:var(--tone);position:absolute;left:1px;top:.55em;border-radius:50%}
+  .reader-scene {display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 6px;margin-top:9px;font-size:14px}
+  .reader-scene b {font-weight:700;white-space:nowrap;color:var(--tone);font-variant-numeric:tabular-nums}
+  .reader-meter {grid-column:1/-1;background:var(--soft);border-radius:10px}
+  .reader-meter span {display:block;background:var(--tone);height:7px;border-radius:inherit}
+  #reader-caption {font-size:12px;line-height:1.55;margin:12px 0 0;color:#735b4e}
+  @media(max-width:390px),(max-height:730px) {
+    .reader-top {padding:3px 6px 3px 15px}
+    #reader-title {font-size:16px}
+    #reader-scroll {padding:12px}
+    #reason,#reader-detail {padding:12px 13px}
+    #reader-types {gap:5px;margin:11px 0}
+    #reader-types .score-face {max-width:42px;margin-bottom:1px}
+    #reader-types button {font-size:13px}
+    #reader-types button b {font-size:14px}
+    #reason-text,#reader-list {font-size:14px}
+    #reader-concept {font-size:14px}
+    #reader-concept span {padding-inline:7px}
+    #reason-title {font-size:16px}
   }
 </style>
 </head>
@@ -1438,6 +1549,29 @@
       <div class="profile-footer">
         <button type="button" id="profile-back" class="btn-back"></button>
         <button type="button" id="save-icon" class="btn-sub"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>アイコンを保存</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="score-reader" aria-labelledby="reader-title">
+    <div class="reader-frame">
+      <header class="reader-top">
+        <h2 id="reader-title"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>判定の理由と点数の内訳</h2>
+        <button type="button" id="reader-close" aria-label="内訳を閉じる" autofocus>×</button>
+      </header>
+      <div id="reader-scroll" tabindex="0" aria-label="判定とタイプ別の内訳">
+        <div id="reason">
+          <p id="reason-unit"></p>
+          <h3 id="reason-title"></h3>
+          <p id="reason-text"></p>
+        </div>
+        <div id="reader-types" role="group" aria-label="内訳を見るタイプを選ぶ"></div>
+        <div id="reader-detail" aria-live="polite" aria-atomic="true">
+          <h3 id="reader-concept"></h3>
+          <div id="reader-total"></div>
+          <h4 id="reader-heading"></h4>
+          <ul id="reader-list"></ul>
+          <p id="reader-caption"></p>
+        </div>
       </div>
     </div>
   </dialog>
@@ -1613,12 +1747,33 @@
     <button id="back-pair" class="btn-sub" hidden>比較結果にもどる</button>
     <p class="hint" id="meta"></p>
     <div class="card result-top">
+      <svg class="result-land" viewBox="0 0 400 182" preserveAspectRatio="none" aria-hidden="true">
+        <circle cx="200" cy="99" r="87" fill="#fff" opacity=".38"/>
+        <circle cx="200" cy="99" r="78" fill="none" stroke="white" stroke-width="2" stroke-dasharray="3 6"/>
+        <path d="M-5 84Q10 71 23 76C37 43 68 52 71 73Q94 68 101 87H-5ZM414 54Q405 42 381 47C372 16 342 21 339 44Q315 40 309 55H414Z" fill="#fff" opacity=".82"/>
+        <path d="M0 123 Q72 92 186 137T400 99V182H0Z" fill="var(--ridge)" opacity=".52"/>
+        <path d="M0 105 Q101 156 214 128T400 136V182H0Z" fill="var(--ridge)" opacity=".72"/>
+        <path d="M0 143Q30 133 59 151T121 155Q170 142 216 155T302 145Q345 129 400 149V182H0Z" fill="#fffefa"/>
+        <g fill="#fff">
+          <path d="M54 32q3 14 12 14-10 1-12 14-2-13-12-14 10 0 12-14M347 75q2 13 11 14-10 1-11 13-2-12-11-13 9-1 11-14"/>
+          <circle cx="296" cy="26" r="3"/><circle cx="82" cy="119" r="3"/><circle cx="321" cy="112" r="3"/>
+        </g>
+        <g fill="#f6a637">
+          <path d="M105 24q3 11 11 12-9 1-11 13-2-12-11-13 8-1 11-12M302 66q2 11 11 12-9 2-11 13-2-11-11-13 9-1 11-12M69 93q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8"/>
+        </g>
+        <g fill="var(--petal)" opacity=".78">
+          <path d="M45 146Q29 144 28 129Q43 130 45 146M45 146Q46 129 58 128Q60 143 45 146M358 142Q341 140 341 125Q355 127 358 142M358 142Q360 123 376 125Q372 141 358 142"/>
+        </g>
+      </svg>
       <div id="portrait"></div>
       <p class="trait" id="result-axis" hidden></p>
-      <button id="show-profile" hidden type="button" aria-haspopup="dialog" aria-controls="character"></button>
       <div id="awards"></div>
       <p class="result-title" id="result-title"><span class="prefix">いちばん強い傾向：</span><span id="result-name"></span></p>
       <p class="result-sub" id="result-sub" hidden></p>
+      <div class="result-actions">
+        <button id="show-profile" hidden type="button" aria-haspopup="dialog" aria-controls="character"></button>
+        <button id="show-reason" type="button" aria-haspopup="dialog" aria-controls="score-reader"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>判定の理由</button>
+      </div>
     </div>
 
     <div class="grid actions">
@@ -1644,7 +1799,12 @@
       <p id="scale" aria-live="polite" class="hint"></p>
       <canvas class="radar" id="plot" width="680" height="500" aria-hidden="true"></canvas>
       <ul class="bars" id="bars"></ul>
-    </div></div>
+        <p class="score-help"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>タイプを選んで点数の内訳を見る</p>
+    </div>
+      <button id="view-scenes" type="button" hidden aria-controls="scene-area">
+        <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>4つの場面で見比べる<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+    </div>
     <div id="manual-section" tabindex="-1"><h2 id="guide-title">わたしの取扱説明書</h2>
     <div class="card" id="guide"></div></div>
     <div class="card tools" id="compare-section" tabindex="-1">
@@ -1659,9 +1819,9 @@
     <h2 id="combo-heading">あなたの読み解き</h2>
     <div id="combo"></div>
     </details>
-    <details class="fold" id="scene-area"><summary>場面ごとの傾向をみる</summary>
-    <h2 id="scene-heading">場面ごとの傾向（参考）</h2>
-    <p class="lead scene-lead" id="scene-summary"></p>
+    <details class="fold" id="scene-area"><summary>場面ごとの傾向をみる（参考）</summary>
+      <p class="scene-lead" id="scene-summary"></p>
+      <p id="scene-heading">場面ごとに得点率が最も高いタイプを表示しています。気になる場面を選ぶと4タイプの点数を見比べられます。</p>
     <div id="scenes"></div>
     </details>
     <details class="fold"><summary>強みと付き合い方をみる</summary>
@@ -2032,6 +2192,14 @@
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
     {
+      version:"2.4.0", date:"2026-12-12",
+      notes:[
+        "結果に「判定の理由」を追加しました。同点のときも、どの点数からキャラが決まったかを確認できます。",
+        "点数を選ぶと、12問版はそのタイプの3問、40問版は場面ごとの点数を確認できます。4つの場面も見比べやすくしました。",
+        "キャラに合わせて結果画面の風景が変わります。グラフにも4タイプの目印を付けました。"
+      ]
+    },
+    {
       version:"2.3.1", date:"2026-12-12",
       notes:[
         "開始直後の連続タップによる誤回答を防ぎ、回答中にページを離れるときはブラウザに確認を求めます。",
@@ -2226,15 +2394,21 @@
     };
     window.addEventListener("resize",refreshNav);
     if("ResizeObserver" in window) new ResizeObserver(refreshNav).observe($("screen-result"));
+    const jumpToResult=(section,button)=>{
+      requested=button;
+      const focus=section.matches("details")?section.querySelector("summary"):section;
+      focus.focus({preventScroll:true});
+      section.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+      refreshNav();
+    };
     links.forEach(button=>{
-      button.onclick=()=>{
-        const section=$(button.dataset.jump);
-        section.focus({preventScroll:true});
-        requested=button;
-        section.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-        refreshNav();
-      };
+      button.onclick=()=>jumpToResult($(button.dataset.jump),button);
     });
+    $("view-scenes").onclick=()=>{
+      const section=$("scene-area");
+      section.open=true;
+      jumpToResult(section,links.find(link=>link.dataset.jump==="more-section"));
+    };
     const up=$("to-top");
     const update=()=>{
       up.hidden=window.scrollY<460 || current==="compare" || current==="result" || current==="quiz" || current==="pass";
@@ -3009,19 +3183,155 @@
     radar($("plot"),scores,undefined,max);
     const bars=$("bars");
     bars.replaceChildren();
-    ORDER.forEach(k=>{
-      const li=el("li");
-      const head=el("div",null,"bar-head");
-      const label=el("span");
+    ORDER.forEach((k,i)=>{
+      const li=el("li"), row=el("button",null,"score-row");
       const strongest=!sparse && scores[k]>0 && top.includes(k);
-      label.append(el("span",null,"dot t-"+k),TYPES[k].name+(strongest?" ★":""));
+      row.type="button";
+      row.setAttribute("aria-haspopup","dialog");
+      row.setAttribute("aria-controls","score-reader");
+      row.setAttribute("aria-label",TYPES[k].name+"、"+max+"点満点で"+scores[k]+"点"+(strongest?"、最高点":"")+"。内訳を見る");
+      row.onclick=()=>showScore(k,true);
+      setTypeColor(row,i);
+      const chart=el("span",null,"score-track");
+      const head=el("span",null,"bar-head");
+      const label=el("span",TYPES[k].name+(strongest?" ★":""));
+      label.append(el("small",motives[i]));
       head.append(label,el("span",scores[k]+"点"));
-      const track=el("div",null,"bar-track");
-      const fill=el("div",null,"bar-fill t-"+k);
+      const track=el("span",null,"bar-track");
+      const fill=el("span",null,"bar-fill t-"+k);
       fill.style.width=(scores[k]/max*100)+"%";
       track.append(fill);
-      li.append(head,track);
+      chart.append(head,track);
+      row.append(scoreIcon(i),chart,icon("arrow"));
+      li.append(row);
       bars.append(li);
+    });
+  }
+
+  const motives=["人とつながる","目標を達成する","理由を知る","理想を形にする"];
+  function setTypeColor(target,index) {
+    const [soft,fill,tone]=profileColors[index];
+    target.style.setProperty("--soft",soft);
+    target.style.setProperty("--tint",fill);
+    target.style.setProperty("--tone",tone);
+  }
+  function scoreIcon(i) {
+    const face=el("canvas",null,"score-face");
+    face.setAttribute("aria-hidden","true");
+    face.width=face.height=128;
+    face.getContext("2d").drawImage($("album").querySelector('[data-character="'+basics[i]+'"] canvas'),0,0,128,128);
+    return face;
+  }
+  // 判定に用いた素点を表示する。30点換算後の数字から点差を求めない。
+  function reasonFor(r) {
+    const top=topTypes(r.scores);
+    const info=analyze(r.scores,top,r.size);
+    const value=k=>rawPoint(r.scores[k],r.size);
+    const highest=value(top[0]);
+    if(info.allZero) return ["4タイプとも0点でした","今回はキャラを決めていません。気分や場面を変えて答えると、違った一面が見えるかもしれません。"];
+    if(info.sparse) {
+      const sum=ORDER.reduce((total,k)=>total+value(k),0);
+      return ["全"+r.size+"問の合計は"+sum+"点です","合計が3点以下のときは、少ない回答からタイプを決めずに点数だけを紹介しています。"];
+    }
+    if(isBalanced(r.scores)) return [
+      "4タイプとも"+highest+"点で同点です",
+      "4タイプがすべて同じ点数で、0点ではないので、バランス型の「"+catName+"」です。"
+    ];
+    if(top.length>1) return [
+      joinNames(top,"・")+"が"+highest+"点で同率1位",
+      top.length===2 ? "どちらも同じくらい強く出たので、主役を入れ替えた2通りのキャラを紹介しています。"
+        : "同率1位の3タイプを一つに絞らず、それぞれの基本キャラを並べました。"
+    ];
+    const main=TYPES[top[0]].name, next=value(info.seconds[0]);
+    if(!next) return [main+"だけに"+highest+"点","ほかの3タイプは0点なので、"+main+"の基本キャラです。"];
+    const runner=joinNames(info.seconds,"・");
+    const gap=info.gap+"点差";
+    const why=info.clear
+      ? "2位と"+gap+"です。"+(info.quick?"2":"4")+"点以上離れると、1位の"+main+"の基本キャラになります。"
+      : (info.quick?"1点差なので、":"今回は"+gap+"。3点以内なので、")+main+"に2位の持ち味も加わります。"+
+        (info.seconds.length>1?"2位が同点のため、"+info.seconds.length+"通りの組み合わせを紹介しています。":"");
+    return [main+"が"+highest+"点、"+runner+"が"+next+"点",why];
+  }
+  function readerNumber(title,points,limit) {
+    const group=el("div");
+    group.append(el("small",title),el("strong",points),el("span"," / "+limit+"点"));
+    return group;
+  }
+  function renderReaderType(index) {
+    const r=lastResult, k=ORDER[index], compact=r.size===12;
+    const raw=rawPoint(r.scores[k],r.size);
+    const tabs=$("reader-types").children;
+    for(let i=0;i<tabs.length;i++) tabs[i].setAttribute("aria-pressed",String(i===index));
+    setTypeColor($("reader-detail"),index);
+    $("reader-concept").replaceChildren(el("span",TYPES[k].name),EXPLAIN[k].catch);
+    const total=$("reader-total"), list=$("reader-list");
+    list.replaceChildren();
+    total.replaceChildren(readerNumber(compact?"3問の合計":"10問の合計",raw,compact?9:30));
+    if(compact) {
+      total.append(icon("arrow"),readerNumber("30点換算",r.scores[k],30));
+      const currentWording=r.revision===QUESTION_REVISION;
+      $("reader-heading").textContent=currentWording?"このタイプの3問":"現在の12問版の設問例";
+      for(const id of quick) {
+        const q=QUESTIONS[id];
+        if(q.type===k) list.append(el("li",q.text,"reader-prompt"));
+      }
+      $("reader-caption").textContent=currentWording
+        ?"1問につき0〜3点です。個々の回答は保存していません。"
+        :"旧設問の結果です。表示中の質問と文面が異なる場合があります。";
+    } else {
+      $("reader-heading").textContent="場面ごとの内訳";
+      r.scenes.forEach((scene,i)=>{
+        const li=el("li",null,"reader-scene"), sum=scene.sum[k], max=scene.count[k]*3;
+        const bar=el("span",null,"reader-meter");
+        const fill=el("span");
+        fill.style.width=(sum/max*100)+"%";
+        bar.append(fill);
+        li.append(el("span",sceneName(i,scene)),el("b",sum+" / "+max+"点"),bar);
+        list.append(li);
+      });
+      $("reader-caption").textContent="場面によって質問数が違うため、棒の長さは各場面の満点に対する割合です。";
+    }
+  }
+  function showScore(key,fromRow=false) {
+    const r=lastResult, compact=r.size===12;
+    const [title,reason]=reasonFor(r);
+    $("reason-unit").textContent=compact?"12問版・換算前の9点満点で判定":"40問版・各タイプ30点満点";
+    $("reason-title").textContent=title;
+    $("reason-text").textContent=reason;
+    ORDER.forEach((k,i)=>{
+      const value=rawPoint(r.scores[k],r.size);
+      $("reader-types").children[i].querySelector("b").textContent=value+"点";
+    });
+    renderReaderType(ORDER.indexOf(key));
+    $("score-reader").showModal();
+    const scroller=$("reader-scroll");
+    scroller.scrollTop=0;
+    if(fromRow && scroller.scrollHeight>scroller.clientHeight) {
+      const offset=$("reader-types").getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+      scroller.scrollTop=Math.max(0,offset-12);
+    }
+  }
+  function setupReader() {
+    const modal=$("score-reader"), group=$("reader-types");
+    $("show-reason").onclick=()=>showScore(topTypes(lastResult.scores)[0]);
+    $("reader-close").onclick=()=>modal.close();
+    modal.onclick=e=>{if(e.target===modal) modal.close();};
+    ORDER.forEach((k,i)=>{
+      const btn=el("button");
+      btn.type="button";
+      btn.setAttribute("aria-controls","reader-detail");
+      setTypeColor(btn,i);
+      btn.append(scoreIcon(i),el("span",TYPES[k].name),el("b"));
+      btn.onclick=()=>renderReaderType(i);
+      group.append(btn);
+    });
+    group.addEventListener("keydown",event=>{
+      if(event.altKey || event.ctrlKey || event.metaKey || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const current=[...group.children].indexOf(event.target);
+      const next=(current+(event.key==="ArrowLeft"?-1:1)+ORDER.length)%ORDER.length;
+      group.children[next].focus();
+      renderReaderType(next);
     });
   }
 
@@ -3181,19 +3491,29 @@
   }
 
   // 場面ぜんぶを見たひとこと
-  function sceneSummary(top, scenes) {
-    if (top.length !== 1) return "場面ごとに見ると、どんなときにどのタイプが出やすいかのヒントになります。";
-    var a = top[0];
-    var diff = [];
-    scenes.forEach(function (r, i) {
-      if (r.zero || r.top.indexOf(a) < 0) diff.push(i);
+  function sceneSummary(top,scenes) {
+    const overall=top.length===1?"全体では"+TYPES[top[0]].name+"が1位です。":
+      top.length===4?"全体では4タイプが同点です。":"全体では"+joinNames(top,"・")+"が同率1位です。";
+    const active=scenes.filter(s=>!s.zero);
+    if(active.length===0) return "この結果では、どの場面も0点でした。";
+    if(active.every(s=>s.top.length===4)) {
+      return overall+(active.length===4?"どの場面でも":"点数がついた場面では、")+"4タイプの得点率が同じでした。";
+    }
+    const leaders=new Map();
+    scenes.forEach((scene,index)=>{
+      if(scene.zero || scene.top.length!==1) return;
+      const key=scene.top[0];
+      if(!leaders.has(key)) leaders.set(key,[]);
+      leaders.get(key).push(sceneName(index,scene));
     });
-    if (diff.length === 0) return "どの場面でも「" + TYPES[a].name + "」が出やすいようです。場面がかわっても、自分らしさがぶれにくいタイプです。";
-    var parts = diff.map(function (i) {
-      var r = scenes[i];
-      return "「" + sceneName(i,r) + "」では" + (r.zero ? "どのタイプも低め" : sceneTopLabel(r));
-    });
-    return "ふだんは" + TYPES[a].name + "が出やすいですが、" + parts.join("、") + "という傾向です。場面によって顔がちがうのは自然なことです。";
+    if(!leaders.size) return overall+"場面ごとに見ても、ひとつのタイプだけが飛び抜けた場面はありません。";
+    if(leaders.size===1) {
+      const [key,names]=leaders.entries().next().value;
+      const where=names.length===4?"4つの場面すべてで":names.length===1?"「"+names[0]+"」で":"4つのうち"+names.length+"つの場面で";
+      return overall+where+"、"+TYPES[key].name+"が得点率で単独1位でした。";
+    }
+    const examples=[...leaders].slice(0,2).map(([key,names])=>"「"+names[0]+"」では"+TYPES[key].name);
+    return overall+examples.join("、")+"の得点率が最も高くなりました。";
   }
 
   // ---- 組み合わせの読み解きの表示（1位×2位の12通り。順番を区別する）
@@ -3296,39 +3616,26 @@
   }
 
   // 場面の一言（「この場面では○○型が出やすい」）
-  function sceneHeadline(r) {
-    if (r.zero) return "この場面は、どれもあまり当てはまりません";
-    if (r.top.length === 1) return "この場面では" + TYPES[r.top[0]].name + "が出やすい";
-    if (r.top.length === 2) return "この場面では" + joinNames(r.top, "と") + "が同じくらい出やすい";
-    return sceneTopLabel(r);
-  }
-
   function renderScenes(top, scenes) {
     $("scene-summary").textContent = sceneSummary(top, scenes);
     var wrap = $("scenes");
     wrap.innerHTML = "";
     scenes.forEach(function (r, i) {
-      var box = document.createElement("div");
-      box.className = "card scene";
-      var h = document.createElement("h3");
-      h.textContent = sceneName(i,r);
-      var tp = document.createElement("p");
-      tp.className = "scene-top";
-      var b = document.createElement("b");
-      if (!r.zero && r.top.length <= 3) {
-        r.top.forEach(function (k) { var d = document.createElement("span"); d.className = "dot t-" + k; b.appendChild(d); });
+      const det=el("details",null,"scene scene-details");
+      const sm=el("summary"), title=el("span",sceneName(i,r));
+      const leaders=el("span",null,"scene-leaders");
+      if(r.zero || r.top.length===4) {
+        leaders.append(el("b",r.zero?"すべて0点":"4タイプ同率"));
+      } else {
+        r.top.forEach(k=>{
+          const chip=el("b",TYPES[k].name);
+          setTypeColor(chip,ORDER.indexOf(k));
+          leaders.append(chip);
+        });
       }
-      b.appendChild(document.createTextNode(sceneHeadline(r)));
-      var ref = document.createElement("span");
-      ref.className = "ref-tag";
-      ref.textContent = "参考";
-      tp.appendChild(b); tp.appendChild(ref);
-
-      var det = document.createElement("details");
-      det.className = "scene-details";
-      var sm = document.createElement("summary");
-      sm.textContent = "くわしく見る";
-      det.appendChild(sm);
+      title.append(leaders);
+      sm.append(icon(["people","check","sun","cloud"][i]),title);
+      det.append(sm);
       var sp = document.createElement("p");
       sp.className = "scene-text";
       sp.textContent = sceneSentence(i, r);
@@ -3349,13 +3656,12 @@
         track.appendChild(fill);
         var v = document.createElement("span");
         v.className = "scene-val";
-        v.textContent = r.sum[k] + "/" + (r.count[k] * 3);
+        v.textContent = r.sum[k] + " / " + (r.count[k] * 3);
         li.appendChild(nm); li.appendChild(track); li.appendChild(v);
         ul.appendChild(li);
       });
       det.appendChild(ul);
-      box.appendChild(h); box.appendChild(tp); box.appendChild(det);
-      wrap.appendChild(box);
+      wrap.append(det);
     });
   }
 
@@ -4092,7 +4398,7 @@
     const card=el("button",null,"specimen");
     card.dataset.character=a*4+b;
     card.dataset.family=a;
-    card.append(animal(a,b),el("small",TYPES[ORDER[a]].name+" × "+TYPES[ORDER[b]].name),el("b",names[a][b]));
+    card.append(animal(a,b),el("small",characterType(a*4+b)),el("b",names[a][b]));
     return card;
   }
 
@@ -4230,11 +4536,16 @@
       const pts=ORDER.map((k,i)=>point(i,s[k]));
       const color=j?"#2466ac":"#c44b21";
       c.lineWidth=2.5;c.setLineDash(j?[5,4]:[]);
-      poly(pts,color+"29",color);
+      poly(pts,second?color+"29":"#f39a4c38",second?color:"#b85522");
       c.setLineDash([]);
-      pts.forEach(([x,y])=>{
+      pts.forEach(([x,y],i)=>{
         if(j){c.fillStyle=color;c.fillRect(x-3,y-3,6,6);}
-        else oval(c,x,y,4,4,color);
+        else if(second) oval(c,x,y,4,4,color);
+        else {
+          c.lineWidth=2;
+          const points=s[ORDER[i]];
+          oval(c,x,y,5.4,5.4,points?IMG_COLORS[ORDER[i]]:"#ad9c89","#ffffff");
+        }
       });
     });
     c.restore();
@@ -4246,12 +4557,17 @@
     $("guide-title").hidden=limited;
     document.querySelector('[data-jump="manual-section"]').hidden=limited;
     $("change").textContent=r.other?"前の見方とくらべる":"前の自分とくらべる";
-    $("scene-area").hidden=limited || !r.scenes.length;
+    $("view-scenes").hidden=$("scene-area").hidden=limited || !r.scenes.length;
     const holder=$("portrait");
     holder.classList.toggle("grid",pairs.length>1);
     holder.dataset.count=pairs.length;
-    const primary=pairs.length===1?pairs[0][0]:4;
-    document.querySelector(".result-top").style.setProperty("--wash",["#ffecd0","#deeeff","#d9f5e8","#eee3fc","#fff1ce"][primary]);
+    const leaders=topTypes(r.scores);
+    const primary=!limited && leaders.length===1 ? ORDER.indexOf(leaders[0]) : 4;
+    const panel=document.querySelector(".result-top");
+    setTypeColor(panel,primary);
+    panel.style.setProperty("--ridge",["#ffcd86","#afd8ff","#98ddbc","#d5b8f8","#ffcf90"][primary]);
+    panel.style.setProperty("--petal",["#cc7127","#3e8acf","#328856","#9462c1","#bf7941"][primary]);
+    panel.classList.toggle("group-art",pairs.length>1 || (!pairs.length && !isBalanced(r.scores)));
     holder.replaceChildren(...pairs.map(specimen));
     const trait=$("result-axis");
     trait.textContent="";
@@ -4288,7 +4604,7 @@
     profileLink.hidden=!ids.length;
     const context=ids.length===3 && !pairs.length?"同率の3タイプの基本キャラ":"今回のキャラ";
     const open=id=>showCharacter(ids,id,context);
-    profileLink.replaceChildren(icon("paw"),ids.length>1?"キャラを見比べる":"キャラを詳しく見る",icon("arrow"));
+    profileLink.replaceChildren(icon("paw"),ids.length>1?"キャラを見比べる":"キャラ紹介");
     profileLink.onclick=ids.length?()=>open(ids[0]):null;
     for(const card of holder.querySelectorAll(".specimen")) {
       const id=Number(card.dataset.character);
@@ -4667,6 +4983,7 @@
     });
     setupAlbum();
     setupCharacterGuide();
+    setupReader();
     const intro=$("intro-guide");
     $("intro-open").onclick=()=>intro.showModal();
     intro.onclick=e=>{if(e.target===intro) intro.close();};
