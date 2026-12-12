@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fff9eb">
+<meta name="description" content="12問か40問に答えて、4つの傾向をキャラクターと一緒に発見。自分と周りの見方や、2人の結果も比べられます。">
 <title>4タイプ傾向しらべ</title>
 <!--
   4タイプの定義（Grokが公開情報をもとに自分の言葉でまとめたもの。原文は写していません）
@@ -12,7 +14,7 @@
   ・法則型：物事の仕組みや理由を自分なりに理解したい。一歩引いてよく観察し、納得できる根拠を求める。
   ・理想型：自分の中にある理想やこだわりを貫きたい。結果より取り組み方や筋の通し方を大事にする。
 
-  答え方：とてもそう＝3点、ややそう＝2点、あまり＝1点、ちがう＝0点。1タイプ10問なので、各タイプ最大30点。
+  答え方：よくあてはまる＝3点、少しあてはまる＝2点、あまりあてはまらない＝1点、あてはまらない＝0点。各タイプ最大30点。
   短縮版は各3問を30点に換算。任意の履歴だけを端末に保存し、外部送信はしません。
 -->
 <style>
@@ -912,6 +914,192 @@
     .releases .release-label {padding:3px 6px}
     .releases .release-date {font-size:11px}
   }
+  /* スタート画面と使い方 */
+  #intro-open {padding-left:3px}
+  #intro-open .icon {color:#b54a24}
+  #intro-guide {border:0;padding:0;border-radius:26px;color:var(--text);background:#fffdfa;width:min(440px,92vw);max-height:90svh;box-shadow:0 18px 80px #3f210b40}
+  #intro-guide::backdrop {background:#38241277;backdrop-filter:blur(3px)}
+  body:has(#intro-guide[open]) {overflow:hidden}
+  .intro-body {padding:24px clamp(18px,6vw,30px) 28px;position:relative}
+  .intro-body .bare {position:absolute;right:12px;top:12px;justify-content:center;font-size:25px;width:44px;border-radius:50%}
+  .intro-body h2 {margin:0 26px 18px 0;font-size:21px}
+  .intro-body ol {list-style:none;padding:0;counter-reset:step;margin:0}
+  .intro-body li {position:relative;padding-left:38px;counter-increment:step;margin-bottom:16px;font-size:16px}
+  .intro-body li:before {content:counter(step);position:absolute;left:0;top:0;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;font-weight:bold;background:#ffe4c4;color:#97350f}
+  .intro-body li:nth-child(2):before {background:#ddefe4;color:#256954}
+  .intro-body li:last-child:before {background:#eae4ff;color:#77499a}
+  .intro-body p {font-size:14px;margin:4px 0 0;line-height:1.75;color:#694f3f}
+  .intro-body .intro-tip {padding:12px 15px;background:#fff2dc;border-radius:15px}
+  .intro-body .btn-primary {font-size:17px;min-height:48px}
+  .landscape {position:relative;z-index:1;pointer-events:none}
+  #friends {height:auto;margin:9px auto -6px;filter:drop-shadow(0 2px 0 #fffdf0)}
+  .setup {position:relative;border-color:#e8d2b7;box-shadow:0 4px 0 #eddfc6,0 15px 34px #7942050d}
+  .choices span {transition:background-color .2s,box-shadow .2s,border-color .2s,transform .15s}
+  .choices label:active span {transform:scale(.98)}
+  .choices small {font-variant-numeric:tabular-nums}
+  #start-action {font-weight:750}
+  #btn-start {background:linear-gradient(#e7522c,#ca3d18);box-shadow:0 4px 0 #a93415,0 8px 14px #da55122b}
+  #btn-start:hover {background:linear-gradient(#db4821,#bb3616)}
+  #btn-start:active {box-shadow:0 1px 0 #9f3217}
+  #btn-start .icon {transition:transform .17s}
+  #btn-start:hover .icon {transform:translateX(3px)}
+  .links {gap:10px;margin:17px auto 2px}
+  .links button {border:1px solid #ebdbc8;border-radius:20px 20px 18px 18px;background:#fffcf5;box-shadow:0 2px 0 #eddaba65}
+  .links button+button:before {display:none}
+  .links button .icon {color:#357559}
+  .links button+button .icon {color:#92582a}
+  .links button:hover {background:white;border-color:#e4b285;transform:translateY(-1px)}
+  .privacy {margin-top:13px;max-width:410px}
+  @media(min-width:880px) {
+    #friends {margin:26px auto 0}
+    .links {margin:0 auto;gap:16px}
+    .links button {padding-inline:19px;min-height:48px;border-radius:23px}
+    .privacy {max-width:none;margin-top:16px}
+    .releases {margin-top:-10px}
+    #screen-start.active {padding:clamp(20px,calc(50svh - 365px),122px) 0 32px}
+    .setup {padding:35px 33px 25px}
+    .choices span {padding:16px 2px 14px}
+    .setup .hint {font-size:14px}
+  }
+  @media(max-width:365px){
+    .links {gap:6px;margin-top:13px}
+    .links button {gap:4px;font-size:12px}
+    .privacy {font-size:11px}
+    .setup .hint {font-size:12px}
+    #start-action {font-size:18px}
+  }
+  /* 図鑑の絞り込み */
+  #family-picker {display:grid;grid-template-columns:repeat(6,1fr);max-width:660px;margin:12px auto 0;gap:7px}
+  #family-picker label {position:relative;cursor:pointer}
+  #family-picker input {position:absolute;width:1px;height:1px;opacity:0}
+  #family-picker span {display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #e5d6c4;color:#634b3a;border-radius:24px;min-height:43px;font-size:14px;font-weight:bold;gap:6px}
+  #family-picker label:not(:first-child) span:before {content:"";width:9px;height:9px;border-radius:50%;background:var(--swatch)}
+  #family-picker label:nth-child(2) {--swatch:#ed8235}
+  #family-picker label:nth-child(3) {--swatch:#4d99dc}
+  #family-picker label:nth-child(4) {--swatch:#48ab81}
+  #family-picker label:nth-child(5) {--swatch:#a680d5}
+  #family-picker label:nth-child(6) {--swatch:linear-gradient(135deg,#fa905b,#fbcc52,#5eb9a0,#808fe1)}
+  #family-picker input:checked+span {background:#633f2b;border-color:#633f2b;color:white}
+  #family-picker label:hover span {border-color:#9a6443}
+  #family-picker input:focus-visible+span {outline:3px solid #19737e;outline-offset:2px}
+  #family-count {font-size:13px;margin:10px auto 15px;font-variant-numeric:tabular-nums}
+  @media(max-width:620px){#family-picker {grid-template-columns:repeat(3,1fr);max-width:430px}}
+  /* 質問 */
+  .progress-bar {overflow:visible;height:9px;box-shadow:inset 0 1px 3px #8755310f}
+  .progress-fill {position:relative}
+  .progress-fill .icon {position:absolute;right:0;top:50%;transform:translate(50%,-50%) rotate(13deg);padding:4px;width:26px;height:26px;border-radius:50%;background:#fff7e4;border:1px solid #f4c495;color:#ce5024;box-shadow:0 2px 3px #9b5f1721}
+  .progress-text {min-width:5ch;font-size:18px;letter-spacing:0}
+  .progress-row {gap:18px}
+  #remaining {min-width:6em;font-size:13px;font-weight:700;text-align:right;color:#8b4d2d;font-variant-numeric:tabular-nums}
+  #screen-quiz .card {border:1px solid #ead6bd;box-shadow:0 4px 0 #eed7b374,0 12px 24px #98481006}
+  .q-label {display:flex;align-items:center;gap:8px;color:#904428;line-height:1.55}
+  .q-label:before {content:"";width:8px;height:8px;border-radius:50%;background:#f09247;box-shadow:0 0 0 4px #fff0d9;margin-left:4px}
+  .q-text {word-break:normal;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
+  #screen-quiz .measure {display:grid;position:absolute;left:0;top:0;min-height:0;visibility:hidden;pointer-events:none}
+  .measure>* {grid-area:1/1;min-width:0}
+  .answer {--tint:#fff1c6;--strong:#915016;border-radius:18px;text-wrap:wrap}
+  .answer[data-score="2"] {--tint:#def5e6;--strong:#256241}
+  .answer[data-score="1"] {--tint:#e3effc;--strong:#305989}
+  .answer[data-score="0"] {--tint:#eee8fc;--strong:#634498}
+  .answer .pts {background:var(--tint);color:var(--strong);font-size:14px;border-radius:20px;flex-shrink:0;padding:3px 12px;line-height:1.65;min-width:3.5em;letter-spacing:.04em;text-align:center}
+  .answer .face {transition:transform .16s}
+  .answer.selected {box-shadow:inset 0 0 0 1px #d55323}
+  .answer:active {box-shadow:inset 0 0 0 1px var(--accent)}
+  @media(max-width:510px) {
+    #screen-quiz .answer {font-size:clamp(15px,4.65vw,18px);gap:9px;padding-inline:13px}
+    .answer .pts {font-size:13px;padding-inline:9px}
+    #screen-quiz .q-text {font-size:clamp(17px,5.2vw,21px);line-height:1.55}
+    .progress-text {font-size:16px}
+    #remaining {font-size:12px;min-width:5.6em}
+  }
+  @media(max-width:350px),(max-height:610px) {
+    #screen-quiz .answer {font-size:15px;gap:7px;padding-inline:10px}
+    .answer .pts {font-size:12px;padding:2px 7px;min-width:3em}
+    #screen-quiz .q-text {font-size:17px;line-height:1.45}
+    .q-label {font-size:14px}
+  }
+  @media(orientation:landscape) and (max-height:500px) {
+    #screen-quiz .answer {gap:6px;font-size:14px;padding-inline:8px}
+    .answer .face {width:22px}
+  }
+  /* 結果と目次 */
+  .result-summary,.result-body {min-width:0}
+  #screen-result .trait {font-size:15px;margin:3px auto 6px;line-height:1.55;color:#624a36;text-wrap:balance}
+  #portrait:not(.grid) .specimen .animal {width:min(157px,75%);background:radial-gradient(ellipse at center,#fffefbef 0 61%,#ffffff8a 61% 67%,transparent 68%)}
+  #portrait .specimen small {display:table;border:1px solid #a5816129;border-radius:16px;padding:2px 10px;margin:3px auto 5px;font-size:12px;background:#ffffffb8;color:#70503e}
+  #portrait.grid .specimen small {padding:2px 4px;margin:3px auto 5px}
+  #portrait[data-count="3"] .specimen small {font-size:11px;padding:0 2px}
+  #portrait[data-count="3"] b {font-size:14px}
+  .result-top {background:radial-gradient(ellipse at 50% 0,#ffffff85,transparent 60%),linear-gradient(175deg,var(--wash),#fff 82%)}
+  .result-sub,.result-sub.pill {margin-top:4px}
+  #result-title {font-size:18px;margin-top:6px}
+  #awards:empty {display:none}
+  #portrait:not(:empty)~#result-title {border-top:1px dashed #e8d6bb;padding-top:10px;margin:10px auto 0}
+  .jump #result-top-link {flex:0 0 42px;border-left:1px solid var(--line);border-radius:0 12px 12px 0}
+  .jump #result-top-link .icon {width:20px;height:20px}
+  .jump #result-top-link:hover {background:#f9f0e2}
+  @media(max-width:390px){.jump #result-top-link {flex-basis:32px}}
+  .jump {position:sticky;top:7px;z-index:2;gap:3px;padding:5px;box-shadow:0 3px 0 #764b240a,0 7px 18px #47240b0a;background:#fffefbf7}
+  .jump button {position:relative;border-radius:12px;gap:5px;font-size:14px;line-height:1.35;transition:background-color .16s}
+  .jump button+button {border-left:0}
+  .jump button[aria-current] {background:#ffead7;color:#9b3914}
+  .jump button[aria-current] .icon {color:#c04514}
+  #points,#manual-section,#compare-section,#more-section {scroll-margin-top:90px}
+  #more-section {margin-bottom:12px}
+  #more-section>.fold {margin-top:10px}
+  #scale-toggle {margin:10px 0;padding:4px;border-radius:13px;display:flex;gap:5px;background:#f0e5d7}
+  #scale-toggle button {font:inherit;font-size:14px;font-weight:700;background:transparent;border:0;flex:1;border-radius:10px;color:#695444;min-height:39px}
+  #scale-toggle button[aria-pressed="true"] {color:#983411;background:#fff;box-shadow:0 1px 4px #42211120}
+  .bar-head span:last-child {font-variant-numeric:tabular-nums;font-weight:bold}
+  .bar-track {height:10px}
+  .scores {gap:13px}
+  @media(max-width:575px){
+    .jump button {font-size:12px;gap:4px;min-height:49px;flex-direction:column}
+    .jump button .icon {font-size:16px}
+    .scores canvas {max-width:275px}
+    .bar-head {font-size:15px}
+    #bars li:not(:last-child) {margin-bottom:10px}
+    .scores {padding:14px 20px 18px}
+    #scale {font-size:12px}
+    #result-title {font-size:17px}
+    #screen-result .trait {font-size:14px}
+  }
+  @media(max-width:365px){
+    .jump button {font-size:11px}
+    .actions button {padding-inline:1px}
+    #portrait.grid b {font-size:14px}
+    #portrait.grid .specimen small {font-size:11px}
+    #portrait[data-count="3"] .specimen small {font-size:10px}
+    #portrait[data-count="3"] b {font-size:13px}
+  }
+  @media(min-width:960px) {
+    main:has(#screen-result.active) .mast {max-width:none;margin-bottom:18px}
+    #screen-result.active {display:grid;grid-template-columns:minmax(335px,.82fr) minmax(490px,1.18fr);max-width:none;gap:clamp(22px,3vw,38px);align-items:start}
+    .result-summary {position:sticky;top:16px}
+    .result-summary #meta {margin:2px 0 12px;font-size:12px}
+    .result-body .jump {margin:0}
+    .result-top {padding:22px 16px 24px;border-radius:29px}
+    #portrait:not(.grid) .specimen .animal {width:min(200px,68%)}
+    #portrait.grid .specimen .animal {max-width:130px}
+    .result-summary .actions button {font-size:14px}
+    #portrait.grid b {font-size:16px}
+    #portrait b {font-size:26px}
+    .result-body h2 {font-size:19px}
+    .result-body .scores {padding:18px 20px}
+    .result-body .bar-head {font-size:15px}
+    #points>h2 {display:inline-block}
+    #scale-toggle {float:right;width:204px;margin:14px 0 12px}
+    #scale-toggle button {min-height:34px;font-size:13px}
+    #points .card {clear:both}
+    .result-summary:has(#return-result:not([hidden]),#back-pair:not([hidden])) {position:static}
+  }
+  @media(max-height:760px) {
+    .result-summary {position:static}
+  }
+  @media(max-height:500px) {.jump {position:static}}
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  }
 </style>
 </head>
 <body>
@@ -962,14 +1150,28 @@
 <main>
 
   <header class="mast">
-    <button id="home" class="bare"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 2l10 9v10H2Z" fill="#db572d"/><path d="M9 21v-8h6v8" fill="#fff8e8"/></svg>ホーム</button>
+    <button id="intro-open" class="bare" aria-haspopup="dialog" aria-controls="intro-guide"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>使い方</button>
+    <button id="home" hidden class="bare"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 2l10 9v10H2Z" fill="#db572d"/><path d="M9 21v-8h6v8" fill="#fff8e8"/></svg>ホーム</button>
     <button id="history" class="bare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>診断履歴</button>
   </header>
+  <dialog id="intro-guide" aria-labelledby="intro-title">
+    <div class="intro-body">
+      <form method="dialog"><button class="bare" aria-label="閉じる" autofocus>×</button></form>
+      <h2 id="intro-title">診断の楽しみ方</h2>
+      <ol>
+        <li><b>だれのことを答える？</b><p>自分のこと、または家族や友だちの普段の様子を思い浮かべます。</p></li>
+        <li><b>気分に合わせて選ぼう</b><p>12問なら約1分で4つの傾向がわかります。40問なら、場面ごとの違いも見られます。</p></li>
+        <li><b>直感で答えてみよう</b><p>正解はありません。迷ったら近いものを選んでね。途中で前の質問に戻れます。</p></li>
+      </ol>
+      <p class="intro-tip">結果は「履歴に保存」を押したときだけ、このブラウザに残ります。あとで見返したり、2人の結果を比べたりできます。</p>
+      <form method="dialog"><button class="btn-primary">わかった</button></form>
+    </div>
+  </dialog>
   <section id="screen-start" class="screen active" aria-labelledby="start-title">
     <div class="welcome">
       <h1 id="start-title"><span class="headline"><span class="four">4</span>タイプ</span><span class="title-end">傾向しらべ</span></h1>
     <p class="intro">あなたの「うれしい」は、どんなとき？</p>
-    <canvas id="friends" width="1040" height="320" role="img" aria-label="キツネ、クマ、フクロウ、ウサギの仲間たち"></canvas>
+    <div class="landscape"><canvas id="friends" width="1040" height="320" role="img" aria-label="キツネ、クマ、フクロウ、ウサギの仲間たち"></canvas></div>
     </div>
     <div class="card setup">
       <fieldset><legend><i aria-hidden="true">1</i>だれのことを答える？</legend>
@@ -984,14 +1186,14 @@
           <label><input type="radio" name="length" value="12"><span><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>お手軽<small>12問 ・ 約1分</small></span></label>
         </div>
       </fieldset>
-      <button id="btn-start" class="btn-primary">診断をはじめる<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <button id="btn-start" class="btn-primary"><strong id="start-action">40問ではじめる</strong><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       <p class="hint" id="mode-hint" aria-live="polite"></p>
     </div>
     <nav class="links">
       <button id="btn-explain-start" class="bare"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>4タイプの説明</button>
       <button id="gallery" class="bare"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>17キャラ図鑑</button>
     </nav>
-    <p class="hint privacy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>回答は送信されません。履歴は保存を選んだ場合のみ、この端末に残ります。<br>楽しむための非公式の診断です。</p>
+    <p class="hint privacy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>回答は送信されません。履歴の保存は任意です。<br>楽しむための非公式の診断です。</p>
       <details class="fold rule releases" id="releases">
         <summary>
           <span class="release-label" id="app-version"></span>
@@ -1005,6 +1207,8 @@
     <h1><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>17キャラ図鑑</h1>
     <p class="caption">同じ動物でも、得意なことや大切にするものはそれぞれ。</p>
     <details class="fold rule"><summary>キャラクターの決まり方</summary><p>全問の合計が換算前で3点以下のときは、キャラクターを決めずに結果を表示します。4タイプとも同じ点数で、0点でなければ、にじいろネコが登場します。動物の種類は1位のタイプで決まります。2位が近いと、そのタイプの持ち味も加わります。40問版で4点差以上、12問版で換算前の2点差以上、または2位が0点なら、1位の個性が強いキャラクターになります。1位が2つなら両方の組み合わせ、3つなら同率の動物が並びます。</p></details>
+    <div id="family-picker" role="radiogroup" aria-label="動物で絞り込む"></div>
+    <p class="caption" id="family-count" role="status"></p>
     <div class="grid" id="album"></div>
     <button class="btn-back" data-return>← もどる</button>
   </section>
@@ -1054,33 +1258,35 @@
     <div class="progress-row">
       <div class="progress-text" id="progress-text" aria-live="polite">1/40</div>
       <div class="progress-bar" role="progressbar" aria-label="質問の進み具合" aria-valuemin="1" aria-valuemax="40" aria-valuenow="1" id="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-fill" id="progress-fill"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg></div>
       </div>
+      <span id="remaining" aria-hidden="true"></span>
     </div>
     <div class="card">
       <p class="q-label">自分にどのくらいあてはまる？</p>
       <p class="q-text" id="q-text" aria-live="polite"></p>
     </div>
     <div class="answers" id="answers">
-      <button class="answer" type="button" data-score="3"><span>とてもそう</span><span class="pts">3点</span></button>
-      <button class="answer" type="button" data-score="2"><span>ややそう</span><span class="pts">2点</span></button>
-      <button class="answer" type="button" data-score="1"><span>あまり</span><span class="pts">1点</span></button>
-      <button class="answer" type="button" data-score="0"><span>ちがう</span><span class="pts">0点</span></button>
+      <button class="answer" type="button" data-score="3"><span>よくあてはまる</span><span class="pts">3点</span></button>
+      <button class="answer" type="button" data-score="2"><span>少しあてはまる</span><span class="pts">2点</span></button>
+      <button class="answer" type="button" data-score="1"><span>あまりあてはまらない</span><span class="pts">1点</span></button>
+      <button class="answer" type="button" data-score="0"><span>あてはまらない</span><span class="pts">0点</span></button>
     </div>
     <button id="btn-back" class="btn-back" type="button">← 前の問題にもどる</button>
   </section>
 
   <!-- 結果画面 -->
   <section id="screen-result" class="screen" aria-labelledby="result-title">
+    <div class="result-summary">
     <button id="return-result" class="btn-sub" hidden>← 今回の結果にもどる</button>
     <button id="back-pair" class="btn-sub" hidden>比較結果にもどる</button>
     <p class="hint" id="meta"></p>
     <div class="card result-top">
       <div id="portrait"></div>
+      <p class="trait" id="result-axis" hidden></p>
       <div id="awards"></div>
       <p class="result-title" id="result-title"><span class="prefix">いちばん強い傾向：</span><span id="result-name"></span></p>
       <p class="result-sub" id="result-sub" hidden></p>
-      <p class="result-axis" id="result-axis" hidden><span id="result-axis-text"></span><span class="nick" id="result-nick"></span></p>
     </div>
 
     <div class="grid actions">
@@ -1088,14 +1294,22 @@
       <button id="keep" class="btn-sub">履歴に保存</button>
     </div>
     <p id="saved" class="hint" role="status"></p>
-    <nav class="jump" aria-label="結果の目次">
+    </div>
+    <div class="result-body">
+    <nav class="jump" id="result-nav" aria-label="結果の目次">
       <button data-jump="points"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>スコア</button>
       <button data-jump="manual-section"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>取扱説明書</button>
       <button data-jump="compare-section"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>くらべる</button>
+      <button data-jump="more-section"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>くわしく</button>
+      <button id="result-top-link" aria-label="結果の先頭へ"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
     </nav>
     <div id="points" tabindex="-1"><h2><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>4つの傾向の点数</h2>
+      <div id="scale-toggle" role="group" aria-label="点数の表示" hidden>
+        <button type="button" id="scale-display" aria-pressed="true">30点換算</button>
+        <button type="button" id="scale-raw" aria-pressed="false">9点満点</button>
+      </div>
     <div class="card scores">
-      <p id="scale" class="hint"></p>
+      <p id="scale" aria-live="polite" class="hint"></p>
       <canvas class="radar" id="plot" width="680" height="500" aria-hidden="true"></canvas>
       <ul class="bars" id="bars"></ul>
     </div></div>
@@ -1107,6 +1321,8 @@
       <button id="view" class="rowbtn">自分と周りの見方をくらべる</button>
       <button id="change" class="rowbtn">前の自分とくらべる</button>
     </div>
+    <div id="more-section" tabindex="-1">
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>結果をもっと知る</h2>
     <details class="fold"><summary>組み合わせを詳しく読む</summary>
     <h2 id="combo-heading">あなたの読み解き</h2>
     <div id="combo"></div>
@@ -1132,11 +1348,13 @@
     <div id="top-relate"></div>
     </details>
     <button id="btn-explain-result" class="btn-sub" type="button">4タイプぜんぶの説明と付き合い方を見る</button>
+    </div>
 
     <button id="btn-save-bottom" class="btn-sub btn-save" type="button"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>結果を画像で保存・共有</button>
 
     <p class="footer-note">楽しむための診断です。何度でもやり直せます。</p>
     <button id="btn-retry" class="btn-primary" type="button">もう一度やる</button>
+    </div>
   </section>
 
   <!-- 画像の保存用モーダル -->
@@ -1482,6 +1700,15 @@
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
     {
+      version:"2.1.0", date:"2026-12-12",
+      notes:[
+        "使い方と、質問数ごとの違いをスタート画面で確認できます。",
+        "質問の長さが変わっても、回答ボタンの位置がそろうようになりました。",
+        "結果画面で読みたい項目にすぐ移動できます。12問版では9点満点と30点換算の表示を切り替えられます。",
+        "17キャラ図鑑を動物ごとに絞り込めるようになりました。"
+      ]
+    },
+    {
       version:"2.0.0", date:"2026-12-12",
       notes:[
         "診断結果と保存画像に、診断したときのバージョンが残るようになりました。",
@@ -1617,19 +1844,46 @@
     return (date.getMonth()+1)+"月"+date.getDate()+"日 "+time+"\n"+r.size+"問・"+(r.other?"他者視点":"本人の回答")+"\n"+versionLabel(r);
   }
   function initNavigation(){
-    document.querySelectorAll("[data-jump]").forEach(button=>{
+    const links=[...$("result-nav").querySelectorAll("[data-jump]")];
+    let requested=null;
+    const clearRequested=()=>{requested=null;};
+    window.addEventListener("wheel",clearRequested,{passive:true});
+    window.addEventListener("touchstart",clearRequested,{passive:true});
+    const refreshNav=()=>{
+      if(current!=="result") {requested=null;return;}
+      const threshold=Math.max(104,$("result-nav").offsetHeight+32);
+      let active=links[0];
+      for(const link of links) {
+        if(!link.hidden && $(link.dataset.jump).getBoundingClientRect().top<=threshold) active=link;
+      }
+      if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2) {
+        active=requested && !requested.hidden && $(requested.dataset.jump).getBoundingClientRect().top>=80
+          ? requested : links[links.length-1];
+      }
+      for(const link of links) {
+        if(link===active && !link.hasAttribute("aria-current")) link.setAttribute("aria-current","location");
+        if(link!==active && link.hasAttribute("aria-current")) link.removeAttribute("aria-current");
+      }
+    };
+    window.addEventListener("resize",refreshNav);
+    if("ResizeObserver" in window) new ResizeObserver(refreshNav).observe($("screen-result"));
+    links.forEach(button=>{
       button.onclick=()=>{
         const section=$(button.dataset.jump);
         section.focus({preventScroll:true});
+        requested=button;
         section.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+        refreshNav();
       };
     });
     const up=$("to-top");
     const update=()=>{
-      up.hidden=window.scrollY<460 || current==="quiz" || current==="pass";
+      up.hidden=window.scrollY<460 || current==="result" || current==="quiz" || current==="pass";
+      refreshNav();
     };
     window.addEventListener("scroll",update,{passive:true});
-    up.onclick=()=>{
+    $("result-top-link").onclick=up.onclick=()=>{
+      requested=null;
       screens[current].focus({preventScroll:true});
       window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
     };
@@ -1661,7 +1915,8 @@
     current = name;
     $("to-top").hidden=true;
     $("history").hidden=!["start","result"].includes(name);
-    $("home").hidden=name==="pass";
+    $("home").hidden=name==="pass" || name==="start";
+    $("intro-open").hidden=name!=="start";
     $("home").lastChild.textContent=name==="quiz"?"診断をやめる":"ホーム";
     screens[name].tabIndex=-1;
     screens[name].focus({preventScroll:true});
@@ -1848,6 +2103,7 @@
       "その人の普段の姿にあてはまる？" : "自分にどのくらいあてはまる？";
     renderQuestion();
     show("quiz");
+    sizeQuestionCard();
   }
   function finishQuiz() {
     const scores=calcScores();
@@ -2082,12 +2338,27 @@
     show("choose");
   }
 
+  // 同じ出題セット内で選択肢の位置が動かないよう、一番長い表示に合わせる。
+  function sizeQuestionCard(){
+    if(current!=="quiz") return;
+    const text=$("q-text");
+    const measure=el("div",null,"q-text measure");
+    measure.setAttribute("aria-hidden","true");
+    measure.style.width=getComputedStyle(text).width;
+    for(const index of order) measure.append(el("div",QUESTIONS[index].text));
+    text.after(measure);
+    const height=measure.offsetHeight;
+    measure.remove();
+    text.style.minHeight=(height+1)+"px";
+  }
   function renderQuestion() {
     var q = QUESTIONS[order[pos]];
     var total = order.length;
     $("q-text").textContent = q.text;
     $("progress-text").textContent = (pos + 1) + "/" + total;
     $("progress-bar").setAttribute("aria-valuetext",(pos+1)+"問目、全"+total+"問");
+    const remaining=total-pos-1;
+    $("remaining").textContent=remaining?"あと"+remaining+"問":"最後の1問";
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches && $("q-text").animate) {
       $("q-text").animate([{opacity:.55,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:160});
     }
@@ -2146,6 +2417,37 @@
     return keys.map(function (k) { return TYPES[k].name; }).join(sep);
   }
 
+  function renderScores(r,raw) {
+    const quick=r.size===12;
+    const max=raw?9:30;
+    const scores=raw ? Object.fromEntries(ORDER.map(k=>[k,rawPoint(r.scores[k],r.size)])) : r.scores;
+    const top=topTypes(scores);
+    const sparse=isSparse(r.scores,r.size);
+    $("scale-toggle").hidden=!quick;
+    $("scale-raw").setAttribute("aria-pressed",String(raw));
+    $("scale-display").setAttribute("aria-pressed",String(!raw));
+    $("scale").textContent=!quick?"各タイプ10問、30点満点です。":raw?
+      "各タイプ3問の合計で判定・比較します。履歴と保存画像は30点換算です。":
+      "各タイプの点数を30点満点に換算し、四捨五入しています。判定は9点満点で行います。";
+    radar($("plot"),scores,undefined,max);
+    const bars=$("bars");
+    bars.replaceChildren();
+    ORDER.forEach(k=>{
+      const li=el("li");
+      const head=el("div",null,"bar-head");
+      const label=el("span");
+      const strongest=!sparse && scores[k]>0 && top.includes(k);
+      label.append(el("span",null,"dot t-"+k),TYPES[k].name+(strongest?" ★":""));
+      head.append(label,el("span",scores[k]+"点"));
+      const track=el("div",null,"bar-track");
+      const fill=el("div",null,"bar-fill t-"+k);
+      fill.style.width=(scores[k]/max*100)+"%";
+      track.append(fill);
+      li.append(head,track);
+      bars.append(li);
+    });
+  }
+
   function renderResult(r) {
     lastResult=r;
     var scores=r.scores;
@@ -2165,30 +2467,7 @@
     var scenes = r.scenes;
     renderDepth(r,top,info);
 
-    // 横棒グラフ
-    var bars = $("bars");
-    bars.innerHTML = "";
-    ORDER.forEach(function (k) {
-      var li = document.createElement("li");
-      var head = document.createElement("div");
-      head.className = "bar-head";
-      var label = document.createElement("span");
-      label.innerHTML = '<span class="dot t-' + k + '"></span>';
-      label.appendChild(document.createTextNode(TYPES[k].name + (!info.sparse && scores[k] && top.indexOf(k) >= 0 ? " ★" : "")));
-      var val = document.createElement("span");
-      val.textContent = scores[k] + "点";
-      head.appendChild(label);
-      head.appendChild(val);
-      var track = document.createElement("div");
-      track.className = "bar-track";
-      var fill = document.createElement("div");
-      fill.className = "bar-fill t-" + k;
-      fill.style.width = (scores[k] / MAX_PER_TYPE * 100) + "%";
-      track.appendChild(fill);
-      li.appendChild(head);
-      li.appendChild(track);
-      bars.appendChild(li);
-    });
+    renderScores(r,false);
 
     // 強い傾向の解説
     $("detail-heading").textContent=top.length===1 ? (r.other?"その人の強み":"あなたの強み") : "同点のタイプの強み（"+joinNames(top,"・")+"）";
@@ -2273,7 +2552,8 @@
       info.headline = info.clear
         ? "はっきりした" + TYPES[a].name
         : joinNames(info.seconds, "・") + "寄りの" + TYPES[a].name;
-      info.label = m2===0 ? "このタイプだけに点数がつきました" : (info.clear ? "2位との差が大きい（" : "2位が近い（") + (info.quick ? "換算前" : "") + info.gap + "点差）";
+      info.label=m2===0 ? "このタイプだけに点数がつきました" :
+        "1位と2位は"+info.gap+"点差"+(info.quick?"（9点満点）":"（30点満点）");
       if (!info.clear && info.seconds.length === 1) info.nick = COMBO[a][info.seconds[0]].nick;
     }
     return info;
@@ -2506,22 +2786,9 @@
   function renderDepth(r,top,info) {
     const {scores,scenes}=r;
     var sub = $("result-sub");
-    var axis = $("result-axis");
-    if (top.length === 1 && !info.sparse) {
-      sub.hidden = false;
-      sub.className = "result-sub pill";
-      sub.textContent = info.label;
-      axis.hidden = !info.nick;
-      $("result-axis-text").textContent = info.seconds.length === 1 ? "2位：" + TYPES[info.seconds[0]].name : "";
-      $("result-nick").textContent = info.nick ? info.nick : "";
-    } else {
-      sub.hidden = false;
-      sub.className = "result-sub";
-      sub.textContent = info.label;
-      axis.hidden = true;
-      $("result-axis-text").textContent="";
-      $("result-nick").textContent="";
-    }
+    sub.hidden=false;
+    sub.className=top.length===1 && !info.sparse?"result-sub pill":"result-sub";
+    sub.textContent=info.label;
     $("combo-heading").textContent = info.allZero || info.sparse ? "今回の回答について" :
       (r.other?"その人の傾向":"あなたの傾向")+(top.length>1?"（同点）":"");
     $("combo").parentElement.querySelector("summary").textContent=info.allZero || info.sparse ?
@@ -3098,6 +3365,18 @@
     const c=$("friends").getContext("2d");
     c.scale(2,2);
     // 丘、草花、星の飾り
+    c.save();
+    const light=c.createLinearGradient(0,5,0,145);
+    light.addColorStop(0,"#ffe39a");
+    light.addColorStop(1,"#ffefc000");
+    paint(c,"M106 149Q146 2 260 2Q374 2 414 149Z",light);
+    for(const [x,y,scale] of [[26,30,.88],[392,17,1],[181,30,.57]]) {
+      c.save();c.translate(x,y);c.scale(scale,scale);
+      c.lineWidth=1.7;
+      paint(c,"M4 20Q1 6 19 8C26 -9 51 -6 55 9Q76 3 79 20Z","#fffef6","#f6dca9");
+      c.restore();
+    }
+    c.restore();
     paint(c,"M6 151Q30 79 143 113Q228 33 339 100Q471 64 514 151Z","#deedc7");
     for (const [x,y,s] of [[12,47,.85],[135,21,.6],[262,34,.65],[383,16,.6],[496,57,.7],[235,13,.5]]) {
       c.save();c.translate(x,y);c.scale(s,s);
@@ -3107,7 +3386,11 @@
     for(const x of [19,136,265,381,502]){
       oval(c,x-4,134,4,10,"#68aa78",null,-.7);
       oval(c,x+4,132,4,11,"#85bc65",null,.5);
-      oval(c,x,119,4,4,"#f99154");
+      for(let i=0;i<5;i++) {
+        const a=i*2*Math.PI/5;
+        oval(c,x+Math.cos(a)*5,119+Math.sin(a)*5,4,4,"#fffdf3");
+      }
+      oval(c,x,119,3.5,3.5,"#f59c31");
     }
     [0,1,2,3].forEach((a)=>drawAnimal(c,a,a,8+a*125,[27,18,23,17][a],129,[-.07,.05,-.04,.07][a]));
   }
@@ -3319,7 +3602,17 @@
     const primary=pairs.length===1?pairs[0][0]:4;
     document.querySelector(".result-top").style.setProperty("--wash",["#ffecd0","#deeeff","#d9f5e8","#eee3fc","#fff1ce"][primary]);
     holder.replaceChildren(...pairs.map(specimen));
-    if(isBalanced(r.scores)) holder.append(catCard());
+    const trait=$("result-axis");
+    trait.textContent="";
+    if(pairs.length===1) {
+      const [a,b]=pairs[0];
+      trait.textContent=roles[a*4+b][1].replace("\n","");
+    }
+    if(isBalanced(r.scores)) {
+      const cat=catCard();
+      trait.textContent="人とのつながりも、自分らしさも大切に。";
+      holder.append(cat);
+    }
     else if(info.sparse) {
       const friends=el("canvas");
       friends.width=$("friends").width;
@@ -3339,6 +3632,7 @@
       drawThree(group.getContext("2d"),keys,0,0,900);
       holder.append(group);
     }
+    trait.hidden=!trait.textContent;
     $("awards").replaceChildren(...badges(r.scores,r.size).map(b=>el("span","★ "+b,"tag")));
     renderMeta($("meta"),r);
     $("guide-title").textContent=r.other?"周りから見た取扱説明書":"わたしの取扱説明書";
@@ -3349,8 +3643,6 @@
       $(id).querySelector(".icon")?.remove();
       $(id).prepend(icon(["heart","compare","clock"][i]));
     });
-    $("scale").textContent=r.size===12?"判定には各3問の合計（9点満点）を使います。グラフは30点満点に換算して四捨五入しています。場面別の結果は40問版で見られます。":"各10問、30点満点。";
-    radar($("plot"),r.scores);
     $("saved").textContent="";
     markSaved(readLog().some(item=>item.id===r.id));
     $("back-pair").hidden=!pair;
@@ -3490,6 +3782,26 @@
     $("show-second").onclick=()=>openResult(second,true);
     if(activate) show("compare");
   }
+  function setupAlbum() {
+    const picker=$("family-picker"), cards=[...$("album").children];
+    const families=["キツネ","クマ","フクロウ","ウサギ","ネコ"];
+    const select=key=>{
+      let count=0;
+      cards.forEach(card=>{
+        card.hidden=key!==-1 && Number(card.dataset.family)!==key;
+        if(!card.hidden) count++;
+      });
+      $("family-count").textContent=(key===-1?"全キャラクター":families[key]+"のキャラクター")+"　"+count+" / "+cards.length;
+    };
+    ["すべて",...families].forEach((name,i)=>{
+      const label=el("label"), input=el("input");
+      Object.assign(input,{type:"radio",name:"family",value:String(i-1),checked:i===0});
+      input.onchange=()=>select(i-1);
+      label.append(input,el("span",name));
+      picker.append(label);
+    });
+    select(-1);
+  }
   function initHome(){
     renderReleases();
     drawFriends();
@@ -3501,7 +3813,9 @@
       favicon.href=catIcon().toDataURL("image/png");
       document.head.append(favicon);
     } catch { /* アイコンは任意 */ }
-    $("album").append(catCard(true));
+    const cat=catCard(true);
+    cat.dataset.family=4;
+    $("album").append(cat);
     ORDER.forEach((k,a)=>{
       ORDER.forEach((_,b)=>{
         const card=specimen([a,b]);
@@ -3509,9 +3823,16 @@
         $("album").append(card);
       });
     });
+    setupAlbum();
+    const intro=$("intro-guide");
+    $("intro-open").onclick=()=>intro.showModal();
+    intro.onclick=e=>{if(e.target===intro) intro.close();};
     const selected=name=>document.querySelector('input[name="'+name+'"]:checked').value;
     const hint=()=>{
-      $("mode-hint").textContent=selected("who")==="other"?"その人の普段の姿を思い浮かべて答えてね。":"結果を見たあと、2人の相性も試せます。";
+      const n=selected("length");
+      $("start-action").textContent=n+"問ではじめる";
+      const person=selected("who")==="other"?"その人":"自分";
+      $("mode-hint").textContent=n==="40"?person+"の傾向を、4つの場面ごとに見られます。":person+"の4つの傾向が約1分でわかります。";
     };
     document.querySelectorAll(".choices input").forEach(input=>input.onchange=hint);
     hint();
@@ -3522,6 +3843,8 @@
     });
     $("history").onclick=openLog;
     $("keep").onclick=saveRecord;
+    $("scale-display").onclick=()=>renderScores(lastResult,false);
+    $("scale-raw").onclick=()=>renderScores(lastResult,true);
     $("home").onclick=goHome;
     $("btn-retry").onclick=goHome;
     $("cancel-choose").onclick=()=>show("result");
@@ -4049,6 +4372,8 @@
   initNavigation();
   document.querySelectorAll(".answer").forEach(button=>button.prepend(faceIcon(Number(button.dataset.score))));
   $("btn-back").addEventListener("click", goBack);
+  window.addEventListener("resize",sizeQuestionCard);
+  document.fonts?.ready.then(sizeQuestionCard);
 
   $("btn-explain-start").addEventListener("click", function () { openExplain("start"); });
   $("btn-explain-result").addEventListener("click", function () { openExplain("result"); });
