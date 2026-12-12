@@ -997,6 +997,24 @@
   .answer .pts {background:var(--tint);color:var(--strong);font-size:14px;border-radius:20px;flex-shrink:0;padding:3px 12px;line-height:1.65;min-width:3.5em;letter-spacing:.04em;text-align:center}
   .answer .face {transition:transform .16s}
   .answer.selected {box-shadow:inset 0 0 0 1px #d55323}
+  #quiz-controls:has(#finish:not([hidden])) {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:10px;margin:9px 0 6px}
+  #quiz-controls:has(#finish:not([hidden])) #btn-back {margin:0;padding:6px 2px;font-size:15px}
+  #finish {min-height:50px;margin:0;font-size:clamp(15px,4vw,18px);padding:8px 4px;letter-spacing:0}
+  #finish:disabled {background:#f0e7da;color:#745e51;box-shadow:none;cursor:default}
+  #finish-note {grid-column:1/-1;margin:0;text-align:center;font-size:14px;color:#75462a;line-height:1.5}
+  #screen-quiz:has(#finish:not([hidden])) .answer.selected .pts::before {content:"✓ ";font-weight:bold}
+  @media(max-height:670px) {
+    #quiz-controls:has(#finish:not([hidden])) {margin:7px 0 5px}
+    #finish {min-height:44px}
+    #finish-note {font-size:13px}
+  }
+  @media(min-width:540px) and (max-height:400px) {
+    main:has(#screen-quiz.active) .mast {max-width:570px;margin-bottom:0}
+    #screen-quiz .progress-row {margin:-44px 0 4px 150px;min-height:44px}
+    #quiz-controls:has(#finish:not([hidden])) {grid-template-columns:1fr 1.5fr 1.45fr}
+    #finish-note {grid-area:1/2;text-wrap:balance}
+    #finish {font-size:15px}
+  }
   .answer:active {box-shadow:inset 0 0 0 1px var(--accent)}
   @media(max-width:510px) {
     #screen-quiz .answer {font-size:clamp(15px,4.65vw,18px);gap:9px;padding-inline:13px}
@@ -1140,6 +1158,17 @@
   .memo-privacy,#memo-error {font-size:13px;color:#70564a;line-height:1.7;margin:12px 0}
   #memo-error {color:#a23016}
   #memo-form button {font-size:16px;min-height:48px;margin:8px 0 3px;padding:8px 2px}
+  #memo-save:disabled {background:#eee6db;color:#776352;box-shadow:none;cursor:default}
+  #memo-conflict {margin:14px 0 0;padding:12px 14px;background:#fff2db;border:1px solid #efd0a2;border-radius:15px;font-size:14px;color:#733917;line-height:1.65}
+  #memo-latest {display:block;font-size:16px;overflow-wrap:anywhere;padding:7px 0}
+  #memo-conflict button {font-size:14px;width:100%;min-height:44px;border:1px solid #dcb993}
+  #memo-conflict #memo-overwrite {background:#fffaf4;color:#923b21}
+  @media(max-height:640px) {
+    #memo-form {padding:14px}
+    #memo-conflict {margin-top:8px;padding:8px 12px}
+    #memo-latest {padding:3px 0}
+    #memo-record,.memo-privacy {margin:4px 0 8px}
+  }
   #compare-source {background:#fff7ea;display:grid;grid-template-columns:64px 1fr;gap:2px 12px;align-items:center;padding:10px 16px;border-radius:17px;margin:0 0 14px}
   #compare-source .mini-art {height:60px;grid-row:1/3}
   #compare-source b {align-self:end;font-size:16px}
@@ -1175,7 +1204,9 @@
   }
   /* 比較結果。画面と画像でオレンジ・青の対応を統一 */
   #screen-compare {max-width:670px}
-  #previous-pair {margin:12px 0 0;padding:8px 12px;font-size:15px;text-wrap:balance}
+  #previous-pair,#next-pair {margin:12px 0 0;padding:8px 12px;font-size:15px;text-wrap:balance}
+  #next-pair {border-color:#dbc1a1;color:#83401c;background:#fff9ee}
+  #pair-position {font-size:14px;text-align:center;color:var(--sub);margin:10px 0 0}
   #pair-top {margin:12px auto 0;font-size:14px;color:#884628}
   #advice .sample-phrase {display:block;background:#fff4de;border-radius:6px 16px 16px 16px;padding:11px 14px;font-weight:bold;color:#733e20;margin-top:10px}
   @media(min-width:850px){
@@ -1504,7 +1535,7 @@
   <header class="mast">
     <button id="intro-open" class="bare" aria-haspopup="dialog" aria-controls="intro-guide"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>使い方</button>
     <button id="home" hidden class="bare"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 2l10 9v10H2Z" fill="#db572d"/><path d="M9 21v-8h6v8" fill="#fff8e8"/></svg>ホーム</button>
-    <button id="history" class="bare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>診断履歴<span id="history-count" hidden></span></button>
+    <button id="history" class="bare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg><span id="history-label">診断履歴</span><span id="history-count" hidden></span></button>
   </header>
   <dialog id="intro-guide" aria-labelledby="intro-title">
     <div class="intro-body">
@@ -1667,7 +1698,12 @@
       <input id="memo-input" type="text" placeholder="例　春休みの自分" maxlength="20" autocomplete="off" autofocus>
       <p class="memo-privacy">このブラウザの履歴を見る人にも読めます。保存画像には入りません。</p>
       <p id="memo-error" role="alert"></p>
-      <div class="grid"><button type="button" class="btn-back" id="memo-cancel">キャンセル</button><button class="btn-primary">保存する</button></div>
+      <div class="grid"><button type="button" class="btn-back" id="memo-cancel">キャンセル</button><button type="submit" id="memo-save" class="btn-primary">保存する</button></div>
+      <div id="memo-conflict" hidden>
+        <div role="alert">別のタブでメモが変わりました。<br>現在保存されている内容<b id="memo-latest"></b></div>
+        <button type="button" class="btn-sub" id="memo-reload">最新のメモを入力欄に反映</button>
+        <button type="button" class="btn-back" id="memo-overwrite">入力中の内容で上書き保存</button>
+      </div>
     </form>
   </dialog>
   <section id="screen-choose" class="screen">
@@ -1714,7 +1750,9 @@
     <button class="btn-sub" id="show-second"></button>
     <button class="btn-back" id="show-first"></button>
     </div>
+    <p id="pair-position" hidden></p>
     <button id="previous-pair" type="button" class="btn-back" hidden>← 前の比較にもどる</button>
+    <button id="next-pair" type="button" class="btn-back" hidden>次の比較へ →</button>
     <button class="bare" id="pair-top"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>比較結果の先頭へ</button>
   </section>
 
@@ -1737,7 +1775,11 @@
       <button class="answer" type="button" data-score="1"><span>あまりあてはまらない</span><span class="pts">1点</span></button>
       <button class="answer" type="button" data-score="0"><span>あてはまらない</span><span class="pts">0点</span></button>
     </div>
-    <button id="btn-back" class="btn-back" type="button">← 前の問題にもどる</button>
+    <div id="quiz-controls">
+      <p id="finish-note" role="status" hidden></p>
+      <button id="btn-back" class="btn-back" type="button">← 前の問題にもどる</button>
+      <button id="finish" class="btn-primary" type="button" hidden disabled>結果を見る →</button>
+    </div>
   </section>
 
   <!-- 結果画面 -->
@@ -1821,7 +1863,7 @@
     </details>
     <details class="fold" id="scene-area"><summary>場面ごとの傾向をみる（参考）</summary>
       <p class="scene-lead" id="scene-summary"></p>
-      <p id="scene-heading">場面ごとに得点率が最も高いタイプを表示しています。気になる場面を選ぶと4タイプの点数を見比べられます。</p>
+        <p id="scene-heading">各場面で得点率が最も高いタイプを表示します。合計が3点以下の場面は点数だけを紹介します。場面を選ぶと4タイプの内訳を見られます。</p>
     <div id="scenes"></div>
     </details>
     <details class="fold"><summary>強みと付き合い方をみる</summary>
@@ -2068,10 +2110,10 @@
       risou:   "好きなことを深く追いかけると力が出ます。"
     },
     {
-      chumoku: "反応がうすいと、気持ちが沈みやすいです。",
-      shirei:  "思いどおりに進まないと、くやしさが出ます。",
-      hosoku:  "急な変更があると落ち着かなくなります。",
-      risou:   "自分のやり方を乱されると、きゅうくつになります。"
+      chumoku: "疲れたとき、誰かと話すと少し気持ちが軽くなりますか？",
+      shirei:  "疲れたとき、どこまで進めたら安心して休めそうですか？",
+      hosoku:  "疲れたとき、気になることを整理する時間はほしいですか？",
+      risou:   "疲れたとき、自分のペースに戻れるのはどんな時間ですか？"
     }
   ];
 
@@ -2191,6 +2233,16 @@
   const QUESTION_REVISION=2;
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
+    {
+      version:"2.4.1", date:"2026-12-13",
+      notes:[
+        "最後の1問は、回答を選び直してから結果を見られます。",
+        "比較を前後に行き来できるようにしました。12問版で選んだ点数の単位も、同じ結果に戻るときに引き継ぎます。",
+        "比較カードに本人の回答・他者視点・手入力の区別を加えました。",
+        "得点が低いときの解説と、疲れたときの取扱説明書を見直しました。",
+        "履歴に戻ると検索条件と位置が復元されます。別のタブでメモが変わったときは、上書き前に確認できます。"
+      ]
+    },
     {
       version:"2.4.0", date:"2026-12-12",
       notes:[
@@ -2448,6 +2500,7 @@
     current = name;
     $("to-top").hidden=true;
     $("history").hidden=!["start","result"].includes(name);
+    $("history-label").textContent=name==="result" && logPosition?"履歴にもどる":"診断履歴";
     $("home").hidden=name==="pass" || name==="start";
     $("intro-open").hidden=name!=="start";
     $("home").lastChild.textContent=name==="quiz"?"診断をやめる":"ホーム";
@@ -2620,9 +2673,12 @@
   let size=40, other=false, pending=null, pair=null;
   let nextAnswerAt=0, lastTap=null;
   let previous="start", previousY=0;
+  // 表示の選択と一覧の位置は、この診断中だけ記憶する。
+  const rawResults=new Set();
+  let logPosition=null;
   // 履歴を見ている間だけ、元の結果と比較相手をメモリに残す。
   const returnPoints=[];
-  // 画面が切り替わるときだけ、同じ場所への連続タップを受け流す。
+  // 画面の切り替えや最終回答の直後は、同じ場所への連続タップを受け流す。
   const tapDelay=320;
   function rememberTap(event) {
     lastTap=event?.detail>0 ?
@@ -2636,6 +2692,12 @@
     window.removeEventListener("beforeunload",confirmLeave);
     answers=[];
     order=[];
+    $("q-text").textContent=$("finish-note").textContent="";
+    $("finish").hidden=$("finish").disabled=$("finish-note").hidden=true;
+    document.querySelectorAll(".answer.selected").forEach(button=>{
+      button.classList.remove("selected");
+      button.setAttribute("aria-pressed","false");
+    });
   }
   function startQuiz(n,observer,comparison,event) {
     nextAnswerAt=0;
@@ -2684,6 +2746,9 @@
     $("manual").onsubmit=$("candidate-list").ontoggle=null;
     $("candidates").replaceChildren();
     returnPoints.length=0;
+    rawResults.clear();
+    logPosition=null;
+    clearLogFilters();
     clearResultImage();
     show("start");
   }
@@ -2753,6 +2818,7 @@
         if(memo) memo.replaceChildren(icon("pencil"),record.memo?"メモを編集":"メモをつける");
       }
     }
+    if(memoEditor) checkMemo(items);
     if(current==="log") renderLog();
     if(current==="choose" && $("candidate-list").open) $("candidate-list").ontoggle();
   }
@@ -2804,6 +2870,7 @@
     return button;
   }
   function openSavedResult(record,items) {
+    logPosition={id:record.id,y:window.scrollY};
     if(previous==="result" && lastResult) {
       if(lastResult.id===record.id) {
         show("result",true);
@@ -2820,7 +2887,7 @@
   function restoreResult() {
     const origin=returnPoints.pop();
     if(!origin) return;
-    if(origin.pair) compare(origin.pair.request,origin.pair.second,false);
+    if(origin.pair) showComparison(origin.pair.list,origin.pair.index,false);
     openResult(origin.result,!!origin.pair);
   }
   function portraitName(r) {
@@ -2855,6 +2922,18 @@
   function clearLogFilters() {
     $("log-query").value=$("log-size").value=$("log-who").value="";
   }
+  let memoEditor=null;
+  function checkMemo(items) {
+    const entry=items.find(r=>r.id===memoEditor.id);
+    const latest=entry?.memo || "";
+    const changed=!!entry && latest!==memoEditor.original;
+    $("memo-error").textContent=entry?"":"この履歴はすでに削除されています。";
+    $("memo-save").disabled=!entry || changed;
+    $("memo-conflict").hidden=!changed;
+    $("memo-latest").textContent=changed?(latest || "（メモなし）"):"";
+    memoEditor.latest=latest;
+    return entry;
+  }
   function initLog() {
     updateLogCount(readLog().length);
     window.addEventListener("storage",event=>{
@@ -2872,9 +2951,20 @@
     $("memo-cancel").onclick=()=>dialog.close();
     dialog.onclick=e=>{if(e.target===dialog) dialog.close();};
     dialog.onclose=()=>{
-      $("memo-input").value="";
-      $("memo-form").onsubmit=null;
+      if(dialog.open) return;
+      memoEditor=null;
+      $("memo-input").value=$("memo-latest").textContent="";
+      $("memo-conflict").hidden=true;
     };
+    $("memo-reload").onclick=()=>{
+      const items=readLog();
+      if(!checkMemo(items)) return;
+      $("memo-input").value=memoEditor.original=memoEditor.latest;
+      checkMemo(items);
+      $("memo-input").focus();
+    };
+    $("memo-form").onsubmit=e=>{e.preventDefault();saveMemo(false);};
+    $("memo-overwrite").onclick=()=>saveMemo(true);
   }
   function editMemo(id) {
     const record=readLog().find(r=>r.id===id);
@@ -2886,14 +2976,19 @@
     const dialog=$("memo-dialog");
     $("memo-record").textContent=recordDetails(record).join("　");
     $("memo-input").value=record.memo||"";
-    $("memo-error").textContent="";
-    $("memo-form").onsubmit=e=>{
-      e.preventDefault();
-      const items=readLog(), entry=items.find(r=>r.id===id);
-      if(!entry) {
-        $("memo-error").textContent="この履歴はすでに削除されています。";
-        return;
-      }
+    memoEditor={id,original:record.memo||""};
+    checkMemo([record]);
+    dialog.showModal();
+  }
+  function saveMemo(overwrite) {
+    const dialog=$("memo-dialog"), edit=memoEditor;
+    if(!edit || !dialog.open) return;
+    // 明示的な上書きでも、確認後にさらに更新されていたら新しい内容を提示する。
+    const {id,latest,original}=edit;
+    const commit=()=>{
+      if(memoEditor!==edit || !dialog.open) return;
+      const items=readLog(), entry=checkMemo(items);
+      if(!entry || edit.latest!==(overwrite?latest:original)) return;
       entry.memo=$("memo-input").value.trim()||undefined;
       if(!writeLog(items)) {
         $("memo-error").textContent="保存できませんでした。ブラウザの空き容量や設定をご確認ください。";
@@ -2909,7 +3004,11 @@
         if(action) action.replaceChildren(icon("pencil"),entry.memo?"メモを編集":"メモをつける");
       }
     };
-    dialog.showModal();
+    // 対応ブラウザでは、同時に保存を押したタブ同士の照合と書き込みを直列化する。
+    if(navigator.locks) navigator.locks.request(storageKey+".memo",commit).catch(()=>{
+      if(memoEditor===edit) $("memo-error").textContent="保存できませんでした。もう一度お試しください。";
+    });
+    else commit();
   }
   function renderLog(){
     const records=$("records"), items=readLog();
@@ -2978,9 +3077,15 @@
   }
   function openLog(){
     if(current!=="log"){previous=current;previousY=window.scrollY;}
-    clearLogFilters();
+    const resume=current==="result" && logPosition;
+    if(!resume) clearLogFilters();
     renderLog();
     show("log");
+    if(resume){
+      window.scrollTo(0,resume.y);
+      const button=$("records").querySelector('[data-id="'+resume.id+'"]:not([hidden]) .rowbtn');
+      if(button) button.focus({preventScroll:true});
+    }
   }
   const modes={
     match:"2人の相性",
@@ -3024,8 +3129,7 @@
   function choose(mode) {
     const first=lastResult;
     const observer=mode==="view"?!first.other:mode==="change"?first.other:false;
-    // 先に開いていた比較は今回の比較からだけ参照し、端末の履歴には保存しない。
-    const request={mode,first,previousPair:pair};
+    const request={mode,first};
     $("choose-title").textContent=modes[mode];
     $("compare-source").replaceChildren(tinyPortrait(first),el("b",portraitName(first)||analyze(first.scores,topTypes(first.scores),first.size).headline),
       el("small",first.size+"問・"+(first.other?"他者視点":"本人の回答")));
@@ -3107,7 +3211,17 @@
     }
     $("progress-fill").style.width = ((pos + 1) / total * 100) + "%";
     $("progress-bar").setAttribute("aria-valuenow", String(pos + 1));
-
+    updateAnswerButtons();
+  }
+  function updateAnswerButtons() {
+    const last=pos===order.length-1;
+    $("finish").hidden=$("finish-note").hidden=!last;
+    $("finish").disabled=!last || answers[pos]===null;
+    $("finish").textContent=pending?"比較結果を見る →":"結果を見る →";
+    $("finish-note").textContent=!last?"":answers[pos]===null
+      ?"最後の回答は、選んだあとも変更できます。"
+      :answers[pos]+"点を選択中です。まだ選び直せます。";
+    $("btn-back").textContent=last?"← 前の問題":"← 前の問題にもどる";
     var btns = document.querySelectorAll(".answer");
     for (var i = 0; i < btns.length; i++) {
       var s = Number(btns[i].getAttribute("data-score"));
@@ -3119,7 +3233,8 @@
   }
 
   function answer(score,event) {
-    if(current!=="quiz" || performance.now()<nextAnswerAt) return;
+    const revisingLast=pos===order.length-1 && answers[pos]!==null;
+    if(current!=="quiz" || (!revisingLast && performance.now()<nextAnswerAt)) return;
     lastTap=null;
     nextAnswerAt=performance.now()+tapDelay;
     if(!answers.some(value=>value!==null)) window.addEventListener("beforeunload",confirmLeave);
@@ -3129,8 +3244,9 @@
       renderQuestion();
       if(window.scrollY>0) window.scrollTo(0,0);
     } else {
+      updateAnswerButtons();
       rememberTap(event);
-      finishQuiz();
+      $("quiz-controls").scrollIntoView({block:"nearest"});
     }
   }
 
@@ -3178,7 +3294,7 @@
     $("scale-raw").setAttribute("aria-pressed",String(raw));
     $("scale-display").setAttribute("aria-pressed",String(!raw));
     $("scale").textContent=!quick?"各タイプ10問、30点満点です。":raw?
-      "各タイプ3問の合計で判定・比較します。履歴と保存画像は30点換算です。":
+      "判定と比較カードは9点満点、履歴と個人の結果画像は30点換算です。":
       "各タイプの点数を30点満点に換算し、四捨五入しています。判定は9点満点で行います。";
     radar($("plot"),scores,undefined,max);
     const bars=$("bars");
@@ -3354,7 +3470,7 @@
     var scenes = r.scenes;
     renderDepth(r,top,info);
 
-    renderScores(r,false);
+    renderScores(r,rawResults.has(r.id));
 
     // 強い傾向の解説
     $("detail-heading").textContent=top.length===1 ? (r.other?"その人の強み":"あなたの強み") : "同点のタイプの強み（"+joinNames(top,"・")+"）";
@@ -3410,7 +3526,7 @@
     var all = ORDER.map(function (k) { return rawPoint(scores[k],count); });
     var info = {
       gap: 0, quick: count===12, seconds: [], clear: false, headline: "", label: "", nick: "",
-      balanced: (Math.max.apply(null, all) - Math.min.apply(null, all)) <= (count===12 ? BALANCED_SPREAD*9/30 : BALANCED_SPREAD)
+      balanced: Math.min(...all)>0 && Math.max(...all)-Math.min(...all) <= (count===12 ? BALANCED_SPREAD*9/30 : BALANCED_SPREAD)
     };
     info.allZero = ORDER.every(function (k) { return scores[k] === 0; });
     info.sparse=isSparse(scores,count);
@@ -3463,28 +3579,30 @@
   }
   function completeScene(r) {
     r.pct={};
-      var best = -1;
-      ORDER.forEach(function (k) {
-        r.pct[k] = Math.round(r.sum[k] / (r.count[k] * 3) * 1000);   // 0〜1000
-        if (r.pct[k] > best) best = r.pct[k];
-      });
-      r.zero = (best === 0);
-      r.top = ORDER.filter(function (k) { return r.pct[k] === best; });
+    ORDER.forEach(k=>{
+      r.pct[k]=Math.round(r.sum[k]/(r.count[k]*3)*1000);
+    });
+    const best=Math.max(...Object.values(r.pct));
+    r.zero=best===0;
+    r.sparse=isSparse(r.sum);
+    r.total=ORDER.reduce((sum,k)=>sum+r.sum[k],0);
+    r.top=ORDER.filter(k=>r.pct[k]===best);
   }
 
   function sceneName(i,r) {
     return r.legacy?"ふだんの習慣や気になること":SCENES[i].name;
   }
   function sceneSentence(i, r) {
-    if (r.zero) return "この場面は、どのタイプもあまり当てはまらないようです。";
+    if(r.zero) return "この場面の10問はすべて0点でした。";
+    if(r.sparse) return "この場面の10問は合計"+r.total+"点でした。3点以下のため、傾向は決めずに点数だけを紹介します。";
     if(r.legacy && r.top.length===1) return TYPES[r.top[0]].name+"の項目がいちばん高い得点率でした。旧設問には普段の習慣についての質問も含まれています。";
     if (r.top.length === 1) return SCENE_TEXT[i][r.top[0]];
-    if (r.top.length === 2) return joinNames(r.top, "と") + "が同じくらい強く出る場面です。";
+    if (r.top.length === 2) return joinNames(r.top, "と") + "が同じ得点率で並びました。";
     if (r.top.length === 3) return joinNames(r.top, "・") + "の3タイプが同率で、" + TYPES[ORDER.find(k=>!r.top.includes(k))].name + "はそれより低めです。";
     return "4タイプの得点率が同じ場面です。";
   }
   function sceneTopLabel(r) {
-    if (r.zero) return "どれも低め";
+    if(r.zero || r.sparse) return "合計"+r.total+"点";
     if (r.top.length === 4) return "4タイプ同率";
     if (r.top.length === 3) return joinNames(r.top, "・")+"が同率";
     return joinNames(r.top, "・");
@@ -3494,19 +3612,20 @@
   function sceneSummary(top,scenes) {
     const overall=top.length===1?"全体では"+TYPES[top[0]].name+"が1位です。":
       top.length===4?"全体では4タイプが同点です。":"全体では"+joinNames(top,"・")+"が同率1位です。";
-    const active=scenes.filter(s=>!s.zero);
-    if(active.length===0) return "この結果では、どの場面も0点でした。";
+    const active=scenes.filter(s=>!s.zero && !s.sparse);
+    if(!active.length) return scenes.every(s=>s.zero)?"この結果では、どの場面も0点でした。":
+      overall+"各場面の合計が3点以下のため、場面ごとの傾向は決めていません。";
     if(active.every(s=>s.top.length===4)) {
-      return overall+(active.length===4?"どの場面でも":"点数がついた場面では、")+"4タイプの得点率が同じでした。";
+      return overall+(active.length===4?"どの場面でも":"合計4点以上の場面では、")+"4タイプの得点率が同じでした。";
     }
     const leaders=new Map();
     scenes.forEach((scene,index)=>{
-      if(scene.zero || scene.top.length!==1) return;
+      if(scene.zero || scene.sparse || scene.top.length!==1) return;
       const key=scene.top[0];
       if(!leaders.has(key)) leaders.set(key,[]);
       leaders.get(key).push(sceneName(index,scene));
     });
-    if(!leaders.size) return overall+"場面ごとに見ても、ひとつのタイプだけが飛び抜けた場面はありません。";
+    if(!leaders.size) return overall+"合計4点以上の場面では、複数のタイプが同率1位でした。";
     if(leaders.size===1) {
       const [key,names]=leaders.entries().next().value;
       const where=names.length===4?"4つの場面すべてで":names.length===1?"「"+names[0]+"」で":"4つのうち"+names.length+"つの場面で";
@@ -3582,7 +3701,7 @@
       wrap.appendChild(plainNote(info.quick
         ? "12問版は30点に換算する前の点差で判定します。今回は9点満点で"+info.gap+"点差です。1点差なら2位の持ち味も加わり、2点差以上なら1位の特徴がはっきり出ます。"
         : "1位と2位の差は"+info.gap+"点です。4点差以上なら1位の特徴がはっきり出て、3点差以内なら2位の持ち味も加わります。"));
-      if (info.balanced) wrap.appendChild(plainNote("4つの点数が近いので、どのタイプも同じくらい持っている、バランスのよい結果です。"));
+      if(info.balanced) wrap.appendChild(plainNote("4タイプの点数は近めです。場面によってどの持ち味が出るか、思い出してみましょう。"));
     } else if (top.length === 2) {
       wrap.appendChild(plainNote(joinNames(top, "と") + "が同じ点数なので、それぞれの読み方を並べます。"));
       top.forEach(function (a) {
@@ -3624,8 +3743,8 @@
       const det=el("details",null,"scene scene-details");
       const sm=el("summary"), title=el("span",sceneName(i,r));
       const leaders=el("span",null,"scene-leaders");
-      if(r.zero || r.top.length===4) {
-        leaders.append(el("b",r.zero?"すべて0点":"4タイプ同率"));
+      if(r.zero || r.sparse || r.top.length===4) {
+        leaders.append(el("b",r.zero?"すべて0点":sceneTopLabel(r)));
       } else {
         r.top.forEach(k=>{
           const chip=el("b",TYPES[k].name);
@@ -4416,7 +4535,7 @@
     const list=[];
     if(Math.max(...pts)===0 || isSparse(scores,count)) return [];
     if(isBalanced(scores)) list.push("完全バランス型");
-    else if(count===12 ? rawPoint(Math.max(...pts),count)-rawPoint(Math.min(...pts),count)<=1 : spread<=3) list.push("カメレオン");
+    else if(Math.min(...pts)>0 && (count===12 ? rawPoint(Math.max(...pts),count)-rawPoint(Math.min(...pts),count)<=1 : spread<=3)) list.push("カメレオン");
     if(Math.min(...pts)>=25) list.push("オールラウンダー");
     if(pts.filter(n=>n===30).length===1) list.push("極めし者");
     if(topTypes(scores).length===2) list.push("ダブルエンジン");
@@ -4428,15 +4547,15 @@
       avoid:"話の途中で、すぐに解決策だけを返されること。",
       rest:"好きな人に、今日あった小さな出来事をひとつ話す。",
       peace:"「あのとき、どんな気持ちだった？」とお互いに聞いてみよう。",
-      stress:"返事が短いと、嫌われたのかなと考え込むことも。",
-      help:"「今ちょっと忙しいけど、あとで聞くね」とひと言伝えて。"
+      stress:"誰かと話したい？　それとも静かに過ごしたい？",
+      help:"「話したくなったら聞くよ」と伝えて、相手のペースで待ってみよう。"
     },
     shirei: {
       like:"「ここまで進んだね」と、できたことを具体的に認めてもらうこと。",
       avoid:"ゴールや役割がわからないまま、待たされること。",
       rest:"すぐに終わる小さな目標を決め、できたら休憩する。",
       peace:"「次はどうしよう？」と、二人で変えられることを一つ決めよう。",
-      stress:"予定どおりに進まず、つい周りを急かしてしまうことも。",
+      stress:"今の作業はどこで一区切りにできそう？",
       help:"「今日できたのはここまで。残りは明日でどう？」と区切りを提案して。"
     },
     hosoku: {
@@ -4444,7 +4563,7 @@
       avoid:"説明がないまま、急に予定が変わること。",
       rest:"静かな場所で、気になることを紙に書き出す。",
       peace:"「どこから行き違ったかな？」と、順番に振り返ってみよう。",
-      stress:"理由が気になって、同じことを何度も考えてしまうことも。",
+      stress:"気になることは今整理したい？　あとで考えたい？",
       help:"「今は答えを出さなくていいよ」と、ひとりで整理する時間を作って。"
     },
     risou: {
@@ -4452,7 +4571,7 @@
       avoid:"大切にしていることを「そんなの気にしすぎ」と流されること。",
       rest:"好きな音楽や作品に触れて、自分のペースを取り戻す。",
       peace:"「ここは大切にしたかった」と、譲れなかった理由を伝え合おう。",
-      stress:"思い描いた仕上がりに届かず、細かいところまで直したくなることも。",
+      stress:"自分のペースで過ごせる時間は取れそう？",
       help:"「どこを一番大事にしたい？」と聞いて、一緒に優先順位を決めて。"
     }
   };
@@ -4499,6 +4618,10 @@
       ["つかれたとき","この場面では、当てはまる回答がありませんでした。"],
       ["周りにできること","どんなふうに休めると楽か、元気なときに聞いてみよう。"]
     ];
+    if(tired?.sparse) return [
+      ["つかれたとき","この場面の10問は合計"+tired.total+"点で、当てはまる項目は少なめでした。"],
+      ["周りにできること","「どんなふうに休めると楽？」と、元気なときに聞いてみよう。"]
+    ];
     const keys=tired?tired.top:top;
     const label=tired?"疲れた場面の回答から":"全体の傾向から";
     if(keys.length>2) return [
@@ -4506,7 +4629,7 @@
       ["周りにできること","「そばにいようか？ それとも少し休む？」と選んでもらって。"]
     ];
     return [
-      ["余裕がないとき（"+label+"）",keys.map(k=>care[k].stress).join(" ")],
+      ["休み方のヒント（"+label+"）",keys.map(k=>care[k].stress).join(" ")],
       ["周りにできること",keys.map(k=>care[k].help).join(" ")]
     ];
   }
@@ -4723,7 +4846,14 @@
     cell.append(track);
     return cell;
   }
-  function compare(request,second,activate=true){
+  // 比較を作ったときだけ追加する。前の比較から別の比較を始めても、後の結果を残す。
+  function compare(request,second){
+    const list=pair?.list || [];
+    list.push({request,second});
+    showComparison(list,list.length-1);
+  }
+  function showComparison(list,index,activate=true){
+    const {request,second}=list[index];
     const {first,mode}=request;
     const reverse=(mode==="view" && first.other) || (mode==="change" && (!second.id || second.id<first.id));
     const [a,b]=reverse?[second,first]:[first,second];
@@ -4783,7 +4913,7 @@
         comment+=(delta[i]>0?labels[1]:labels[0])+"の点数が高めです。"+traits[i]+"のことを思い出してみよう。";
       }
     }
-    pair={request,second,card:{a,b,labels,mode,data,summary:comment.split("。")[0]}};
+    pair={list,index,card:{a,b,labels,mode,data,summary:comment.split("。")[0]}};
     if(mode==="view") comment+=" 同じ出来事をどう覚えているか、二人で話してみよう。";
     if(mode==="change" && largest) comment+=" 最近、過ごす場所や一緒にいる人に変化はあったかな？";
     numbers.append(el("div",comment,"note"));
@@ -4800,9 +4930,12 @@
     buttons.replaceChildren(...ordered);
     $("show-first").onclick=()=>openResult(first,true);
     $("show-second").onclick=()=>openResult(second,true);
-    $("previous-pair").hidden=!request.previousPair;
-    $("previous-pair").textContent=request.previousPair
-      ? "← 前の比較にもどる（"+modes[request.previousPair.request.mode]+"）" : "";
+    $("pair-position").hidden=list.length<2;
+    $("pair-position").textContent="比較 "+(index+1)+" / "+list.length;
+    $("previous-pair").hidden=index===0;
+    $("next-pair").hidden=index===list.length-1;
+    if(index>0) $("previous-pair").textContent="← 前の比較にもどる（"+modes[list[index-1].request.mode]+"）";
+    if(index+1<list.length) $("next-pair").textContent="次の比較へ（"+modes[list[index+1].request.mode]+"）→";
     if(activate) show("compare");
   }
   const profileColors=[
@@ -5004,16 +5137,14 @@
     });
     $("history").onclick=openLog;
     $("keep").onclick=saveRecord;
-    $("scale-display").onclick=()=>renderScores(lastResult,false);
-    $("scale-raw").onclick=()=>renderScores(lastResult,true);
+    $("scale-display").onclick=()=>{rawResults.delete(lastResult.id);renderScores(lastResult,false);};
+    $("scale-raw").onclick=()=>{rawResults.add(lastResult.id);renderScores(lastResult,true);};
     $("home").onclick=goHome;
     $("btn-retry").onclick=goHome;
     $("cancel-choose").onclick=()=>show("result");
     $("back-pair").onclick=()=>show("compare");
-    $("previous-pair").onclick=()=>{
-      const prior=pair?.request.previousPair;
-      if(prior) compare(prior.request,prior.second);
-    };
+    $("previous-pair").onclick=()=>{if(pair?.index>0) showComparison(pair.list,pair.index-1);};
+    $("next-pair").onclick=()=>{if(pair && pair.index+1<pair.list.length) showComparison(pair.list,pair.index+1);};
     $("return-result").onclick=restoreResult;
     Object.keys(modes).forEach(mode=>$(mode).onclick=()=>choose(mode));
   }
@@ -5317,12 +5448,12 @@
         ctx.fillStyle = "#5a5a5a";
         setFont(ctx, 36, "600");
         ctx.fillText(sceneName(i,r), innerX, sy + 40);
-        var oneColor = (!r.zero && r.top.length <= 2) ? IMG_COLORS[r.top[0]] : "#9a8f85";
+        var oneColor = (!r.zero && !r.sparse && r.top.length <= 2) ? IMG_COLORS[r.top[0]] : "#9a8f85";
         ctx.fillStyle = oneColor;
         ctx.fillRect(innerX, sy + 62, 12, 50);
         ctx.fillStyle = "#2b2b2b";
         setFont(ctx, 46, "bold");
-        ctx.fillText(sceneTopLabel(r) + (r.zero || r.top.length >= 3 ? "" : "が出やすい"), innerX + 32, sy + 102, innerW - 32);
+        ctx.fillText(sceneTopLabel(r) + (r.zero || r.sparse || r.top.length >= 3 ? "" : "が得点率1位"), innerX + 32, sy + 102, innerW - 32);
         sy += sceneRowH;
       });
     }
@@ -5428,19 +5559,20 @@
     [a,b].forEach((r,i)=>{
       const cx=296+488*i;
       panel(cx-231,218,462,412,38,i?"#edf5ff":"#fff3e2");
-      line((i?"■ ":"● ")+labels[i],cx,278,37,395,colors[i]);
+      line((i?"■ ":"● ")+labels[i],cx,270,37,395,colors[i]);
+      line(!r.id?"手入力":r.other?"他者視点":"本人の回答",cx,309,30,396,colors[i]);
       const pairs=characters(r.scores,r.size);
       const top=topTypes(r.scores);
-      if(isBalanced(r.scores)) drawCat(c,cx-109,288,218);
+      if(isBalanced(r.scores)) drawCat(c,cx-96,316,192);
       else if(pairs.length) {
-        const slot=422/pairs.length,w=Math.min(220,slot-4);
-        pairs.forEach(([p,q],j)=>drawAnimal(c,p,q,cx-211+slot*(j+.5)-w/2,397-w/2,w));
+        const slot=422/pairs.length,w=Math.min(192,slot-4);
+        pairs.forEach(([p,q],j)=>drawAnimal(c,p,q,cx-211+slot*(j+.5)-w/2,412-w/2,w));
       } else if(top.length===3 && !isSparse(r.scores,r.size)) {
         drawThree(c,top,cx-213,326,426);
       } else c.drawImage($("friends"),cx-200,335,400,123);
       const name=portraitName(r);
       line(name||pairTitle(r),cx,552,39,425);
-      const detail=[name?pairTitle(r):"",r.id?versionLabel(r):"手入力"].filter(Boolean).join(" ・ ");
+      const detail=[name?pairTitle(r):"",r.id?versionLabel(r):""].filter(Boolean).join(" ・ ");
       line(detail,cx,600,28,418,colors[i],"center","normal");
     });
     panel(502,381,76,76,38,"#fff");
@@ -5619,6 +5751,11 @@
   initNavigation();
   document.querySelectorAll(".answer").forEach(button=>button.prepend(faceIcon(Number(button.dataset.score))));
   $("btn-back").addEventListener("click", goBack);
+  $("finish").onclick=event=>{
+    if(current!=="quiz" || pos!==order.length-1 || answers[pos]===null) return;
+    rememberTap(event);
+    finishQuiz();
+  };
   window.addEventListener("resize",sizeQuestionCard);
   document.fonts?.ready.then(sizeQuestionCard);
 
