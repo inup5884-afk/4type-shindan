@@ -889,6 +889,29 @@
   #album .specimen .animal {width:min(94%,142px)}
   #album .specimen {padding-top:10px}
   @media(max-width:480px){#album .trait{font-size:12px;margin-inline:3px}}
+  .releases {grid-column:1/-1;width:100%;max-width:480px;margin:4px auto 0}
+  .releases>summary {min-height:44px;gap:10px;font-size:13px;flex-wrap:wrap;border-radius:14px}
+  .releases>summary:after {margin-left:0}
+  .releases>summary:hover {background:#fff2df}
+  .releases>summary:focus-visible {outline:3px solid #147683;outline-offset:2px}
+  .release-label {white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+  .releases .release-label {color:#904326;background:#faead4;border-radius:99px;padding:3px 9px}
+  .release-date {font-size:12px;font-weight:500;color:var(--sub);white-space:nowrap}
+  .release-card {padding:16px 20px;border:1px solid #ebd9c4;border-radius:18px;background:#fffefa;margin:6px auto 12px}
+  .release-card h2 {font-size:16px;color:#8d401e;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0}
+  .release-card ul {margin:9px 0 0;padding-left:1.25em;font-size:14px;line-height:1.75}
+  .release-card li+li {margin-top:5px}
+  .release-card li::marker {color:#cc6134}
+  #meta,.entry .record-meta {display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+  #meta {justify-content:center}
+  .entry .record-meta span,#meta span {display:inline-block;white-space:nowrap}
+  #meta .release-label,.entry .release-label {color:#854227}
+  @media(max-width:440px) {#meta span:first-child {flex-basis:100%}}
+  @media(max-width:365px) {
+    .releases>summary {gap:6px;font-size:12px}
+    .releases .release-label {padding:3px 6px}
+    .releases .release-date {font-size:11px}
+  }
 </style>
 </head>
 <body>
@@ -969,6 +992,14 @@
       <button id="gallery" class="bare"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>17キャラ図鑑</button>
     </nav>
     <p class="hint privacy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>回答は送信されません。履歴は保存を選んだ場合のみ、この端末に残ります。<br>楽しむための非公式の診断です。</p>
+      <details class="fold rule releases" id="releases">
+        <summary>
+          <span class="release-label" id="app-version"></span>
+          <span class="release-date">最終更新 <time id="release-date"></time></span>
+          <span>更新履歴</span>
+        </summary>
+        <div id="release-notes"></div>
+      </details>
   </section>
   <section id="screen-book" class="screen">
     <h1><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>17キャラ図鑑</h1>
@@ -1448,6 +1479,39 @@
   // scene は「場面」の番号（SCENES の並び順）。各場面10問ずつ。
   // 旧版との得点の対応を保つため、質問の順序・タイプ・各場面の配点は共通。
   const QUESTION_REVISION=2;
+  // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
+  const RELEASES=[
+    {
+      version:"2.0.0", date:"2026-12-12",
+      notes:[
+        "診断結果と保存画像に、診断したときのバージョンが残るようになりました。",
+        "履歴を見たあとも、保存前の結果に戻れます。",
+        "12問版の比較と相性判定には、換算前の点数を使います。",
+        "疲れたときの質問を見直し、結果と詳しい説明でキャラクターをそろえました。"
+      ]
+    }
+  ];
+  const APP_VERSION=RELEASES[0].version;
+  function versionLabel(r) {
+    return r.appVersion ? "Ver. "+r.appVersion : "バージョン未記録";
+  }
+  function renderReleases() {
+    const latest=RELEASES[0];
+    $("app-version").textContent="Ver. "+APP_VERSION;
+    $("release-date").dateTime=latest.date;
+    $("release-date").textContent=latest.date.replaceAll("-","/");
+    for(const release of RELEASES) {
+      const card=el("article",null,"release-card");
+      const heading=el("h2","Ver. "+release.version);
+      const date=el("time",release.date.replaceAll("-","/"),"release-date");
+      date.dateTime=release.date;
+      heading.append(date);
+      const list=el("ul");
+      release.notes.forEach(note=>list.append(el("li",note)));
+      card.append(heading,list);
+      $("release-notes").append(card);
+    }
+  }
   var QUESTIONS = [
     { type: "chumoku", scene: 0, text: "みんなの前で発表したり、場を盛り上げたりするのが好きだ。" },
     { type: "chumoku", scene: 2, text: "がんばったことを「すごいね」「助かったよ」と言われると、とてもうれしい。" },
@@ -1550,7 +1614,7 @@
     if(!r.id) return "入力した点数";
     const date=new Date(r.id);
     const time=date.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
-    return (date.getMonth()+1)+"月"+date.getDate()+"日 "+time+"\n"+r.size+"問・"+(r.other?"他者視点":"本人の回答");
+    return (date.getMonth()+1)+"月"+date.getDate()+"日 "+time+"\n"+r.size+"問・"+(r.other?"他者視点":"本人の回答")+"\n"+versionLabel(r);
   }
   function initNavigation(){
     document.querySelectorAll("[data-jump]").forEach(button=>{
@@ -1788,7 +1852,7 @@
   function finishQuiz() {
     const scores=calcScores();
     if(size===12) ORDER.forEach(k=>scores[k]=quickPoints[scores[k]]);
-    const r={id:Date.now(),revision:QUESTION_REVISION,size,other,scores,scenes:size===40?calcScenes():[]};
+    const r={id:Date.now(),appVersion:APP_VERSION,revision:QUESTION_REVISION,size,other,scores,scenes:size===40?calcScenes():[]};
     answers=[];order=[];
     if(pending) {
       const request=pending;
@@ -1815,9 +1879,14 @@
     clearResultImage();
     show("start");
   }
-  function describe(r){
-    return (r.id ? new Date(r.id).toLocaleString("ja-JP",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" ・ " : "")+
-      r.size+"問 ・ "+(r.other?"他者視点":"本人の回答")+(r.revision===1?" ・ 旧設問":"");
+  function recordDetails(r) {
+    const date=new Date(r.id).toLocaleString("ja-JP",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+    const info=[date,r.size+"問・"+(r.other?"他者視点":"本人の回答")];
+    if(r.revision===1) info.push("旧設問");
+    return info;
+  }
+  function renderMeta(target,r) {
+    target.replaceChildren(...recordDetails(r).map(text=>el("span",text)),el("span",versionLabel(r),"release-label"));
   }
   // 端末内の任意保存。各問の回答は保持しない。
   const storageKey="4type-shindan.history.v2";
@@ -1837,6 +1906,7 @@
       if(!Array.isArray(data)) return [];
       return data.filter(validRecord).map(r=>{
         r.revision=r.revision || 1;
+        if(typeof r.appVersion!=="string" || !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(r.appVersion)) delete r.appVersion;
         r.scenes.forEach((s,i)=>{
           if(i===3 && r.revision===1) s.legacy=true;
           s.count={};
@@ -1850,8 +1920,8 @@
   function writeLog(items) {
     try {
       if(!items.length) localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey,JSON.stringify(items.map(({id,revision,size,other,scores,scenes})=>
-        ({id,revision,size,other,scores,scenes:scenes.map(s=>({sum:s.sum}))}))));
+      else localStorage.setItem(storageKey,JSON.stringify(items.map(({id,appVersion,revision,size,other,scores,scenes})=>
+        ({id,appVersion,revision,size,other,scores,scenes:scenes.map(s=>({sum:s.sum}))}))));
       return true;
     } catch {return false;}
   }
@@ -1876,7 +1946,9 @@
       s.style.color=dark[i];
       points.append(s);
     });
-    label.append(el("small",describe(r)),el("b",analyze(r.scores,topTypes(r.scores),r.size).headline),points);
+    const meta=el("small",null,"record-meta");
+    renderMeta(meta,r);
+    label.append(meta,el("b",analyze(r.scores,topTypes(r.scores),r.size).headline),points);
     button.append(tinyPortrait(r),label);
     button.onclick=action;
     return button;
@@ -1914,7 +1986,7 @@
       const row=el("div",null,"card logitem");
       const del=el("button","削除","bare");
       del.onclick=()=>{
-        if(!confirm(describe(r)+" の履歴を削除しますか？")) return;
+        if(!confirm(recordDetails(r).join(" ・ ")+" の履歴を削除しますか？")) return;
         if(writeLog(readLog().filter(x=>x.id!==r.id))) {
           if(lastResult && r.id===lastResult.id) {
             markSaved(false);
@@ -3268,7 +3340,7 @@
       holder.append(group);
     }
     $("awards").replaceChildren(...badges(r.scores,r.size).map(b=>el("span","★ "+b,"tag")));
-    $("meta").textContent=describe(r);
+    renderMeta($("meta"),r);
     $("guide-title").textContent=r.other?"周りから見た取扱説明書":"わたしの取扱説明書";
     $("guide-title").prepend(icon("book"));
     $("guide").replaceChildren(definitions(guideRows(r)));
@@ -3419,6 +3491,7 @@
     if(activate) show("compare");
   }
   function initHome(){
+    renderReleases();
     drawFriends();
     // タブのアイコンを書き出せなくても診断は続けられる。
     try {
@@ -3802,7 +3875,7 @@
     ctx.fillStyle = "#5a5a5a";
     setFont(ctx, 36);
     fy += 40;
-    ctx.fillText(todayText(), IMG_W / 2, fy);
+    ctx.fillText(todayText()+"  ・  "+versionLabel(lastResult), IMG_W / 2, fy, IMG_W - PAD*2);
     setFont(ctx, 34);
     discLines.forEach(function (ln) {
       fy += 52;
@@ -3884,7 +3957,7 @@
       line(scores[k]+"点",960,y,47,140,dark[i],"right");
     });
     line((r.other?"周りから見た姿":"本人の回答")+"  ・  "+(r.size===12?"12問版／30点換算":"40問版／30点満点"),540,1215,37,910,"#624d40");
-    line("楽しむための非公式の診断です",540,1270,31,920,"#725f55","center","normal");
+    line("楽しむための非公式の診断です  ・  "+versionLabel(r),540,1270,31,920,"#725f55","center","normal");
     return canvas;
   }
 
