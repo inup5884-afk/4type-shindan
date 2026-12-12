@@ -218,17 +218,21 @@
   /* 結果を画像で保存・共有 */
   .btn-save-top { margin-top: 14px; }
 
-  /* 画像の保存用モーダル（共有が使えないとき） */
+  /* 画像の保存・共有 */
   .img-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(40, 30, 20, 0.6);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+    border:0;
+    padding:0;
+    background:transparent;
+    color:var(--text);
+    width:min(520px,94vw);
+    max-width:none;
+    max-height:92vh;
+    max-height:92dvh;
+    overscroll-behavior:contain;
+    border-radius:16px;
+    overflow-y:auto;
   }
-  .img-modal[hidden] { display: none; }
+  .img-modal::backdrop {background:rgba(40,30,20,.6)}
   .img-modal-box {
     max-width: 520px;
     margin: 0 auto;
@@ -513,12 +517,43 @@
   .specimen b {text-wrap:balance}
   .hint {text-wrap:balance}
   #screen-quiz .q-text {min-height:4.8em}
-  #img-modal-close {margin:0 0 10px;min-height:42px}
-  .img-modal-box {display:flex;flex-direction:column}
-  #img-modal-close {order:-1}
-  .img-modal .btn-download {order:-1;margin:0 0 8px}
-  #img-modal-img {order:1}
-  .img-modal-lead {font-size:15px}
+  @media (max-height:760px), (max-width:370px) {
+    main:has(#screen-quiz.active) {padding-top:2px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+    main:has(#screen-quiz.active) .mast {margin-bottom:6px}
+    .progress-row {margin-bottom:8px}
+    .progress-text {font-size:17px}
+    #screen-quiz .card {padding:12px}
+    #screen-quiz .q-text {font-size:19px;line-height:1.45;min-height:4.35em}
+    .q-label {font-size:15px;margin-bottom:4px}
+    .answers {margin-top:12px;gap:8px}
+    .answer {min-height:52px;font-size:18px;padding:7px 15px}
+    #btn-back {min-height:44px;margin-top:12px;font-size:16px}
+  }
+  @media (max-height:610px) {
+    #screen-quiz .card {padding:8px 12px}
+    #screen-quiz .q-text {font-size:18px}
+    .answers {margin-top:8px;gap:6px}
+    .answer {min-height:46px;padding-block:5px}
+    #btn-back {margin-top:8px}
+  }
+  @media (orientation:landscape) and (max-height:500px) {
+    .answers {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .answer {padding-inline:10px}
+    #screen-quiz .q-text {min-height:0;font-size:17px}
+    .q-label {font-size:14px}
+    .progress-row {margin-bottom:4px}
+  }
+  .img-head,.save-actions {display:flex;align-items:center;gap:10px}
+  .img-head {justify-content:space-between;margin-bottom:10px}
+  .img-modal-lead {font-size:18px;margin:0}
+  .formats button {font-size:16px;font-weight:bold;background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 0;color:#624636}
+  .formats button[aria-pressed=true] {background:#fff1e4;color:#973717;border-color:#d95831}
+  .formats small {display:block;font-size:13px;font-weight:500}
+  .save-actions {margin:10px 0}
+  .save-actions > * {flex:1}
+  .save-actions .btn-sub,.save-actions .btn-download {font-size:16px;min-height:46px;margin:0;padding:6px}
+  .img-modal .hint {font-size:13px;margin:8px 0}
+  .img-modal .btn-download:hover {background:#ab3d20}
 
   #album .specimen:first-child {grid-column:1/-1;background:#fff4d7;padding:12px 18px}
   #album .specimen:first-child strong {color:#98311a}
@@ -560,7 +595,7 @@
   </section>
   <section id="screen-book" class="screen">
     <h1>17キャラ図鑑</h1>
-    <p>動物は一番強い傾向、小物はもう一つの持ち味。1位と2位が4点以上離れるか、2位が0点だと、動物と小物が同じタイプになります。</p>
+    <p>動物は一番強い傾向、小物はもう一つの持ち味。1位と2位の差が40問版で4点以上、12問版で換算前の2点以上なら、動物と小物が同じタイプになります。2位が0点のときも同じです。</p>
     <div class="grid" id="album"></div>
     <button class="btn-back" data-return>← もどる</button>
   </section>
@@ -575,8 +610,10 @@
     <div class="card">
       <p id="choose-instructions"></p>
       <button id="second" class="btn-primary"></button>
-      <h2>履歴から選ぶ</h2>
-      <div id="candidates"></div>
+      <details id="candidate-list" class="fold">
+        <summary>この端末の履歴から選ぶ</summary>
+        <div id="candidates"></div>
+      </details>
       <details class="fold"><summary>手元の結果から点数を入力</summary>
         <form id="manual">
           <p id="manual-hint" class="hint"></p>
@@ -586,6 +623,14 @@
       </details>
     </div>
     <button class="btn-back" id="cancel-choose">← 結果にもどる</button>
+  </section>
+  <section id="screen-pass" class="screen" aria-labelledby="pass-title">
+    <div class="card">
+      <h1 id="pass-title">次の人に渡そう</h1>
+      <p id="pass-note"></p>
+      <button id="begin-second" class="btn-primary"></button>
+      <button id="cancel-pass" class="btn-back">渡すのをやめる</button>
+    </div>
   </section>
   <section id="screen-compare" class="screen">
     <h1 id="compare-title"></h1>
@@ -680,14 +725,25 @@
   </section>
 
   <!-- 画像の保存用モーダル -->
-  <div id="img-modal" class="img-modal" role="dialog" aria-modal="true" aria-labelledby="img-modal-lead" hidden>
+  <dialog id="img-modal" class="img-modal" aria-labelledby="img-modal-lead">
     <div class="img-modal-box">
-      <p class="img-modal-lead" id="img-modal-lead">画像を長押しして保存してください</p>
+      <div class="img-head">
+        <h2 class="img-modal-lead" id="img-modal-lead">画像で保存・共有</h2>
+        <button id="img-modal-close" class="bare" type="button" autofocus>閉じる ×</button>
+      </div>
+      <div class="grid formats" role="group" aria-label="保存する画像の種類">
+        <button id="format-full" aria-pressed="true">詳細版<small>取扱説明書つき</small></button>
+        <button id="format-short" aria-pressed="false">SNS用<small>縦長カード 4：5</small></button>
+      </div>
+      <div class="save-actions">
+        <a id="img-modal-download" class="btn-download" download="4type-result.png">ダウンロード</a>
+        <button hidden id="share-file" class="btn-sub">共有する</button>
+      </div>
+      <p class="hint" id="img-status" role="status"></p>
+      <p class="hint">スマホでは画像の長押しでも保存できます。</p>
       <img id="img-modal-img" alt="4タイプ傾向しらべの結果の画像">
-      <a id="img-modal-download" class="btn-download" download="4type-result.png">画像をダウンロード</a>
-      <button id="img-modal-close" class="btn-back" type="button">閉じる</button>
     </div>
-  </div>
+  </dialog>
 
   <!-- 4タイプ説明画面 -->
   <section id="screen-explain" class="screen" aria-labelledby="explain-title">
@@ -1066,7 +1122,7 @@
 
     explain: $("screen-explain"),
     book: $("screen-book"), log: $("screen-log"),
-    choose: $("screen-choose"), compare: $("screen-compare")
+    choose: $("screen-choose"), pass: $("screen-pass"), compare: $("screen-compare")
   };
   // 説明画面をどこから開いたか（もどる先）と、そのときのスクロール位置
   var explainFrom = "start";
@@ -1079,6 +1135,7 @@
     });
     current = name;
     $("history").hidden=!["start","result"].includes(name);
+    $("home").hidden=name==="pass";
     $("home").lastChild.textContent=name==="quiz"?"診断をやめる":"ホーム";
     screens[name].tabIndex=-1;
     screens[name].focus({preventScroll:true});
@@ -1232,8 +1289,11 @@
   // 短縮版も毎回同じ12問。各タイプから3問を選び、順番だけ変える。
   const quick=[0,1,4,10,11,12,20,22,26,30,31,35];
   let size=40, other=false, pending=null, pair=null;
+  let nextAnswerAt=0, lastTap=null;
   let previous="start", previousY=0;
   function startQuiz(n,observer,comparison=null) {
+    nextAnswerAt=0;
+    lastTap=null;
     size=n;
     other=observer;
     pending=comparison;
@@ -1242,7 +1302,7 @@
     pos=0;
     $("progress-bar").setAttribute("aria-valuemax",size);
     document.querySelector(".q-label").textContent=other ?
-      "その人の立場で読んで、普段の様子を思い浮かべてね。" : "自分にどのくらいあてはまる？";
+      "その人の普段の姿にあてはまる？" : "自分にどのくらいあてはまる？";
     renderQuestion();
     show("quiz");
   }
@@ -1263,10 +1323,12 @@
     show("result");
   }
   function goHome(){
-    if(current==="quiz" && pos>0 && !confirm("途中の回答を破棄して、最初にもどりますか？")) return;
+    if(current==="quiz" && answers.some(v=>v!==null) && !confirm("途中の回答を破棄してもいいですか？")) return;
     if(current==="quiz" && pending) {
+      answers=[];order=[];
+      const passBack=pending.mode!=="change";
       pending=null;
-      show("choose");
+      show(passBack?"pass":"choose");
       return;
     }
     pair=null;pending=null;lastResult=null;answers=[];order=[];
@@ -1325,7 +1387,7 @@
   }
   function recordButton(r,action) {
     const button=el("button",null,"rowbtn");
-    const label=el("span",analyze(r.scores,topTypes(r.scores)).headline);
+    const label=el("span",analyze(r.scores,topTypes(r.scores),r.size).headline);
     label.append(el("br"),el("small",describe(r)),el("br"),el("small",ORDER.map(k=>TYPES[k].name.slice(0,2)+r.scores[k]).join(" ")));
     button.append(label);
     button.onclick=action;
@@ -1365,24 +1427,45 @@
     const observer=mode==="view"?!first.other:mode==="change"?first.other:false;
     const request={mode,first};
     $("choose-title").textContent=modes[mode];
-    $("choose-instructions").textContent=mode==="match"?
-      "もう一人が自分のことを答えてください。別の端末で診断した人は、下から点数を入力できます。":
-      mode==="view"?(first.other?"次は、見てもらった本人が自分のことを答えてください。":"家族や友だちに端末を渡して、あなたについて答えてもらいましょう。"):
-      "同じ人の過去の結果を選ぶか、今の様子についてもう一度答えてください。";
-    $("second").textContent=(mode==="change"?"もう一度答える":observer?"周りの人が答える":"本人が答える")+"（"+first.size+"問）";
-    $("second").onclick=()=>startQuiz(first.size,observer,request);
-    const candidates=$("candidates");
-    candidates.replaceChildren();
-    const choices=readLog().filter(r=>r.id!==first.id && r.size===first.size && (mode==="match" || r.other===observer));
-    for(const r of choices) candidates.append(recordButton(r,()=>compare(request,r)));
-    if(!choices.length) candidates.append(el("p","比較できる履歴はありません。同じ質問数で、目的に合う結果が対象です。","hint"));
-    $("manual").parentElement.open=false;
-    $("manual").reset();
+    const change=mode==="change";
+    const task=mode==="match"?"2人目の方は、自分のことを答えてください。":
+      observer?"あなたに端末を渡した人の、普段の様子を答えてください。":
+      "次は、見てもらった本人が自分のことを答えてください。";
+    $("choose-instructions").textContent=change?
+      "同じ人の過去の結果を選ぶか、今の様子についてもう一度答えてください。":
+      "同じ端末で続ける場合は、次の画面を開いてから相手に渡してください。すでに結果がある場合は、履歴か点数入力から選べます。";
+    $("second").textContent=change?"もう一度答える（"+first.size+"問）":"端末を渡す画面へ";
+    const list=$("candidate-list"), candidates=$("candidates");
+    function closeChoices() {
+      list.open=false;
+      candidates.replaceChildren();
+      $("manual").parentElement.open=false;
+      $("manual").reset();
+    }
+    closeChoices();
+    list.ontoggle=()=>{
+      candidates.replaceChildren();
+      if(!list.open) return;
+      const choices=readLog().filter(r=>r.id!==first.id && r.size===first.size && (mode==="match" || r.other===observer));
+      for(const r of choices) candidates.append(recordButton(r,()=>{closeChoices(); compare(request,r);}));
+      if(!choices.length) candidates.append(el("p","比較できる履歴はありません。同じ質問数で、目的に合う結果が対象です。","hint"));
+    };
+    const proceed=()=>startQuiz(first.size,observer,request);
+    $("second").onclick=()=>{
+      closeChoices();
+      if(change) {proceed();return;}
+      $("pass-note").textContent=task+" 回答が終わると、2つの結果が表示されます。";
+      $("begin-second").textContent="回答をはじめる（"+first.size+"問）";
+      $("begin-second").onclick=proceed;
+      $("cancel-pass").onclick=()=>show("choose");
+      show("pass");
+    };
     $("manual-hint").textContent=(mode==="change"?"前回の":observer?"周りから見た":"本人の")+first.size+"問版の点数を、0〜30の整数で入力してください。";
     $("manual").onsubmit=e=>{
       e.preventDefault();
       const scores={};
       ORDER.forEach(k=>scores[k]=$("num-"+k).valueAsNumber);
+      closeChoices();
       compare(request,{scores,other:observer,size:first.size,id:null,scenes:[]});
     };
     show("choose");
@@ -1405,12 +1488,16 @@
     $("btn-back").style.opacity = (pos === 0) ? "0.45" : "1";
   }
 
-  function answer(score) {
+  function answer(score,event) {
+    if(current!=="quiz" || performance.now()<nextAnswerAt) return;
+    nextAnswerAt=performance.now()+320;
     answers[pos] = score;
     if (pos < order.length - 1) {
       pos++;
       renderQuestion();
+      if(window.scrollY>0) window.scrollTo(0,0);
     } else {
+      if(event.detail>0) lastTap={x:event.clientX,y:event.clientY};
       finishQuiz();
     }
   }
@@ -1418,7 +1505,9 @@
   function goBack() {
     if (pos > 0) {
       pos--;
+      nextAnswerAt=0;
       renderQuestion();
+      window.scrollTo(0,0);
     }
   }
 
@@ -1452,12 +1541,12 @@
 
     // 見出し：1位が1つなら「はっきりした○○型」または「△△型寄りの○○型」（△△＝2位）
     //         1位が2つ同点なら「○○型と△△型の両方をもつ人」、3つなら「3タイプ同率」、4つなら「バランス型」（全問0点を除く）
-    title.textContent = analyze(scores, top).headline;
+    title.textContent = analyze(scores, top, r.size).headline;
     title.style.fontSize = "";
 
     // 傾向の強さ・組み合わせ・場面ごと
     var scenes = r.scenes;
-    renderDepth(scores, top, scenes);
+    renderDepth(scores, top, scenes, r.size);
 
     // 横棒グラフ
     var bars = $("bars");
@@ -1519,24 +1608,21 @@
     // 強い傾向のタイプ説明・付き合い方
     renderResultExtras(top);
 
-    // 結果画像を先に作っておく（保存・共有ボタン用）
     displayProfile(r);
-    prepareResultImage();
   }
 
-  // ---- 傾向の強さ（1位と2位の点数の差で決める）
-  //   差が4点以上 … 「はっきりした○○型」
-  //   差が1〜3点 … 「△△型寄りの○○型」（△△＝2位、○○＝1位。2位が同点なら「△△型・□□型寄りの○○型」）
-  //   差が0点（1位どうしの同点）… 1位が2つ→「○○型と△△型の両方をもつ人」（表示順で並べるだけ）、3つ以上（全部0点を含む）→「バランス型」
-  var GAP_CLEAR = 4;
-  var BALANCED_SPREAD = 6;   // 最高点と最低点の差がこれ以下なら「バランス型」のひとこと
-
-  // 結果の読み解き情報をまとめる（1位が1つのときだけ2位との組み合わせが決まる）
-  function analyze(scores, top) {
-    var all = ORDER.map(function (k) { return scores[k]; });
+  // 12問版の0〜9点は30点換算後も一対一で、保存済みの結果からも復元できる。
+  // 表示用に丸めた2つの値を引くと、同じ素点差が3点にも4点にもなる。
+  const GAP_CLEAR = 4;
+  const BALANCED_SPREAD = 6;
+  function rawPoint(value, count) {
+    return count===12 ? Math.round(value*9/30) : value;
+  }
+  function analyze(scores, top, count=40) {
+    var all = ORDER.map(function (k) { return rawPoint(scores[k],count); });
     var info = {
-      gap: 0, seconds: [], clear: false, headline: "", label: "", nick: "",
-      balanced: (Math.max.apply(null, all) - Math.min.apply(null, all)) <= BALANCED_SPREAD
+      gap: 0, quick: count===12, seconds: [], clear: false, headline: "", label: "", nick: "",
+      balanced: (Math.max.apply(null, all) - Math.min.apply(null, all)) <= (count===12 ? BALANCED_SPREAD*9/30 : BALANCED_SPREAD)
     };
     info.allZero = ORDER.every(function (k) { return scores[k] === 0; });
     if (info.allZero) {
@@ -1556,12 +1642,12 @@
       var rest = ORDER.filter(function (k) { return k !== a; });
       var m2 = Math.max.apply(null, rest.map(function (k) { return scores[k]; }));
       info.seconds = rest.filter(function (k) { return scores[k] === m2; });
-      info.gap = scores[a] - m2;
-      info.clear = info.gap >= GAP_CLEAR || m2===0;
+      info.gap = rawPoint(scores[a],count) - rawPoint(m2,count);
+      info.clear = info.gap >= (info.quick ? 2 : GAP_CLEAR) || m2===0;
       info.headline = info.clear
         ? "はっきりした" + TYPES[a].name
         : joinNames(info.seconds, "・") + "寄りの" + TYPES[a].name;
-      info.label = m2===0 ? "このタイプだけに点数がつきました" : (info.clear ? "2位との差が大きい（" : "2位が近い（") + info.gap + "点差）";
+      info.label = m2===0 ? "このタイプだけに点数がつきました" : (info.clear ? "2位との差が大きい（" : "2位が近い（") + (info.quick ? "換算前" : "") + info.gap + "点差）";
       if (!info.clear && info.seconds.length === 1) info.nick = COMBO[a][info.seconds[0]].nick;
     }
     return info;
@@ -1597,11 +1683,13 @@
     if (r.zero) return "この場面は、どのタイプもあまり当てはまらないようです。";
     if (r.top.length === 1) return SCENE_TEXT[i][r.top[0]];
     if (r.top.length === 2) return joinNames(r.top, "と") + "が同じくらい強く出る場面です。";
-    return "どのタイプも同じくらいで、バランスよく出る場面です。";
+    if (r.top.length === 3) return joinNames(r.top, "・") + "の3タイプが同率で、" + TYPES[ORDER.find(k=>!r.top.includes(k))].name + "はそれより低めです。";
+    return "4タイプの得点率が同じ場面です。";
   }
   function sceneTopLabel(r) {
     if (r.zero) return "どれも低め";
-    if (r.top.length >= 3) return "どれも同じくらい";
+    if (r.top.length === 4) return "4タイプ同率";
+    if (r.top.length === 3) return joinNames(r.top, "・")+"が同率";
     return joinNames(r.top, "・");
   }
 
@@ -1671,7 +1759,9 @@
         wrap.appendChild(plainNote("2位が同点（" + joinNames(info.seconds, "・") + "）なので、それぞれの読み方を並べます。"));
       }
       info.seconds.forEach(function (b) { wrap.appendChild(comboBlock(top[0], b, false, info.clear)); });
-      wrap.appendChild(plainNote("1位と2位の点数の差は" + info.gap + "点です。差が" + GAP_CLEAR + "点以上なら「はっきりした○○型」、" + (GAP_CLEAR - 1) + "点以下なら「△△型寄りの○○型」（△△が2位）と表示しています。"));
+      wrap.appendChild(plainNote(info.quick
+        ? "12問版は30点に換算する前の点差で判定します。今回は9点満点で"+info.gap+"点差です。1点差なら2位の持ち味も加わり、2点差以上なら1位の特徴がはっきり出ます。"
+        : "1位と2位の差は"+info.gap+"点です。4点差以上なら1位の特徴がはっきり出て、3点差以内なら2位の持ち味も加わります。"));
       if (info.balanced) wrap.appendChild(plainNote("4つの点数が近いので、どのタイプも同じくらい持っている、バランスのよい結果です。"));
     } else if (top.length === 2) {
       wrap.appendChild(plainNote(joinNames(top, "と") + "が同じ点数なので、それぞれの読み方を並べます。"));
@@ -1710,7 +1800,7 @@
     if (r.zero) return "この場面は、どれもあまり当てはまりません";
     if (r.top.length === 1) return "この場面では" + TYPES[r.top[0]].name + "が出やすい";
     if (r.top.length === 2) return "この場面では" + joinNames(r.top, "と") + "が同じくらい出やすい";
-    return "この場面では、どのタイプも同じくらい";
+    return sceneTopLabel(r);
   }
 
   function renderScenes(top, scenes) {
@@ -1725,7 +1815,7 @@
       var tp = document.createElement("p");
       tp.className = "scene-top";
       var b = document.createElement("b");
-      if (!r.zero && r.top.length <= 2) {
+      if (!r.zero && r.top.length <= 3) {
         r.top.forEach(function (k) { var d = document.createElement("span"); d.className = "dot t-" + k; b.appendChild(d); });
       }
       b.appendChild(document.createTextNode(sceneHeadline(r)));
@@ -1770,8 +1860,8 @@
   }
 
   // 結果画面の「傾向の強さ」「組み合わせ」「場面ごと」をまとめて描く
-  function renderDepth(scores, top, scenes) {
-    var info = analyze(scores, top);
+  function renderDepth(scores, top, scenes, count) {
+    var info = analyze(scores, top, count);
     var sub = $("result-sub");
     var axis = $("result-axis");
     if (top.length === 1) {
@@ -1797,7 +1887,7 @@
   var IMG_W = 1080;
   var IMG_FONT = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif';
   var IMG_COLORS = { chumoku: "#e8813a", shirei: "#3b7dd8", hosoku: "#3aa37a", risou: "#9a63c9" };
-  var resultImage = null;   // { blob, file, url } 結果画面を出したときに先に作っておく
+  var resultImage = null;  // 表示中の保存用画像だけを保持
   var lastResult = null;
 
   // 4種の動物と4種の小物。図鑑・結果・共有画像で同じ絵を使う。
@@ -1960,6 +2050,13 @@
     dot(60,100,5,5,"#ffdb66",ink);
     c.restore();
   }
+  function drawThree(c,keys,x,y,w) {
+    const slot=w/3;
+    keys.forEach((key,i)=>{
+      const a=ORDER.indexOf(key);
+      drawAnimal(c,a,a,x+i*slot,y,slot);
+    });
+  }
   function catIcon() {
     const icon=el("canvas",null,"animal");
     icon.width=icon.height=360;
@@ -1989,20 +2086,20 @@
   }
 
   // 2人の比較や履歴でも診断時と同じ判定を使う
-  function characters(scores) {
-    const top=topTypes(scores), info=analyze(scores,top);
+  function characters(scores, count=40) {
+    const top=topTypes(scores), info=analyze(scores,top,count);
     if(top.length>=3) return [];
     const idx=k=>ORDER.indexOf(k);
     if(top.length===2) return [[idx(top[0]),idx(top[1])],[idx(top[1]),idx(top[0])]];
     const a=idx(top[0]);
     return info.clear || !scores[info.seconds[0]] ? [[a,a]] : info.seconds.map(k=>[a,idx(k)]);
   }
-  function badges(scores) {
+  function badges(scores,count=40) {
     const pts=ORDER.map(k=>scores[k]), spread=Math.max(...pts)-Math.min(...pts);
     const list=[];
     if(Math.max(...pts)===0) return [];
     if(isBalanced(scores)) list.push("完全バランス型");
-    else if(spread<=3) list.push("カメレオン");
+    else if(count===12 ? rawPoint(Math.max(...pts),count)-rawPoint(Math.min(...pts),count)<=1 : spread<=3) list.push("カメレオン");
     if(Math.min(...pts)>=25) list.push("オールラウンダー");
     if(pts.filter(n=>n===30).length===1) list.push("極めし者");
     if(topTypes(scores).length===2) list.push("ダブルエンジン");
@@ -2061,7 +2158,7 @@
       ["仲直りのきっかけ","「今日は何が気になった？」と一つずつ確かめよう。"],
       ...stressRows(r,top)
     ];
-    const combos=characters(r.scores);
+    const combos=characters(r.scores,r.size);
     const second=combos.length===1 ? [ORDER[combos[0][1]]] : top;
     const mix=(keys,field)=>keys.map(k=>care[k][field]).join(" ");
     return [
@@ -2121,7 +2218,7 @@
     c.restore();
   }
   function displayProfile(r) {
-    const pairs=characters(r.scores);
+    const pairs=characters(r.scores,r.size);
     const empty=ORDER.every(k=>r.scores[k]===0);
     $("detail-heading").parentElement.hidden=empty;
     $("guide-title").hidden=empty;
@@ -2132,17 +2229,21 @@
     holder.replaceChildren(...pairs.map(specimen));
     if(isBalanced(r.scores)) holder.append(catCard());
     else if(!pairs.length && !empty) {
-      const group=$("friends").cloneNode(false);
-      group.removeAttribute("id");
+      const keys=topTypes(r.scores);
+      const group=el("canvas");
+      group.width=900;
+      group.height=300;
       group.style.width="100%";
-      group.getContext("2d").drawImage($("friends"),0,0);
+      group.setAttribute("role","img");
+      group.setAttribute("aria-label",joinNames(keys,"・")+"の仲間たち");
+      drawThree(group.getContext("2d"),keys,0,0,900);
       holder.append(group);
     }
-    $("awards").replaceChildren(...badges(r.scores).map(b=>el("span","★ "+b,"tag")));
+    $("awards").replaceChildren(...badges(r.scores,r.size).map(b=>el("span","★ "+b,"tag")));
     $("meta").textContent=describe(r);
     $("guide-title").textContent=r.other?"周りから見た取扱説明書":"わたしの取扱説明書";
     $("guide").replaceChildren(definitions(guideRows(r)));
-    $("scale").textContent=r.size===12?"各3問の合計を30点満点に換算し、四捨五入。場面別の結果は40問版で見られます。":"各10問、30点満点。";
+    $("scale").textContent=r.size===12?"判定には各3問の合計（9点満点）を使います。グラフは30点満点に換算して四捨五入しています。場面別の結果は40問版で見られます。":"各10問、30点満点。";
     radar($("plot"),r.scores);
     $("saved").textContent="";
     $("keep").textContent=readLog().some(item=>item.id===r.id)?"保存済み":"履歴に保存";
@@ -2213,7 +2314,7 @@
     const headers=el("div",null,"grid");
     [a,b].forEach((r,i)=>{
       const h=el("div");
-      const combos=characters(r.scores);
+      const combos=characters(r.scores,r.size);
       h.append(el("b",(i?"■ ":"● ")+labels[i]));
       h.style.color=i?"#2466ac":"#b64019";
       if(isBalanced(r.scores)) h.append(catIcon());
@@ -2371,11 +2472,11 @@
     // 見出し（画面と同じ文言）
     var nameLines;
     var nameSize;
-    var headText = analyze(scores, top).headline;
+    var info = analyze(scores, top, lastResult.size);
+    var headText = info.headline;
     nameSize = top.length >= 2 ? 84 : (headText.length <= 7 ? 104 : (headText.length <= 10 ? 84 : 72));
     setFont(measure, nameSize, "bold");
     nameLines = wrapText(measure, headText, innerW);
-    var info = analyze(scores, top);
     var subText = info.label;
     setFont(measure, 40);
     var subLines = subText ? wrapText(measure, subText, innerW) : [];
@@ -2392,8 +2493,8 @@
     var y = 0;
     var headerH = 200;
     y += headerH;
-    const portraits=characters(scores);
-    const awards=badges(scores);
+    const portraits=characters(scores,lastResult.size);
+    const awards=badges(scores,lastResult.size);
     const profileY=y;
     const profileH=(portraits.length || isBalanced(scores))?355:240;
     y+=profileH+(awards.length?75:0);
@@ -2470,7 +2571,8 @@
         ctx.fillStyle=ink;
         ctx.fillText(names[a][b],x,profileY+313,slot-10);
       });
-    } else ctx.drawImage($("friends"),180,profileY,720,222);
+    } else if(top.length===3) drawThree(ctx,top,210,profileY,660);
+    else ctx.drawImage($("friends"),180,profileY,720,222);
     if(awards.length){
       ctx.fillStyle="#9c4420";setFont(ctx,42,"bold");
       ctx.fillText("★ "+awards.join("  ★ "),IMG_W/2,profileY+profileH+25,cardW);
@@ -2590,7 +2692,7 @@
         ctx.fillRect(innerX, sy + 62, 12, 50);
         ctx.fillStyle = "#2b2b2b";
         setFont(ctx, 46, "bold");
-        ctx.fillText(sceneTopLabel(r) + (r.zero || r.top.length >= 3 ? "" : "が出やすい"), innerX + 32, sy + 102);
+        ctx.fillText(sceneTopLabel(r) + (r.zero || r.top.length >= 3 ? "" : "が出やすい"), innerX + 32, sy + 102, innerW - 32);
         sy += sceneRowH;
       });
     }
@@ -2657,66 +2759,147 @@
     resultImage = null;
   }
 
-  // 結果画面を出したときに、画像（PNG）を先に作っておく
-  function prepareResultImage() {
-    clearResultImage();
-    if (!lastResult) return;
-    try {
-      var canvas = drawResultImage(lastResult.scores, topTypes(lastResult.scores), lastResult.scenes);
-      var blob = dataURLToBlob(canvas.toDataURL("image/png"));
-      var file = null;
-      try { file = new File([blob], "4type-result.png", { type: "image/png" }); } catch (e) { file = null; }
-      var url = "";
-      try { url = URL.createObjectURL(blob); } catch (e) { url = canvas.toDataURL("image/png"); }
-      resultImage = { blob: blob, file: file, url: url };
-    } catch (e) {
-      resultImage = null;
+  // 4:5の投稿用カード。個別の回答、取扱説明書、日付は載せない。
+  function drawSocialImage(r) {
+    const canvas=el("canvas");
+    canvas.width=1080;
+    canvas.height=1350;
+    const c=canvas.getContext("2d");
+    const scores=r.scores, top=topTypes(scores);
+    const info=analyze(scores,top,r.size);
+    const pairs=characters(scores,r.size), titles=badges(scores,r.size);
+    const accent="#b14320";
+    function panel(x,y,w,h,radius,color) {
+      c.fillStyle=color;
+      roundRect(c,x,y,w,h,radius);
+      c.fill();
     }
+    function line(value,x,y,px,maxWidth,color=ink,align="center",weight="bold") {
+      setFont(c,px,weight);
+      c.fillStyle=color;
+      c.textAlign=align;
+      c.fillText(value,x,y,maxWidth);
+    }
+    c.fillStyle="#fff7e5";
+    c.fillRect(0,0,1080,1350);
+    for(let y=10;y<1350;y+=39) for(let x=12;x<1080;x+=39)
+      oval(c,x,y,2.5,2.5,"#eddec1");
+    panel(40,40,1000,1268,54,"#fff");
+    panel(60,60,960,655,40,"#fff5dc");
+    line("4タイプ傾向しらべ",540,143,53,800,accent);
+    if(pairs.length){
+      const slot=910/pairs.length;
+      const width=Math.min(326,slot-10);
+      pairs.forEach(([a,b],i)=>{
+        const x=85+slot*(i+.5);
+        drawAnimal(c,a,b,x-width/2,485-width,width);
+        line(names[a][b],x,553,pairs.length===1?68:48,slot-18);
+      });
+    } else if(isBalanced(scores)){
+      drawCat(c,377,159,326);
+      line(catName,540,553,68,875);
+    } else if(top.length===3){
+      drawThree(c,top,114,190,852);
+      line(joinNames(top,"・"),540,553,60,870);
+    } else {
+      c.drawImage($("friends"),110,200,860,265);
+      line("すべて0点",540,553,58,880);
+    }
+    line(info.headline,540,titles.length?617:644,46,890,accent);
+    if(titles.length) line("★ "+titles.join("   ★ "),540,678,39,890,"#8b560c");
+    ORDER.forEach((k,i)=>{
+      const y=812+105*i;
+      line(TYPES[k].name,115,y,45,172,ink,"left");
+      panel(312,y-37,497,34,17,"#f1ebe4");
+      if(scores[k]) panel(312,y-37,497*scores[k]/30,34,17,IMG_COLORS[k]);
+      line(scores[k]+"点",960,y,47,140,dark[i],"right");
+    });
+    line((r.other?"周りから見た姿":"本人の回答")+"  ・  "+(r.size===12?"12問版／30点換算":"40問版／30点満点"),540,1215,37,910,"#624d40");
+    line("楽しむための非公式の診断です",540,1270,31,920,"#725f55","center","normal");
+    return canvas;
   }
 
-  function openImageModal() {
-    if (!resultImage) prepareResultImage();
-    if (!resultImage) return;
-    $("img-modal-img").src = resultImage.url;
-    var a = $("img-modal-download");
-    a.href = resultImage.url;
-    a.setAttribute("download", "4type-result.png");
-    $("img-modal").hidden = false;
+  let imageOpener=null;
+  function selectFormat(short) {
+    const format=short?"SNS用":"詳細版";
+    $("format-short").setAttribute("aria-pressed",String(short));
+    $("format-full").setAttribute("aria-pressed",String(!short));
+    const preview=$("img-modal-img"),download=$("img-modal-download");
+    preview.removeAttribute("src");
+    download.removeAttribute("href");
+    clearResultImage();
+    try {
+      const r=lastResult;
+      const canvas=short?drawSocialImage(r):drawResultImage(r.scores,topTypes(r.scores),r.scenes);
+      const data=canvas.toDataURL("image/png");
+      if(!data.startsWith("data:image/png")) throw Error("PNG");
+      const blob=dataURLToBlob(data);
+      const name=short?"4type-card.png":"4type-result.png";
+      let file=null,url=data;
+      try {url=URL.createObjectURL(blob);} catch {}
+      try {file=new File([blob],name,{type:"image/png"});} catch {}
+      resultImage={url,file};
+      preview.src=url;
+      preview.alt="4タイプ傾向しらべの結果（"+format+"）";
+      download.href=url;
+      download.download=name;
+      $("img-status").textContent=format+" ・ "+canvas.width+" × "+canvas.height+" px";
+    } catch {
+      $("img-status").textContent="画像を作れませんでした。もう一方の形式を試してください。";
+    }
+    preview.hidden=download.hidden=!resultImage;
+    $("share-file").hidden=true;
+    try {
+      const file=resultImage?.file;
+      if(file && navigator.share && navigator.canShare?.({files:[file]})) $("share-file").hidden=false;
+    } catch {}
     $("img-modal").scrollTop=0;
-    document.body.style.overflow = "hidden";
-    $("img-modal-close").focus();
+  }
+  async function shareImage() {
+    const image=resultImage;
+    if(!image?.file) return;
+    try {
+      await navigator.share({files:[image.file],title:"4タイプ傾向しらべの結果"});
+    } catch(err) {
+      if(image===resultImage && err.name!=="AbortError")
+        $("img-status").textContent="共有できませんでした。画像をダウンロードしてお使いください。";
+    }
+  }
+  function onSaveImageClick(event) {
+    imageOpener=event.currentTarget;
+    selectFormat(false);
+    $("img-modal").showModal();
+    document.body.style.overflow="hidden";
+    $("img-modal-close").focus({preventScroll:true});
   }
   function closeImageModal() {
-    $("img-modal").hidden = true;
-    document.body.style.overflow = "";
+    $("img-modal").close();
   }
-
-  // クリック（ユーザー操作）の中で、すぐに共有を呼ぶ
-  function onSaveImageClick() {
-    if (!resultImage) prepareResultImage();
-    if (!resultImage) { $("saved").textContent="画像を作れませんでした。端末のスクリーンショットをお使いください。"; return; }
-    var file = resultImage.file;
-    var canShareFiles = false;
-    try {
-      canShareFiles = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
-    } catch (e) { canShareFiles = false; }
-    if (canShareFiles) {
-      var p;
-      try {
-        p = navigator.share({ files: [file], title: "4タイプ傾向しらべの結果" });
-      } catch (e) {
-        openImageModal();
-        return;
+  function setupImages() {
+    const modal=$("img-modal");
+    $("format-short").onclick=()=>selectFormat(true);
+    $("format-full").onclick=()=>selectFormat(false);
+    $("share-file").onclick=shareImage;
+    $("img-modal-close").onclick=closeImageModal;
+    modal.addEventListener("click",e=>{if(e.target===modal) closeImageModal();});
+    modal.addEventListener("close",()=>{
+      document.body.style.overflow="";
+      $("img-modal-img").removeAttribute("src");
+      $("img-modal-download").removeAttribute("href");
+      clearResultImage();
+      imageOpener?.focus({preventScroll:true});
+      imageOpener=null;
+    });
+    modal.addEventListener("keydown",event=>{
+      if(event.key!=="Tab") return;
+      const items=modal.querySelectorAll("button:not([hidden]),a[href]:not([hidden])");
+      const first=items[0],last=items[items.length-1];
+      if(event.shiftKey && document.activeElement===first) {
+        event.preventDefault();last.focus();
+      } else if(!event.shiftKey && document.activeElement===last) {
+        event.preventDefault();first.focus();
       }
-      if (p && p.catch) {
-        p.catch(function (err) {
-          if (err && err.name === "AbortError") return;  // ユーザーが閉じただけ
-          openImageModal();
-        });
-      }
-      return;
-    }
-    openImageModal();
+    });
   }
 
   // イベント
@@ -2729,15 +2912,25 @@
   $("btn-explain-back-top").addEventListener("click", closeExplain);
   $("btn-save-top").addEventListener("click", onSaveImageClick);
   $("btn-save-bottom").addEventListener("click", onSaveImageClick);
-  $("img-modal-close").addEventListener("click", closeImageModal);
-  $("img-modal").addEventListener("click", function (e) { if (e.target === $("img-modal")) closeImageModal(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("img-modal").hidden) closeImageModal(); });
+  setupImages();
   buildExplainScreen();
+  // 最終回答の直後に同じ位置をタップしても、次画面のボタンを押さない。
+  document.addEventListener("click",event=>{
+    if(!lastTap || current==="quiz") return;
+    if(performance.now()>=nextAnswerAt) {lastTap=null;return;}
+    if(event.detail>0 && Math.hypot(event.clientX-lastTap.x,event.clientY-lastTap.y)<36) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  },true);
+  $("answers").addEventListener("keydown",event=>{
+    if(event.repeat && (event.key==="Enter" || event.key===" ")) event.preventDefault();
+  });
   var answerBtns = document.querySelectorAll(".answer");
   for (var i = 0; i < answerBtns.length; i++) {
     (function (btn) {
-      btn.addEventListener("click", function () {
-        answer(Number(btn.getAttribute("data-score")));
+      btn.addEventListener("click", function (event) {
+        answer(Number(btn.getAttribute("data-score")),event);
       });
     })(answerBtns[i]);
   }
