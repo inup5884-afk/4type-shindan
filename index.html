@@ -13,7 +13,7 @@
   ・理想型：自分の中にある理想やこだわりを貫きたい。結果より取り組み方や筋の通し方を大事にする。
 
   答え方：とてもそう＝3点、ややそう＝2点、あまり＝1点、ちがう＝0点。1タイプ10問なので、各タイプ最大30点。
-  保存・外部通信は一切しません。
+  短縮版は各3問を30点に換算。任意の履歴だけを端末に保存し、外部送信はしません。
 -->
 <style>
   :root {
@@ -425,24 +425,171 @@
     cursor: pointer;
   }
   .scene-details[open] summary { margin-bottom: 4px; }
+  /* おうちの診断室 */
+  [hidden] {display:none!important}
+  :root {--accent:#ce4825;--accent-dark:#98311a;--text:#382d29;--sub:#725f55;--bg:#fff9eb}
+  body {background-image:radial-gradient(#eedfc8 0.8px,transparent 1px);background-size:18px 18px}
+  main {padding-top:8px;overflow-wrap:anywhere}
+  .mast,.bare,.links {display:flex;align-items:center}
+  .mast {justify-content:space-between;margin:0 0 14px;border-bottom:1px dashed #dbc5a9}
+  .bare {background:transparent;gap:6px;border:0;color:#624636;font-weight:700;font-size:15px;min-height:44px;padding:0 3px}
+  .bare:hover {color:var(--accent-dark);text-decoration:underline}
+  #home {letter-spacing:.05em}
+  #start-title {font-size:clamp(25px,7.8vw,40px);margin:4px 0;letter-spacing:.04em;font-weight:900}
+  #start-title span {color:var(--accent);font-size:1.23em;line-height:1}
+  .intro,.hint,.links,.specimen,#awards {text-align:center}
+  .intro {font-size:clamp(14px,4vw,18px);margin:4px 0;color:#644b3c}
+  #friends {display:block;width:100%;position:relative;margin-bottom:-9px;pointer-events:none}
+  .card {border-radius:21px;box-shadow:0 4px 0 #7e45120c}
+  .setup {padding:20px clamp(14px,4vw,26px) 14px}
+  fieldset {margin:0 0 16px;padding:0;border:0;min-width:0}
+  legend {font-size:16px;font-weight:bold;padding:0 0 7px}
+  .choices,.grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .choices label {position:relative}
+  .choices input {position:absolute;opacity:0}
+  .choices span {display:block;text-align:center;padding:11px 0;border:2px solid #ebdfd3;color:#624d40;border-radius:13px;font-size:16px;font-weight:bold;cursor:pointer}
+  .choices small {display:block;font-weight:500;font-size:14px}
+  .choices input:checked+span {background:#fff1e4;border-color:#dd5a32;color:#a43518}
+  .choices input:checked+span:before {content:"✓";margin-right:5px}
+  :focus-visible,.choices input:focus-visible+span {outline:3px solid #19737e;outline-offset:2px}
+  .screen:focus {outline:none}
+  .btn-primary {margin:18px 0 0;font-size:20px;min-height:56px}
+  .btn-primary:hover {background:#b53e20}
+  .btn-primary span {float:right;margin-right:12px}
+  #btn-start {padding-left:40px}
+  .hint {margin:12px 0 0;font-size:14px;color:var(--sub)}
+  .hint:empty {display:none}
+  .links {justify-content:center;gap:24px;margin:12px 0 2px}
+  .links button {text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c49973}
+  .specimen {padding:10px 5px;border:1px solid var(--line);background:#fff;border-radius:18px;font-size:15px}
+  .specimen small,.specimen b,canvas {display:block}
+  .animal {width:min(100%,155px);margin:auto}
+  #portrait .specimen {border:0;background:transparent}
+  #portrait b {font-size:24px}
+  #portrait.grid b {font-size:16px}
+  #portrait .grid {gap:0}
+  #portrait.grid .animal {max-width:105px}
+  .result-title {font-size:21px;margin-top:14px}
+  .result-title .prefix {display:none}
+  .result-top {background:linear-gradient(#fff3d4,#fff 60%)}
+  #meta {margin-bottom:8px}
+  .actions button {font-size:16px;padding:6px;border-width:1px;min-height:48px}
+  .tools {margin-top:18px;padding:14px 18px}
+  .tools h2 {margin:0 0 6px}
+  .rowbtn {text-align:left;font-size:16px;font-weight:bold;background:white;border:none;border-top:1px solid var(--line);color:#924020;min-height:50px;padding:10px 0;display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px}
+  .rowbtn:after {content:"›";font-size:22px;line-height:1}
+  .rowbtn:hover {background:#fff8ed}
+  .fold {margin-top:16px;padding:14px;background:#fff;border-radius:16px;border:1px solid var(--line)}
+  .fold>summary {cursor:pointer;font-weight:700}
+  .tag {display:inline-block;padding:3px 10px;border-radius:14px;background:#fff1bd;color:#80430a;font-size:14px;font-weight:bold;margin:3px}
+  .radar {max-width:340px;width:100%;margin:0 auto 14px}
+  dl {margin:0;font-size:16px}
+  dt {font-weight:bold;color:#9c4420}
+  dd {margin:0 0 12px}
+  dd:last-child {margin:0}
+  .logitem {display:flex;align-items:center;margin-top:12px;gap:10px}
+  .logitem .rowbtn {border:0}
+  .logitem .bare {flex-shrink:0}
+  .logitem .animal {width:62px;margin:0}
+  #fields {margin-top:12px}
+  #fields input {padding:10px;width:100%;border-radius:8px;border:1px solid #ae998a;font-size:18px}
+  table {width:100%;border-collapse:collapse;font-size:15px;text-align:center}
+  th,td {padding:8px 2px;border-bottom:1px solid var(--line)}
+  .rating {display:flex;justify-content:space-between;color:#a34c09}
+  .rating b {color:var(--text)}
+  #comparison p {margin:6px 0}
+  #comparison .grid {text-align:center;font-size:14px}
+  .grid .animal {width:min(100%,118px)}
+  #advice .card {margin:16px 0}
+  .setup .hint {margin-top:16px}
+  @media(max-width:360px) {
+    .choices span,.bare,.actions button {font-size:14px}
+    .choices small {font-size:12px}
+    .links {gap:14px}
+    main {padding-inline:10px}
+  }
+  @media(prefers-reduced-motion:reduce) {* {transition:none!important}}
+  .logitem small {font-size:13px;font-weight:500}
+  .specimen b {text-wrap:balance}
+  .hint {text-wrap:balance}
+  #screen-quiz .q-text {min-height:4.8em}
+  #img-modal-close {margin:0 0 10px;min-height:42px}
+  .img-modal-box {display:flex;flex-direction:column}
+  #img-modal-close {order:-1}
+  .img-modal .btn-download {order:-1;margin:0 0 8px}
+  #img-modal-img {order:1}
+  .img-modal-lead {font-size:15px}
+
 </style>
 </head>
 <body>
 <main>
 
-  <!-- 最初の画面 -->
+  <header class="mast">
+    <button id="home" class="bare"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 12 2l10 9v10H2Z" fill="#db572d"/><path d="M9 21v-8h6v8" fill="#fff8e8"/></svg>おうちの診断室</button>
+    <button id="history" class="bare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>診断履歴</button>
+  </header>
   <section id="screen-start" class="screen active" aria-labelledby="start-title">
-    <h1 id="start-title">4タイプ傾向しらべ<br>（おうち用）</h1>
+    <h1 id="start-title"><span>4</span>タイプ傾向しらべ</h1>
+    <p class="intro">あなたの「うれしい」は、どんなとき？</p>
+    <canvas id="friends" width="1040" height="320" role="img" aria-label="キツネ、クマ、フクロウ、ウサギの仲間たち"></canvas>
+    <div class="card setup">
+      <fieldset><legend>だれのことを答える？</legend>
+        <div class="choices">
+          <label><input type="radio" name="who" value="self" checked><span>自分のこと</span></label>
+          <label><input type="radio" name="who" value="other"><span>家族・友だち</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>質問の数</legend>
+        <div class="choices">
+          <label><input type="radio" name="length" value="40" checked><span>じっくり<small>40問 ・ 約3分</small></span></label>
+          <label><input type="radio" name="length" value="12"><span>お手軽<small>12問 ・ 約1分</small></span></label>
+        </div>
+      </fieldset>
+      <button id="btn-start" class="btn-primary">診断をはじめる <span aria-hidden="true">→</span></button>
+      <p class="hint" id="mode-hint" aria-live="polite"></p>
+    </div>
+    <nav class="links">
+      <button id="btn-explain-start" class="bare">4タイプの説明</button>
+      <button id="gallery" class="bare">16キャラ図鑑</button>
+    </nav>
+    <p class="hint">非公式の診断です。回答は送信されません。<br>履歴は保存を選んだ場合だけ端末に残ります。</p>
+  </section>
+  <section id="screen-book" class="screen">
+    <h1>16キャラ図鑑</h1>
+    <p>動物は一番強い傾向、小物はもう一つの持ち味。1位と2位が4点以上離れるか、2位が0点だと、動物と小物が同じタイプになります。</p>
+    <div class="grid" id="album"></div>
+    <button class="btn-back" data-return>← もどる</button>
+  </section>
+  <section id="screen-log" class="screen">
+    <h1>診断履歴</h1>
+    <p class="hint">保存した結果を開くと、同じ質問数の結果と比べられます。</p>
+    <div id="records"></div>
+    <button class="btn-back" data-return>← もどる</button>
+  </section>
+  <section id="screen-choose" class="screen">
+    <h1 id="choose-title"></h1>
     <div class="card">
-      <p class="lead">人の「うれしい」と感じる理由は、人によってちがいます。</p>
-      <p class="lead">40個の質問に答えると、<strong>注目型・司令型・法則型・理想型</strong>の4つの傾向が、それぞれどのくらい強いかがわかります。</p>
-      <p class="lead">かかる時間は3分くらいです。</p>
+      <p id="choose-instructions"></p>
+      <button id="second" class="btn-primary"></button>
+      <h2>履歴から選ぶ</h2>
+      <div id="candidates"></div>
+      <details class="fold"><summary>手元の結果から点数を入力</summary>
+        <form id="manual">
+          <p id="manual-hint" class="hint"></p>
+          <div id="fields" class="grid"></div>
+          <button class="btn-sub">この点数で比べる</button>
+        </form>
+      </details>
     </div>
-    <div class="note">
-      楽しむための診断です。公式の診断ではありません。
-    </div>
-    <button id="btn-start" class="btn-primary" type="button">はじめる</button>
-    <button id="btn-explain-start" class="btn-sub" type="button">4タイプの説明を見る</button>
+    <button class="btn-back" id="cancel-choose">← 結果にもどる</button>
+  </section>
+  <section id="screen-compare" class="screen">
+    <h1 id="compare-title"></h1>
+    <div class="card" id="comparison"></div>
+    <div id="advice"></div>
+    <button class="btn-sub" id="show-second"></button>
+    <button class="btn-back" id="show-first"></button>
   </section>
 
   <!-- 質問画面 -->
@@ -455,7 +602,7 @@
     </div>
     <div class="card">
       <p class="q-label">自分にどのくらいあてはまる？</p>
-      <p class="q-text" id="q-text"></p>
+      <p class="q-text" id="q-text" aria-live="polite"></p>
     </div>
     <div class="answers" id="answers">
       <button class="answer" type="button" data-score="3"><span>とてもそう</span><span class="pts">3点</span></button>
@@ -468,26 +615,45 @@
 
   <!-- 結果画面 -->
   <section id="screen-result" class="screen" aria-labelledby="result-title">
+    <button id="back-pair" class="btn-sub" hidden>比較結果にもどる</button>
+    <p class="hint" id="meta"></p>
     <div class="card result-top">
+      <div id="portrait"></div>
+      <div id="awards"></div>
       <p class="result-title" id="result-title"><span class="prefix">いちばん強い傾向：</span><span id="result-name"></span></p>
       <p class="result-sub" id="result-sub" hidden></p>
       <p class="result-axis" id="result-axis" hidden><span id="result-axis-text"></span><span class="nick" id="result-nick"></span></p>
     </div>
 
-    <button id="btn-save-top" class="btn-sub btn-save btn-save-top" type="button">結果を画像で保存・共有</button>
-
-    <h2>4つの傾向の点数（30点満点）</h2>
+    <div class="grid actions">
+      <button id="btn-save-top" class="btn-sub">画像で保存・共有</button>
+      <button id="keep" class="btn-sub">履歴に保存</button>
+    </div>
+    <p id="saved" class="hint" role="status"></p>
+    <div class="card tools">
+      <h2>結果をくらべる</h2>
+      <button id="match" class="rowbtn">2人の相性をみる</button>
+      <button id="view" class="rowbtn">自分と周りの見方をくらべる</button>
+      <button id="change" class="rowbtn">前の自分とくらべる</button>
+    </div>
+    <h2 id="guide-title">わたしの取扱説明書</h2>
+    <div class="card" id="guide"></div>
+    <h2>4つの傾向の点数</h2>
     <div class="card">
+      <p id="scale" class="hint"></p>
+      <canvas class="radar" id="plot" width="680" height="500" aria-hidden="true"></canvas>
       <ul class="bars" id="bars"></ul>
     </div>
-
+    <details class="fold"><summary>組み合わせを詳しく読む</summary>
     <h2 id="combo-heading">あなたの読み解き</h2>
     <div id="combo"></div>
-
+    </details>
+    <details class="fold" id="scene-area"><summary>場面ごとの傾向をみる</summary>
     <h2 id="scene-heading">場面ごとの傾向（参考）</h2>
     <p class="lead scene-lead" id="scene-summary"></p>
     <div id="scenes"></div>
-
+    </details>
+    <details class="fold"><summary>強みと付き合い方をみる</summary>
     <h2 id="detail-heading">強い傾向について</h2>
     <div class="card" id="details"></div>
 
@@ -501,7 +667,7 @@
 
     <h2 id="top-relate-heading">ほかのタイプと付き合うコツ</h2>
     <div id="top-relate"></div>
-
+    </details>
     <button id="btn-explain-result" class="btn-sub" type="button">4タイプぜんぶの説明と付き合い方を見る</button>
 
     <button id="btn-save-bottom" class="btn-sub btn-save" type="button">結果を画像で保存・共有</button>
@@ -884,7 +1050,7 @@
 
   var MAX_PER_TYPE = 30;
 
-  // 状態（メモリ上だけ。保存しない）
+  // 個々の回答は採点後に破棄する
   var order = [];      // 出題順（QUESTIONS のインデックス）
   var answers = [];    // 各出題位置の回答（0〜3）。未回答は null
   var pos = 0;
@@ -894,7 +1060,10 @@
     start: $("screen-start"),
     quiz: $("screen-quiz"),
     result: $("screen-result"),
-    explain: $("screen-explain")
+
+    explain: $("screen-explain"),
+    book: $("screen-book"), log: $("screen-log"),
+    choose: $("screen-choose"), compare: $("screen-compare")
   };
   // 説明画面をどこから開いたか（もどる先）と、そのときのスクロール位置
   var explainFrom = "start";
@@ -906,6 +1075,10 @@
       screens[k].classList.toggle("active", k === name);
     });
     current = name;
+    $("history").hidden=!["start","result"].includes(name);
+    $("home").lastChild.textContent=name==="quiz"?"診断をやめる":"おうちの診断室";
+    screens[name].tabIndex=-1;
+    screens[name].focus({preventScroll:true});
     if (!keepScroll) window.scrollTo(0, 0);
   }
 
@@ -1053,17 +1226,168 @@
     return arr;
   }
 
-  function startQuiz() {
-    order = shuffle(QUESTIONS.map(function (_, i) { return i; }));
-    answers = QUESTIONS.map(function () { return null; });
-    pos = 0;
+  // 短縮版も毎回同じ12問。各タイプから3問を選び、順番だけ変える。
+  const quick=[0,1,4,10,11,12,20,22,26,30,31,35];
+  let size=40, other=false, pending=null, pair=null;
+  let previous="start", previousY=0;
+  function startQuiz(n,observer,comparison=null) {
+    size=n;
+    other=observer;
+    pending=comparison;
+    order=shuffle(size===12 ? quick.slice() : QUESTIONS.map((_,i)=>i));
+    answers=order.map(()=>null);
+    pos=0;
+    $("progress-bar").setAttribute("aria-valuemax",size);
+    document.querySelector(".q-label").textContent=other ?
+      "その人の立場で読んで、普段の様子を思い浮かべてね。" : "自分にどのくらいあてはまる？";
     renderQuestion();
     show("quiz");
+  }
+  function finishQuiz() {
+    const scores=calcScores();
+    if(size===12) ORDER.forEach(k=>scores[k]=Math.round(scores[k]*30/9));
+    const r={id:Date.now(),size,other,scores,scenes:size===40?calcScenes():[]};
+    answers=[];order=[];
+    if(pending) {
+      const request=pending;
+      pending=null;
+      compare(request,r);
+    } else openResult(r);
+  }
+  function openResult(r,keepPair=false) {
+    if(!keepPair) pair=null;
+    renderResult(r);
+    show("result");
+  }
+  function goHome(){
+    if(current==="quiz" && pos>0 && !confirm("途中の回答を破棄して、最初にもどりますか？")) return;
+    if(current==="quiz" && pending) {
+      pending=null;
+      show("choose");
+      return;
+    }
+    pair=null;pending=null;lastResult=null;answers=[];order=[];
+    clearResultImage();
+    show("start");
+  }
+  function describe(r){
+    return (r.id ? new Date(r.id).toLocaleString("ja-JP",{year:"numeric",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" ・ " : "")+
+      r.size+"問 ・ "+(r.other?"他者視点":"本人の回答");
+  }
+  // 端末内の任意保存。各問の回答は保持しない。
+  const storageKey="4type-shindan.history.v2";
+  const validPoint=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+  function validRecord(r){
+    if(!r || !validPoint(r.id,8640000000000000) || ![12,40].includes(r.size) || typeof r.other!=="boolean") return false;
+    if(!r.scores || !ORDER.every(k=>validPoint(r.scores[k],30))) return false;
+    if(!Array.isArray(r.scenes)) return false;
+    if(r.size===12) return r.scenes.length===0;
+    return r.scenes.length===4 && r.scenes.every((s,i)=>s && s.sum && ORDER.every(k=>
+      validPoint(s.sum[k],QUESTIONS.filter(q=>q.type===k && q.scene===i).length*3)
+    )) && ORDER.every(k=>r.scenes.reduce((sum,s)=>sum+s.sum[k],0)===r.scores[k]);
+  }
+  function readLog(){
+    try {
+      const data=JSON.parse(localStorage.getItem(storageKey)||"[]");
+      if(!Array.isArray(data)) return [];
+      return data.filter(validRecord).map(r=>{
+        r.scenes.forEach((s,i)=>{
+          s.count={};
+          ORDER.forEach(k=>s.count[k]=QUESTIONS.filter(q=>q.type===k && q.scene===i).length);
+          completeScene(s);
+        });
+        return r;
+      });
+    } catch {return [];}
+  }
+  function writeLog(items) {
+    try {
+      if(!items.length) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey,JSON.stringify(items.map(({id,size,other,scores,scenes})=>
+        ({id,size,other,scores,scenes:scenes.map(s=>({sum:s.sum}))}))));
+      return true;
+    } catch {return false;}
+  }
+  function saveRecord(){
+    const items=readLog();
+    if(items.some(r=>r.id===lastResult.id)) {openLog();return;}
+    if(items.length>=50) {
+      $("saved").textContent="履歴が50件あります。不要な履歴を削除してから保存してください。";
+      return;
+    }
+    if(writeLog([lastResult,...items])) {
+      $("keep").textContent="保存済み";
+      $("saved").textContent="このブラウザに保存しました。共有端末ではほかの人も履歴を見られます。";
+    } else $("saved").textContent="保存できませんでした。ブラウザの設定や空き容量をご確認ください。";
+  }
+  function recordButton(r,action) {
+    const button=el("button",null,"rowbtn");
+    const label=el("span",analyze(r.scores,topTypes(r.scores)).headline);
+    label.append(el("br"),el("small",describe(r)),el("br"),el("small",ORDER.map(k=>TYPES[k].name.slice(0,2)+r.scores[k]).join(" ")));
+    button.append(label);
+    button.onclick=action;
+    return button;
+  }
+  function openLog(){
+    const records=$("records");
+    const items=readLog();
+    records.replaceChildren();
+    if(!items.length) records.append(el("p","まだ履歴はありません。診断後に「履歴に保存」を選んでください。","note"));
+    items.forEach(r=>{
+      const row=el("div",null,"card logitem");
+      const del=el("button","削除","bare");
+      del.onclick=()=>{
+        if(!confirm(describe(r)+" の履歴を削除しますか？")) return;
+        if(writeLog(readLog().filter(x=>x.id!==r.id))) {
+          if(lastResult && r.id===lastResult.id) {
+            $("keep").textContent="履歴に保存";
+            $("saved").textContent="";
+          }
+          openLog();
+        } else alert("履歴を削除できませんでした。");
+      };
+      row.append(recordButton(r,()=>openResult(r)),del);
+      records.append(row);
+    });
+    if(current!=="log"){previous=current;previousY=window.scrollY;}
+    show("log");
+  }
+  const modes={
+    match:"2人の相性",
+    view:"自分と周りの見方",
+    change:"前回からの変化"
+  };
+  function choose(mode) {
+    const first=lastResult;
+    const observer=mode==="view"?!first.other:mode==="change"?first.other:false;
+    const request={mode,first};
+    $("choose-title").textContent=modes[mode];
+    $("choose-instructions").textContent=mode==="match"?
+      "もう一人が自分のことを答えてください。別の端末で診断した人は、下から点数を入力できます。":
+      mode==="view"?(first.other?"次は、見てもらった本人が自分のことを答えてください。":"家族や友だちに端末を渡して、あなたについて答えてもらいましょう。"):
+      "同じ人の過去の結果を選ぶか、今の様子についてもう一度答えてください。";
+    $("second").textContent=(mode==="change"?"もう一度答える":observer?"周りの人が答える":"本人が答える")+"（"+first.size+"問）";
+    $("second").onclick=()=>startQuiz(first.size,observer,request);
+    const candidates=$("candidates");
+    candidates.replaceChildren();
+    const choices=readLog().filter(r=>r.id!==first.id && r.size===first.size && (mode==="match" || r.other===observer));
+    for(const r of choices) candidates.append(recordButton(r,()=>compare(request,r)));
+    if(!choices.length) candidates.append(el("p","比較できる履歴はありません。同じ質問数で、目的に合う結果が対象です。","hint"));
+    $("manual").parentElement.open=false;
+    $("manual").reset();
+    $("manual-hint").textContent=(mode==="change"?"前回の":observer?"周りから見た":"本人の")+first.size+"問版の点数を、0〜30の整数で入力してください。";
+    $("manual").onsubmit=e=>{
+      e.preventDefault();
+      const scores={};
+      ORDER.forEach(k=>scores[k]=$("num-"+k).valueAsNumber);
+      compare(request,{scores,other:observer,size:first.size,id:null,scenes:[]});
+    };
+    show("choose");
   }
 
   function renderQuestion() {
     var q = QUESTIONS[order[pos]];
-    var total = QUESTIONS.length;
+    var total = order.length;
     $("q-text").textContent = q.text;
     $("progress-text").textContent = (pos + 1) + "/" + total;
     $("progress-fill").style.width = ((pos + 1) / total * 100) + "%";
@@ -1080,12 +1404,11 @@
 
   function answer(score) {
     answers[pos] = score;
-    if (pos < QUESTIONS.length - 1) {
+    if (pos < order.length - 1) {
       pos++;
       renderQuestion();
     } else {
-      renderResult();
-      show("result");
+      finishQuiz();
     }
   }
 
@@ -1115,8 +1438,9 @@
     return keys.map(function (k) { return TYPES[k].name; }).join(sep);
   }
 
-  function renderResult() {
-    var scores = calcScores();
+  function renderResult(r) {
+    lastResult=r;
+    var scores=r.scores;
     var top = topTypes(scores);
     var title = $("result-name");
     var sub = $("result-sub");
@@ -1129,7 +1453,7 @@
     title.style.fontSize = "";
 
     // 傾向の強さ・組み合わせ・場面ごと
-    var scenes = calcScenes();
+    var scenes = r.scenes;
     renderDepth(scores, top, scenes);
 
     // 横棒グラフ
@@ -1141,7 +1465,7 @@
       head.className = "bar-head";
       var label = document.createElement("span");
       label.innerHTML = '<span class="dot t-' + k + '"></span>';
-      label.appendChild(document.createTextNode(TYPES[k].name + (top.indexOf(k) >= 0 ? " ★" : "")));
+      label.appendChild(document.createTextNode(TYPES[k].name + (scores[k] && top.indexOf(k) >= 0 ? " ★" : "")));
       var val = document.createElement("span");
       val.textContent = scores[k] + "点";
       head.appendChild(label);
@@ -1193,7 +1517,7 @@
     renderResultExtras(top);
 
     // 結果画像を先に作っておく（保存・共有ボタン用）
-    lastResult = { scores: scores, top: top, scenes: scenes };
+    displayProfile(r);
     prepareResultImage();
   }
 
@@ -1212,7 +1536,10 @@
       balanced: (Math.max.apply(null, all) - Math.min.apply(null, all)) <= BALANCED_SPREAD
     };
     info.allZero = ORDER.every(function (k) { return scores[k] === 0; });
-    if (top.length === 2) {
+    if (info.allZero) {
+      info.headline="今回は傾向なし";
+      info.label="どのタイプも0点でした";
+    } else if (top.length === 2) {
       info.headline = joinNames(top, "と") + "の両方をもつ人";
       info.label = "2つの傾向が同じくらい強く出ています";
     } else if (top.length >= 3) {
@@ -1224,12 +1551,12 @@
       var m2 = Math.max.apply(null, rest.map(function (k) { return scores[k]; }));
       info.seconds = rest.filter(function (k) { return scores[k] === m2; });
       info.gap = scores[a] - m2;
-      info.clear = info.gap >= GAP_CLEAR;
+      info.clear = info.gap >= GAP_CLEAR || m2===0;
       info.headline = info.clear
         ? "はっきりした" + TYPES[a].name
         : joinNames(info.seconds, "・") + "寄りの" + TYPES[a].name;
-      info.label = (info.clear ? "2位との差が大きい（" : "2位が近い（") + info.gap + "点差）";
-      if (info.seconds.length === 1) info.nick = COMBO[a][info.seconds[0]].nick;
+      info.label = m2===0 ? "このタイプだけに点数がつきました" : (info.clear ? "2位との差が大きい（" : "2位が近い（") + info.gap + "点差）";
+      if (!info.clear && info.seconds.length === 1) info.nick = COMBO[a][info.seconds[0]].nick;
     }
     return info;
   }
@@ -1246,7 +1573,11 @@
       res[q.scene].sum[q.type] += (answers[i] === null ? 0 : answers[i]);
       res[q.scene].count[q.type] += 1;
     }
-    res.forEach(function (r) {
+    res.forEach(completeScene);
+    return res;
+  }
+  function completeScene(r) {
+    r.pct={};
       var best = -1;
       ORDER.forEach(function (k) {
         r.pct[k] = Math.round(r.sum[k] / (r.count[k] * 3) * 1000);   // 0〜1000
@@ -1254,8 +1585,6 @@
       });
       r.zero = (best === 0);
       r.top = ORDER.filter(function (k) { return r.pct[k] === best; });
-    });
-    return res;
   }
 
   function sceneSentence(i, r) {
@@ -1329,7 +1658,9 @@
   function renderCombo(scores, top, info) {
     var wrap = $("combo");
     wrap.innerHTML = "";
+    if(info.allZero) { wrap.appendChild(plainNote("今回はどの項目も当てはまりませんでした。気分が変わったらまた試してみてね。")); return; }
     if (top.length === 1) {
+      if(!scores[info.seconds[0]]) { wrap.appendChild(plainNote(TYPES[top[0]].good)); return; }
       if (info.seconds.length > 1) {
         wrap.appendChild(plainNote("2位が同点（" + joinNames(info.seconds, "・") + "）なので、それぞれの読み方を並べます。"));
       }
@@ -1349,7 +1680,7 @@
       h.className = "combo-axis";
       h.textContent = "バランス型";
       var t = document.createElement("p");
-      t.textContent = (top.length === 4 ? "4つのタイプすべて" : joinNames(top, "・")) + "が同じくらい強く出ています。いくつもの傾向をバランスよく持っていて、場面に応じて使い分けられる人です。下の「場面ごとの傾向（参考）」で、どんなときにどのタイプが出やすいかを見てみてください。";
+      t.textContent = (top.length === 4 ? "4つのタイプすべて" : joinNames(top, "・")) + "が同じくらい強く出ています。いくつもの傾向をバランスよく持っていて、場面に応じて使い分けられる人です。";
       p.appendChild(h); p.appendChild(t);
       if (info.allZero) {
         var z = document.createElement("p");
@@ -1455,7 +1786,8 @@
     }
     $("combo-heading").textContent = top.length === 1 ? "あなたの読み解き" : "あなたの読み解き（同点）";
     renderCombo(scores, top, info);
-    renderScenes(top, scenes);
+    $("scene-area").hidden=!scenes.length;
+    if(scenes.length) renderScenes(top, scenes);
   }
 
   // ---- 結果を画像にする（canvas で描く。外部ライブラリなし）
@@ -1463,7 +1795,426 @@
   var IMG_FONT = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif';
   var IMG_COLORS = { chumoku: "#e8813a", shirei: "#3b7dd8", hosoku: "#3aa37a", risou: "#9a63c9" };
   var resultImage = null;   // { blob, file, url } 結果画面を出したときに先に作っておく
-  var lastResult = null;    // { scores, top }
+  var lastResult = null;
+
+  // 4種の動物と4種の小物。図鑑・結果・共有画像で同じ絵を使う。
+  const names = [
+    ["天性のスター","人気者のリーダー","空気を読む分析家","ロマンチスト"],
+    ["カリスマ","生粋の勝負師","戦略家","信念のリーダー"],
+    ["人間観察の達人","合理的な指揮官","探究者","こだわりの研究者"],
+    ["感性豊かな表現者","情熱の革命家","哲学者","生粋の芸術家"]
+  ];
+  const animals = ["キツネ","クマ","フクロウ","ウサギ"];
+  const props = ["花飾り","王冠","丸メガネ","ベレー帽"];
+  const fur = ["#fa9248","#89bef3","#67c5a4","#cca5ed"];
+  const dark = ["#c64722","#2761a1","#206955","#804ba3"];
+  const ink = "#472e28";
+  const cream = "#fff4d9";
+  function paint(c, path, color, edge) {
+    const p = typeof path === "string" ? new Path2D(path) : path;
+    if (color) { c.fillStyle = color; c.fill(p); }
+    if (edge) { c.strokeStyle = edge; c.stroke(p); }
+  }
+  function oval(c,x,y,w,h,color,edge,angle=0) {
+    const p = new Path2D();
+    p.ellipse(x,y,w,h,angle,0,Math.PI*2);
+    paint(c,p,color,edge);
+  }
+  function drawAnimal(c, a, b, x, y, size, tilt=0) {
+    c.save();
+    c.translate(x+size/2,y+size/2);
+    c.scale(size/120,size/120);
+    c.rotate(tilt);
+    c.translate(-60,-60);
+    c.lineJoin = c.lineCap = "round";
+    c.lineWidth = 2.6;
+    const f=fur[a], d=dark[b];
+    const path=(s,fill,edge=ink)=>paint(c,s,fill,edge);
+    const dot=(x,y,w,h,fill,edge,t)=>oval(c,x,y,w,h,fill,edge,t);
+    const both=fn=>{ for(const side of [1,-1]) {
+      c.save(); if(side===-1){c.translate(120,0);c.scale(-1,1);} fn(); c.restore();
+    }};
+    dot(60,112,46,5,"#73472918");
+    both(()=>{
+      if(a===0) {
+        path("M18 61Q12 40 18 19Q20 14 44 39Z",f);
+        path("M23 47L22 27L36 40Z","#ae4e30",null);
+      } else if(a===1) {
+        dot(25,40,16,16,f,ink); dot(25,40,9,9,"#568dce");
+      } else if(a===3) {
+        dot(40,31,12,28,f,ink,-.25); dot(40,30,5,20,"#f8d0e7",null,-.25);
+      }
+    });
+    path("M28 105Q31 78 60 78Q89 78 92 105Q82 116 60 114Q38 116 28 105Z",f);
+    path("M30 84Q60 98 90 84L86 98Q60 111 34 98Z",d);
+    path("M67 100L81 96L91 112L77 114Z",d);
+    for(let i=0;i<4;i++)dot(39+i*14, i===0||i===3?95:98,1.7,1.7,cream);
+    if(a===2) {
+      path("M17 60L14 27Q22 35 35 34Q60 24 85 34Q98 35 106 27L103 60Q112 94 60 94Q8 94 17 60Z",f);
+      both(()=>dot(40,62,21,23,cream));
+    } else {
+      path(a===0 ? "M18 55Q29 30 60 32Q91 30 102 55L112 68Q104 91 60 94Q16 91 8 68Z" :
+        "M15 64C15 18 105 18 105 64Q110 94 60 94Q10 94 15 64Z",f);
+      if(a===0)path("M11 68Q24 59 45 74Q60 62 75 74Q96 59 109 68Q99 90 60 92Q21 90 11 68",cream,null);
+      else dot(60,76,18,13,cream);
+    }
+    both(()=>{
+      dot(30,73,6,3.4,"#fb8b7c");
+      if(a===0 && b!==2)path("M35 63Q40 54 45 63",null);
+      else {dot(40,61,3.8,5.5,ink); dot(41,59,1.2,1.3,"white");}
+      if(a===1)path("M35 50L43 52",null);
+      dot(25,102,11,9,f,ink,-.25);
+      path("M21 106l-1 -3M26 106l-1 -3",null);
+    });
+    if(a===2)path("M53 70Q60 64 67 70L60 78Z","#ffbd36");
+    else {
+      dot(60,71,5,3.4,ink);
+      path("M60 74Q57 81 52 77M60 74Q63 81 68 77",null);
+    }
+    if(b===0){
+      for(let j=0;j<5;j++){
+        const r=j*Math.PI*2/5;
+        dot(87+8*Math.cos(r),39+8*Math.sin(r),6,6,"#ffcb38",ink);
+      }
+      dot(87,39,6,6,"#ed603b",ink);
+    } else if(b===1){
+      path("M42 36L36 16L51 24L60 9L69 24L84 16L78 36Q60 32 42 36Z","#ffcd42");
+      dot(60,26,3.5,4,d);
+    } else if(b===2){
+      both(()=>{dot(40,61,16,15,"#ffffff26",ink);path("M29 59q1 -5 6 -7",null,"white");});
+      path("M56 60Q60 57 64 60",null);
+    } else {
+      path("M25 40C16 27 35 14 55 16L54 10L61 9L62 16Q95 16 85 33Q51 32 25 40Z",d);
+      path("M35 30Q40 24 47 24",null,"#edc7ff");
+    }
+    c.restore();
+  }
+  function drawFriends(){
+    const c=$("friends").getContext("2d");
+    c.scale(2,2);
+    // 丘、草花、星の飾り
+    paint(c,"M6 151Q30 79 143 113Q228 33 339 100Q471 64 514 151Z","#deedc7");
+    for (const [x,y,s] of [[17,69,1],[131,40,.8],[258,68,.7],[369,32,1],[496,57,.7],[235,13,.5]]) {
+      c.save();c.translate(x,y);c.scale(s,s);
+      paint(c,"M0 -11Q2 -2 9 0Q2 2 0 11Q-2 2 -9 0Q-2 -2 0 -11","#eba323");
+      c.restore();
+    }
+    for(const x of [19,136,265,381,502]){
+      oval(c,x-4,134,4,10,"#68aa78",null,-.7);
+      oval(c,x+4,132,4,11,"#85bc65",null,.5);
+      oval(c,x,119,4,4,"#f99154");
+    }
+    [0,1,2,3].forEach((a)=>drawAnimal(c,a,a,8+a*122,[24,16,23,14][a],134,[-.09,.06,-.04,.1][a]));
+  }
+  function el(tag, value, cls) {
+    const n=document.createElement(tag);
+    if (value!=null) n.textContent=value;
+    if (cls) n.className=cls;
+    return n;
+  }
+  function animal(a,b) {
+    const icon=el("canvas",null,"animal");
+    icon.width=icon.height=360;
+    icon.setAttribute("role","img");
+    icon.setAttribute("aria-label",props[b]+"の"+animals[a]);
+    drawAnimal(icon.getContext("2d"),a,b,0,0,360);
+    return icon;
+  }
+  function specimen([a,b]) {
+    const card=el("div",null,"specimen");
+    card.append(animal(a,b),el("small",TYPES[ORDER[a]].name+" × "+TYPES[ORDER[b]].name),el("b",names[a][b]));
+    return card;
+  }
+
+  // 2人の比較や履歴でも診断時と同じ判定を使う
+  function characters(scores) {
+    const top=topTypes(scores), info=analyze(scores,top);
+    if(top.length>=3) return [];
+    const idx=k=>ORDER.indexOf(k);
+    if(top.length===2) return [[idx(top[0]),idx(top[1])],[idx(top[1]),idx(top[0])]];
+    const a=idx(top[0]);
+    return info.clear || !scores[info.seconds[0]] ? [[a,a]] : info.seconds.map(k=>[a,idx(k)]);
+  }
+  function badges(scores) {
+    const pts=ORDER.map(k=>scores[k]), spread=Math.max(...pts)-Math.min(...pts);
+    const list=[];
+    if(Math.max(...pts)===0) return [];
+    if(spread===0) list.push("完全バランス型");
+    else if(spread<=3) list.push("カメレオン");
+    if(Math.min(...pts)>=25) list.push("オールラウンダー");
+    if(pts.filter(n=>n===30).length===1) list.push("極めし者");
+    if(topTypes(scores).length===2) list.push("ダブルエンジン");
+    return list;
+  }
+  const care = {
+    chumoku: {
+      like:"小さな変化に気づいて「見てたよ」と声をかけてもらうこと。",
+      avoid:"話の途中で、すぐに解決策だけを返されること。",
+      rest:"好きな人に、今日あった小さな出来事をひとつ話す。",
+      peace:"「あのとき、どんな気持ちだった？」とお互いに聞いてみよう。",
+      stress:"返事が短いと、嫌われたのかなと考え込むことも。",
+      help:"「今ちょっと忙しいけど、あとで聞くね」とひと言伝えて。"
+    },
+    shirei: {
+      like:"「ここまで進んだね」と、できたことを具体的に認めてもらうこと。",
+      avoid:"ゴールや役割がわからないまま、待たされること。",
+      rest:"すぐに終わる小さな目標を決め、できたら休憩する。",
+      peace:"「次はどうしよう？」と、二人で変えられることを一つ決めよう。",
+      stress:"予定どおりに進まず、つい周りを急かしてしまうことも。",
+      help:"「今日できたのはここまで。残りは明日でどう？」と区切りを提案して。"
+    },
+    hosoku: {
+      like:"疑問に思ったことを一緒に調べたり、理由を教えてもらったりすること。",
+      avoid:"説明がないまま、急に予定が変わること。",
+      rest:"静かな場所で、気になることを紙に書き出す。",
+      peace:"「どこから行き違ったかな？」と、順番に振り返ってみよう。",
+      stress:"理由が気になって、同じことを何度も考えてしまうことも。",
+      help:"「今は答えを出さなくていいよ」と、ひとりで整理する時間を作って。"
+    },
+    risou: {
+      like:"「ここ、工夫したんだね」と、自分なりのこだわりを見つけてもらうこと。",
+      avoid:"大切にしていることを「そんなの気にしすぎ」と流されること。",
+      rest:"好きな音楽や作品に触れて、自分のペースを取り戻す。",
+      peace:"「ここは大切にしたかった」と、譲れなかった理由を伝え合おう。",
+      stress:"思い描いた仕上がりに届かず、細かいところまで直したくなることも。",
+      help:"「どこを一番大事にしたい？」と聞いて、一緒に優先順位を決めて。"
+    }
+  };
+  function guideRows(r) {
+    const top=topTypes(r.scores);
+    if(r.scores[top[0]]===0) return [
+      ["今回は傾向がわかりませんでした","楽しかった出来事を一つ思い浮かべて、何がうれしかったかを話してみよう。"]
+    ];
+    if(top.length>2) return [
+      ["うれしいこと","「どうしたい？」と、今の気分を聞いてもらうこと。"],
+      ["苦手かもしれないこと","いつも同じ役割を期待されること。"],
+      ["元気を取り戻すには","誰かと話すか、静かに過ごすか、今の気分で選んでみよう。"],
+      ["仲直りのきっかけ","「今日は何が気になった？」と一つずつ確かめよう。"],
+      ...stressRows(r,top)
+    ];
+    const combos=characters(r.scores);
+    const second=combos.length===1 ? [ORDER[combos[0][1]]] : top;
+    const mix=(keys,field)=>keys.map(k=>care[k][field]).join(" ");
+    return [
+      ["うれしいこと",mix(top,"like")],
+      ["苦手かもしれないこと",mix(second,"avoid")],
+      ["元気を取り戻すには",mix(second,"rest")],
+      ["仲直りのきっかけ",mix(top,"peace")],
+      ...stressRows(r,top)
+    ];
+  }
+  function stressRows(r,top) {
+    const tired=r.scenes[3];
+    const keys=tired && !tired.zero ? tired.top : top;
+    const label=tired && !tired.zero ? "疲れた場面の回答から" : "全体の傾向から";
+    if(keys.length>2) return [
+      ["余裕がないとき","今回は反応を一つに絞れません。疲れたときのサインを、身近な人と話してみよう。"],
+      ["周りにできること","「そばにいようか？ それとも少し休む？」と選んでもらって。"]
+    ];
+    return [
+      ["余裕がないとき（"+label+"）",keys.map(k=>care[k].stress).join(" ")],
+      ["周りにできること",keys.map(k=>care[k].help).join(" ")]
+    ];
+  }
+  function definitions(rows){
+    const dl=el("dl");
+    rows.forEach(([term,desc])=>dl.append(el("dt",term),el("dd",desc)));
+    return dl;
+  }
+  function radar(canvas,first,second) {
+    const c=canvas.getContext("2d");
+    c.save();c.scale(2,2);c.clearRect(0,0,340,250);
+    const point=(i,n)=>[170+[0,91,0,-91][i]*n/30,125+[-91,0,91,0][i]*n/30];
+    function poly(pts,fill,edge){
+      const p=new Path2D();
+      pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));
+      p.closePath();paint(c,p,fill,edge);
+    }
+    for(const n of [30,20,10]) poly(ORDER.map((_,i)=>point(i,n)),null,"#d3c9be");
+    paint(c,"M170 34V216M79 125H261",null,"#d3c9be");
+    c.textAlign="center";c.textBaseline="middle";setFont(c,15,"bold");
+    ORDER.forEach((k,i)=>{
+      c.fillStyle=dark[i];
+      c.fillText(TYPES[k].name,[170,302,170,38][i],[14,125,236,125][i]);
+    });
+    [first,second].forEach((s,j)=>{
+      if(!s) return;
+      const pts=ORDER.map((k,i)=>point(i,s[k]));
+      const color=j?"#2466ac":"#c44b21";
+      c.lineWidth=2.5;c.setLineDash(j?[5,4]:[]);
+      poly(pts,color+"20",color);
+      c.setLineDash([]);
+      pts.forEach(([x,y])=>{
+        if(j){c.fillStyle=color;c.fillRect(x-3,y-3,6,6);}
+        else oval(c,x,y,4,4,color);
+      });
+    });
+    c.restore();
+  }
+  function displayProfile(r) {
+    const pairs=characters(r.scores);
+    const empty=ORDER.every(k=>r.scores[k]===0);
+    $("detail-heading").parentElement.hidden=empty;
+    $("guide-title").hidden=empty;
+    $("change").textContent=r.other?"前の見方とくらべる":"前の自分とくらべる";
+    $("scene-area").hidden=empty || !r.scenes.length;
+    const holder=$("portrait");
+    holder.classList.toggle("grid",pairs.length>1);
+    holder.replaceChildren(...pairs.map(specimen));
+    if(!pairs.length && !empty) {
+      const group=$("friends").cloneNode(false);
+      group.removeAttribute("id");
+      group.style.width="100%";
+      group.getContext("2d").drawImage($("friends"),0,0);
+      holder.append(group);
+    }
+    $("awards").replaceChildren(...badges(r.scores).map(b=>el("span","★ "+b,"tag")));
+    $("meta").textContent=describe(r);
+    $("guide-title").textContent=r.other?"周りから見た取扱説明書":"わたしの取扱説明書";
+    $("guide").replaceChildren(definitions(guideRows(r)));
+    $("scale").textContent=r.size===12?"各3問の合計を30点満点に換算し、四捨五入。場面別の結果は40問版で見られます。":"各10問、30点満点。";
+    radar($("plot"),r.scores);
+    $("saved").textContent="";
+    $("keep").textContent=readLog().some(item=>item.id===r.id)?"保存済み":"履歴に保存";
+    $("back-pair").hidden=!pair;
+    document.querySelectorAll("#screen-result details").forEach(d=>d.open=false);
+  }
+
+  const conversations={
+    "00":["二人とも聞いてほしい日には、話がかぶることも。","「今日は交代で、一番笑ったことを話そう」"],
+    "01":["感想を話したい人と、次の行動を決めたい人で、ペースがずれるかも。","「感想を聞いてもらってから、次の予定を決めたいな」"],
+    "02":["ただ聞いてほしいのに、原因を分析されると寂しくなりそう。","「今は聞いてほしい？ 一緒に考えてほしい？」"],
+    "03":["みんなで盛り上がりたいときに、一人で作品に集中したいことも。","「できあがったら、こだわったところを教えてね」"],
+    "11":["どちらが決めるかで、張り合ってしまうことも。","「行き先は任せるね。時間は私が決めてもいい？」"],
+    "12":["すぐに始めたいときと、根拠を確かめたいときが重なりそう。","「まず10分調べて、小さく試してみようか」"],
+    "13":["期日を守りたい人と、最後まで仕上げたい人で迷いそう。","「今日中に、どこまでなら納得できそう？」"],
+    "22":["二人とも調べるのが楽しくて、選択肢が増えすぎることも。","「候補を二つに絞って、順番に試してみよう」"],
+    "23":["理由を尋ねたつもりが、好みを否定されたように聞こえるかも。","「どこが好きなのか、もっと知りたいな」"],
+    "33":["それぞれに譲れないところがあって、話が止まることも。","「一つずつ、大事にしたいことを出し合おう」"]
+  };
+  function matchAdvice(a,b){
+    const target=$("advice");
+    const card=el("div",null,"card");
+    target.append(card);
+    const x=a.scores,y=b.scores;
+    if([x,y].some(s=>ORDER.every(k=>s[k]===0))){
+      card.append(el("p","すべて0点の結果を含むので、星の評価はお休みです。最近うれしかったことを一つずつ話してみよう。"));
+      return;
+    }
+    const diff=ORDER.map(k=>Math.abs(x[k]-y[k])/30);
+    const same=1-diff.reduce((sum,v)=>sum+v,0)/4;
+    const shared=keys=>keys.reduce((sum,k)=>sum+Math.min(x[k],y[k]),0)/(30*keys.length);
+    const complement=Math.min(Math.max(...ORDER.map(k=>x[k]-y[k])),Math.max(...ORDER.map(k=>y[k]-x[k])))/30;
+    card.append(el("h2","2人の持ち味"));
+    [["会話のペース",same],["問題解決",shared(["shirei","hosoku"])],["気持ちの共有",shared(["chumoku","risou"])],["お互いを補う力",complement]].forEach(([label,v])=>{
+      const n=1+Math.round(4*Math.max(0,v));
+      const line=el("div",null,"rating");
+      const stars=el("span","★".repeat(n)+"☆".repeat(5-n));
+      stars.setAttribute("aria-label","星5つ中"+n+"つ");
+      line.append(el("b",label),stars);
+      card.append(line);
+    });
+    card.append(el("p","星は会話のきっかけ用です。点数の近さ、司令・法則の共通点、注目・理想の共通点、互いに違う得意分野の順で見ています。","hint"));
+    const left=topTypes(x),right=topTypes(y);
+    const rows=[];
+    if(left.length>2 || right.length>2) {
+      rows.push(["いろいろな傾向が同点のとき","場面によって大事なことが変わりそう。「今日は話を聞く？ 一緒に考える？」と確かめてみよう。"]);
+    } else {
+      const used=new Set();
+      for(const l of left) for(const r of right){
+        const key=[ORDER.indexOf(l),ORDER.indexOf(r)].sort().join("");
+        if(used.has(key)) continue;
+        used.add(key);
+        const [careful,say]=conversations[key];
+        rows.push([joinNames([l,r]," × "),careful+" こんなひと言を試してみよう。"+say]);
+      }
+    }
+    card.append(el("h2","すれ違いと声のかけ方"),definitions(rows));
+  }
+  function compare(request,second){
+    const {first,mode}=request;
+    pair={request,second};
+    const reverse=(mode==="view" && first.other) || (mode==="change" && (!second.id || second.id<first.id));
+    const [a,b]=reverse?[second,first]:[first,second];
+    const labels={match:["1人目","2人目"],view:["本人","周り"],change:["前回","今回"]}[mode];
+    $("compare-title").textContent=modes[mode];
+    const box=$("comparison");
+    box.replaceChildren();
+    const headers=el("div",null,"grid");
+    [a,b].forEach((r,i)=>{
+      const h=el("div");
+      const combos=characters(r.scores);
+      h.append(el("b",(i?"■ ":"● ")+labels[i]));
+      h.style.color=i?"#2466ac":"#b64019";
+      if(combos.length===1) h.append(animal(...combos[0]));
+      h.append(el("div",ORDER.some(k=>r.scores[k])?joinNames(topTypes(r.scores),"・"):"傾向なし"),el("small",r.id?describe(r):"入力した点数"));
+      headers.append(h);
+    });
+    const chart=el("canvas",null,"radar");
+    chart.width=680;chart.height=500;chart.setAttribute("aria-hidden","true");
+    radar(chart,a.scores,b.scores);
+    const table=el("table");
+    const title=table.insertRow();
+    ["傾向",...labels,"差"].forEach(t=>title.append(el("th",t)));
+    const delta=ORDER.map(k=>b.scores[k]-a.scores[k]);
+    const largest=Math.max(...delta.map(Math.abs));
+    ORDER.forEach((k,i)=>{
+      const row=table.insertRow();
+      row.append(el("th",TYPES[k].name),el("td",a.scores[k]),el("td",b.scores[k]),el("td",(delta[i]>0?"+":"")+delta[i]));
+      if(largest && Math.abs(delta[i])===largest) row.style.background="#fff1d9";
+    });
+    box.append(headers,chart,table,el("p",a.size+"問版・30点満点。差は「"+labels[1]+" − "+labels[0]+"」です。","hint"));
+    const notable=ORDER.filter((_,i)=>Math.abs(delta[i])===largest);
+    const traits=["人と気持ちを分かち合えたとき","目標を達成したとき","理由がわかって納得したとき","自分のこだわりを形にできたとき"];
+    let comment="4つの点数がすべて同じです。";
+    if(largest) {
+      comment="差が一番大きいのは"+joinNames(notable,"・")+"（"+largest+"点差）。";
+      if(notable.length===1) {
+        const i=ORDER.indexOf(notable[0]);
+        comment+=(delta[i]>0?labels[1]:labels[0])+"の点数が高めです。"+traits[i]+"のことを思い出してみよう。";
+      }
+    }
+    if(mode==="view") comment+=" 同じ出来事をどう覚えているか、二人で話してみよう。";
+    if(mode==="change") comment+=" 最近、過ごす場所や一緒にいる人に変化はあったかな？";
+    box.append(el("div",comment,"note"));
+    $("advice").replaceChildren();
+    if(mode==="match") matchAdvice(a,b);
+    $("show-first").textContent=labels[reverse?1:0]+"の結果へ";
+    $("show-second").textContent=labels[reverse?0:1]+"の結果へ";
+    $("show-second").hidden=!second.id;
+    $("show-first").onclick=()=>openResult(first,true);
+    $("show-second").onclick=()=>openResult(second,true);
+    show("compare");
+  }
+  function initHome(){
+    drawFriends();
+    ORDER.forEach((k,a)=>{
+      ORDER.forEach((_,b)=>$("album").append(specimen([a,b])));
+      const label=el("label",TYPES[k].name);
+      const input=el("input");
+      Object.assign(input,{type:"number",min:"0",max:"30",required:true,id:"num-"+k,inputMode:"numeric"});
+      label.append(input);
+      $("fields").append(label);
+    });
+    const selected=name=>document.querySelector('input[name="'+name+'"]:checked').value;
+    const hint=()=>{
+      $("mode-hint").textContent=selected("who")==="other"?"その人の普段の姿を思い浮かべて答えてね。":"結果を見たあと、2人の相性も試せます。";
+    };
+    document.querySelectorAll(".choices input").forEach(input=>input.onchange=hint);
+    hint();
+    $("btn-start").onclick=()=>startQuiz(Number(selected("length")),selected("who")==="other");
+    $("gallery").onclick=()=>{previous=current;previousY=window.scrollY;show("book");};
+    document.querySelectorAll("[data-return]").forEach(b=>b.onclick=()=>{
+      show(previous,true);window.scrollTo(0,previousY);
+    });
+    $("history").onclick=openLog;
+    $("keep").onclick=saveRecord;
+    $("home").onclick=goHome;
+    $("btn-retry").onclick=goHome;
+    $("cancel-choose").onclick=()=>show("result");
+    $("back-pair").onclick=()=>show("compare");
+    Object.keys(modes).forEach(mode=>$(mode).onclick=()=>choose(mode));
+  }
 
   // 日本語の折り返し（行頭に来てはいけない文字、行末に来てはいけない文字を避ける）
   var NO_LINE_START = "、。，．）」』】〕〉》!?！？：；・ー〜ぁぃぅぇぉっゃゅょァィゥェォッャュョ";
@@ -1531,7 +2282,7 @@
   }
 
   function todayText() {
-    var d = new Date();
+    var d = new Date(lastResult.id);
     return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
   }
 
@@ -1563,12 +2314,22 @@
     var extraH = (secondText ? 20 + 66 : 0) + nickLines.length * 56 + (secondText && !nickLines.length ? 0 : 0);
 
     // 強い傾向の一行説明
-    var descItems = top.map(function (k) { return TYPES[k].oneline; });
+    var descItems = info.allZero?[]:top.map(function (k) { return TYPES[k].oneline; });
 
     // ---- 高さの計算
     var y = 0;
     var headerH = 200;
     y += headerH;
+    const portraits=characters(scores);
+    const awards=badges(scores);
+    const profileY=y;
+    const profileH=portraits.length?355:240;
+    y+=profileH+(awards.length?75:0);
+    const guideY=y;
+    setFont(measure,38);
+    const rows=guideRows(lastResult).map(([title,desc])=>[title,wrapText(measure,desc,innerW)]);
+    const guideH=165+rows.reduce((total,[_,lines])=>total+85+lines.length*58,0);
+    y+=guideH+40;
 
     // 結果カード
     var resultCardTop = y;
@@ -1585,7 +2346,7 @@
     var sceneTop = y;
     var sceneRowH = 136;
     var sceneCardH = 60 + 70 + SCENES.length * sceneRowH + 10;
-    y += sceneCardH + 40;
+    if(scenes.length && !info.allZero) y += sceneCardH + 40;
 
     // 一行説明カード
     var descTop = y;
@@ -1594,7 +2355,7 @@
     var descCardH = 60 + 70;
     descLines.forEach(function (ls, i) { descCardH += (top.length > 1 ? 60 : 0) + ls.length * 64 + 24; });
     descCardH += 16;
-    y += descCardH + 50;
+    if(!info.allZero) y += descCardH + 50;
 
     // 日付・注意書き
     setFont(measure, 34);
@@ -1619,8 +2380,37 @@
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     setFont(ctx, 64, "bold");
-    ctx.fillText("4タイプ傾向しらべ（おうち用）", IMG_W / 2, 125);
+    ctx.fillText("4タイプ傾向しらべ", IMG_W / 2, 90);
+    setFont(ctx,36);
+    ctx.fillText((lastResult.size===12?"12問・30点換算":"40問")+"  /  "+(lastResult.other?"周りから見た姿":"本人の回答"), IMG_W / 2, 155);
 
+    if(portraits.length) {
+      const slot=cardW/portraits.length;
+      portraits.forEach(([a,b],i)=>{
+        const x=cardX+slot*(i+.5);
+        drawAnimal(ctx,a,b,x-125,profileY+4,250);
+        setFont(ctx,portraits.length===1?54:38,"bold");
+        ctx.fillStyle=ink;
+        ctx.fillText(names[a][b],x,profileY+313,slot-10);
+      });
+    } else ctx.drawImage($("friends"),180,profileY,720,222);
+    if(awards.length){
+      ctx.fillStyle="#9c4420";setFont(ctx,42,"bold");
+      ctx.fillText("★ "+awards.join("  ★ "),IMG_W/2,profileY+profileH+25,cardW);
+    }
+    ctx.fillStyle="#fff";
+    roundRect(ctx,cardX,guideY,cardW,guideH,36);ctx.fill();
+    ctx.fillStyle=ink;setFont(ctx,52,"bold");
+    ctx.fillText(info.allZero?"今回の結果":lastResult.other?"周りから見た取扱説明書":"わたしの取扱説明書",IMG_W/2,guideY+90);
+    ctx.textAlign="left";
+    let cursor=guideY+110;
+    rows.forEach(([title,lines])=>{
+      cursor+=85;ctx.fillStyle="#9c4420";setFont(ctx,40,"bold");
+      ctx.fillText(title,innerX,cursor,innerW);
+      ctx.fillStyle=ink;setFont(ctx,38);
+      lines.forEach(line=>{cursor+=58;ctx.fillText(line,innerX,cursor,innerW);});
+    });
+    ctx.textAlign="center";
     // 結果カード
     ctx.fillStyle = "#ffffff";
     roundRect(ctx, cardX, resultCardTop, cardW, resultCardH, 36);
@@ -1631,7 +2421,7 @@
     var ty = resultCardTop + 70 + 44;
     ctx.fillStyle = "#4a3f35";
     setFont(ctx, 50, "600");
-    ctx.fillText("いちばん強い傾向：", IMG_W / 2, ty);
+    ctx.fillText(info.allZero?"回答のまとめ":"いちばん強い傾向", IMG_W / 2, ty);
     ty += 20;
     ctx.fillStyle = "#2b2b2b";
     setFont(ctx, nameSize, "bold");
@@ -1676,7 +2466,7 @@
     ctx.fillText("4つの傾向の点数（30点満点）", innerX, barsTop + 60 + 50);
     var by = barsTop + 60 + 70;
     ORDER.forEach(function (k) {
-      var isTop = top.indexOf(k) >= 0;
+      var isTop = scores[k] && top.indexOf(k) >= 0;
       // ラベルと点数
       ctx.fillStyle = IMG_COLORS[k];
       ctx.beginPath();
@@ -1702,30 +2492,33 @@
       by += barRowH;
     });
 
-    // 場面ごとのカード
-    ctx.fillStyle = "#ffffff";
-    roundRect(ctx, cardX, sceneTop, cardW, sceneCardH, 36);
-    ctx.fill();
-    ctx.strokeStyle = "#eadfd3";
-    ctx.stroke();
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#2b2b2b";
-    setFont(ctx, 50, "bold");
-    ctx.fillText("場面ごとの傾向（参考）", innerX, sceneTop + 60 + 50);
-    var sy = sceneTop + 60 + 70;
-    scenes.forEach(function (r, i) {
-      ctx.fillStyle = "#5a5a5a";
-      setFont(ctx, 36, "600");
-      ctx.fillText(SCENES[i].name, innerX, sy + 40);
-      var oneColor = (!r.zero && r.top.length <= 2) ? IMG_COLORS[r.top[0]] : "#9a8f85";
-      ctx.fillStyle = oneColor;
-      ctx.fillRect(innerX, sy + 62, 12, 50);
+    if (scenes.length && !info.allZero) {
+      // 場面ごとのカード
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, cardX, sceneTop, cardW, sceneCardH, 36);
+      ctx.fill();
+      ctx.strokeStyle = "#eadfd3";
+      ctx.stroke();
+      ctx.textAlign = "left";
       ctx.fillStyle = "#2b2b2b";
-      setFont(ctx, 46, "bold");
-      ctx.fillText(sceneTopLabel(r) + (r.zero || r.top.length >= 3 ? "" : "が出やすい"), innerX + 32, sy + 102);
-      sy += sceneRowH;
-    });
+      setFont(ctx, 50, "bold");
+      ctx.fillText("場面ごとの傾向（参考）", innerX, sceneTop + 60 + 50);
+      var sy = sceneTop + 60 + 70;
+      scenes.forEach(function (r, i) {
+        ctx.fillStyle = "#5a5a5a";
+        setFont(ctx, 36, "600");
+        ctx.fillText(SCENES[i].name, innerX, sy + 40);
+        var oneColor = (!r.zero && r.top.length <= 2) ? IMG_COLORS[r.top[0]] : "#9a8f85";
+        ctx.fillStyle = oneColor;
+        ctx.fillRect(innerX, sy + 62, 12, 50);
+        ctx.fillStyle = "#2b2b2b";
+        setFont(ctx, 46, "bold");
+        ctx.fillText(sceneTopLabel(r) + (r.zero || r.top.length >= 3 ? "" : "が出やすい"), innerX + 32, sy + 102);
+        sy += sceneRowH;
+      });
+    }
 
+    if(!info.allZero) {
     // 一行説明カード
     ctx.fillStyle = "#ffffff";
     roundRect(ctx, cardX, descTop, cardW, descCardH, 36);
@@ -1755,7 +2548,8 @@
     });
 
     // 日付・注意書き
-    var fy = descTop + descCardH + 50;
+    }
+    var fy = descTop + (info.allZero ? 0 : descCardH + 50);
     ctx.textAlign = "center";
     ctx.fillStyle = "#5a5a5a";
     setFont(ctx, 36);
@@ -1791,7 +2585,7 @@
     clearResultImage();
     if (!lastResult) return;
     try {
-      var canvas = drawResultImage(lastResult.scores, lastResult.top, lastResult.scenes);
+      var canvas = drawResultImage(lastResult.scores, topTypes(lastResult.scores), lastResult.scenes);
       var blob = dataURLToBlob(canvas.toDataURL("image/png"));
       var file = null;
       try { file = new File([blob], "4type-result.png", { type: "image/png" }); } catch (e) { file = null; }
@@ -1811,6 +2605,7 @@
     a.href = resultImage.url;
     a.setAttribute("download", "4type-result.png");
     $("img-modal").hidden = false;
+    $("img-modal").scrollTop=0;
     document.body.style.overflow = "hidden";
     $("img-modal-close").focus();
   }
@@ -1822,7 +2617,7 @@
   // クリック（ユーザー操作）の中で、すぐに共有を呼ぶ
   function onSaveImageClick() {
     if (!resultImage) prepareResultImage();
-    if (!resultImage) return;
+    if (!resultImage) { $("saved").textContent="画像を作れませんでした。端末のスクリーンショットをお使いください。"; return; }
     var file = resultImage.file;
     var canShareFiles = false;
     try {
@@ -1848,9 +2643,9 @@
   }
 
   // イベント
-  $("btn-start").addEventListener("click", startQuiz);
+  initHome();
   $("btn-back").addEventListener("click", goBack);
-  $("btn-retry").addEventListener("click", function () { show("start"); });
+
   $("btn-explain-start").addEventListener("click", function () { openExplain("start"); });
   $("btn-explain-result").addEventListener("click", function () { openExplain("result"); });
   $("btn-explain-back").addEventListener("click", closeExplain);
