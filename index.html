@@ -520,6 +520,9 @@
   #img-modal-img {order:1}
   .img-modal-lead {font-size:15px}
 
+  #album .specimen:first-child {grid-column:1/-1;background:#fff4d7;padding:12px 18px}
+  #album .specimen:first-child strong {color:#98311a}
+  #album .specimen:first-child b {font-size:19px}
 </style>
 </head>
 <body>
@@ -551,12 +554,12 @@
     </div>
     <nav class="links">
       <button id="btn-explain-start" class="bare">4タイプの説明</button>
-      <button id="gallery" class="bare">16キャラ図鑑</button>
+      <button id="gallery" class="bare">17キャラ図鑑</button>
     </nav>
     <p class="hint">非公式の診断です。回答は送信されません。<br>履歴は保存を選んだ場合だけ端末に残ります。</p>
   </section>
   <section id="screen-book" class="screen">
-    <h1>16キャラ図鑑</h1>
+    <h1>17キャラ図鑑</h1>
     <p>動物は一番強い傾向、小物はもう一つの持ち味。1位と2位が4点以上離れるか、2位が0点だと、動物と小物が同じタイプになります。</p>
     <div class="grid" id="album"></div>
     <button class="btn-back" data-return>← もどる</button>
@@ -1448,7 +1451,7 @@
     sub.textContent = "";
 
     // 見出し：1位が1つなら「はっきりした○○型」または「△△型寄りの○○型」（△△＝2位）
-    //         1位が2つ同点なら「○○型と△△型の両方をもつ人」、3つ以上同点（全部0点を含む）なら「バランス型」
+    //         1位が2つ同点なら「○○型と△△型の両方をもつ人」、3つなら「3タイプ同率」、4つなら「バランス型」（全問0点を除く）
     title.textContent = analyze(scores, top).headline;
     title.style.fontSize = "";
 
@@ -1542,8 +1545,11 @@
     } else if (top.length === 2) {
       info.headline = joinNames(top, "と") + "の両方をもつ人";
       info.label = "2つの傾向が同じくらい強く出ています";
-    } else if (top.length >= 3) {
+    } else if (isBalanced(scores)) {
       info.headline = "バランス型";
+      info.label = "4タイプすべてが"+scores[top[0]]+"点で並びました";
+    } else if (top.length === 3) {
+      info.headline = "3タイプ同率";
       info.label = top.map(function (k) { return TYPES[k].name; }).join("・") + "\n同じくらい強く出ています";
     } else if (top.length === 1) {
       var a = top[0];
@@ -1678,15 +1684,12 @@
       p.className = "combo bl-" + top[0];
       var h = document.createElement("h3");
       h.className = "combo-axis";
-      h.textContent = "バランス型";
+      h.textContent = info.headline;
       var t = document.createElement("p");
-      t.textContent = (top.length === 4 ? "4つのタイプすべて" : joinNames(top, "・")) + "が同じくらい強く出ています。いくつもの傾向をバランスよく持っていて、場面に応じて使い分けられる人です。";
+      t.textContent = isBalanced(scores)
+        ? "人とのつながり、目標、理由、自分のこだわり。今回はどの傾向も同じ点数です。最近うれしかったことを思い出して、どの気持ちが一番近いか探してみよう。"
+        : joinNames(top, "・")+"が同点で並びました。場面によって、どれが一番しっくりくるか考えてみよう。";
       p.appendChild(h); p.appendChild(t);
-      if (info.allZero) {
-        var z = document.createElement("p");
-        z.textContent = "今回は「あまり」「ちがう」という答えが多かったようです。その日の気分でも答えは変わります。気軽に、もう一度やってみるのもおすすめです。";
-        p.appendChild(z);
-      }
       wrap.appendChild(p);
       top.forEach(function (k) {
         var box = document.createElement("div");
@@ -1912,6 +1915,65 @@
     if (cls) n.className=cls;
     return n;
   }
+  // 4タイプ同点の特別キャラ。全問0点のときは判定しない。
+  function isBalanced(scores) {
+    const value=scores[ORDER[0]];
+    return value>0 && ORDER.every(k=>scores[k]===value);
+  }
+  const catName="にじいろネコ";
+  function drawCat(c,x,y,size) {
+    c.save();
+    c.translate(x,y);
+    c.scale(size/120,size/120);
+    c.lineWidth=2.5;
+    c.lineJoin=c.lineCap="round";
+    const path=(s,fill,edge=ink)=>paint(c,s,fill,edge);
+    const dot=(x,y,w,h,fill,edge,t)=>oval(c,x,y,w,h,fill,edge,t);
+    dot(60,112,49,5,"#73472918");
+    path("M27 105Q29 80 60 80Q91 80 93 105Q84 116 60 114Q36 116 27 105Z",cream);
+    path("M25 83Q60 94 95 83L88 100Q60 110 32 100Z","#6ec6ae");
+    const face="M16 53Q10 36 17 13Q20 9 42 31Q60 26 78 31Q100 9 103 13Q110 36 104 53C121 106 -1 106 16 53Z";
+    path(face,"#fff7e6");
+    c.save();
+    c.clip(new Path2D(face));
+    dot(21,17,37,33,fur[0],null,-.5);
+    dot(99,17,37,33,fur[1],null,.5);
+    dot(19,82,13,14,fur[2]);
+    dot(101,82,13,14,fur[3]);
+    c.restore();
+    path(face,null);
+    for(const side of [1,-1]){
+      c.save();
+      if(side<0){c.translate(120,0);c.scale(-1,1);}
+      path("M21 41Q19 33 21 22L35 35Z","#fcac98",null);
+      dot(33,69,7,4,"#ffae93");
+      path("M33 60Q39 50 45 60M60 66Q56 73 51 69M20 64L6 61M21 70L8 74",null);
+      dot(24,102,12,9,"#fff7e6",ink,-.27);
+      path("M20 106l-1 -3M25 106l-1 -3",null);
+      c.restore();
+    }
+    dot(60,64,4,2.8,ink);
+    for(let i=0;i<4;i++) {
+      const t=i*Math.PI/2;
+      dot(60+8*Math.cos(t),100+8*Math.sin(t),6.2,6.2,fur[i],ink);
+    }
+    dot(60,100,5,5,"#ffdb66",ink);
+    c.restore();
+  }
+  function catIcon() {
+    const icon=el("canvas",null,"animal");
+    icon.width=icon.height=360;
+    icon.setAttribute("role","img");
+    icon.setAttribute("aria-label",catName);
+    drawCat(icon.getContext("2d"),0,0,360);
+    return icon;
+  }
+  function catCard(inBook=false) {
+    const card=el("div",null,"specimen");
+    card.append(catIcon(),el("b",catName));
+    if(inBook) card.append(el("strong","バランス型"),el("small","4つの点数がすべて同じときに登場。全問0点は除きます。"));
+    return card;
+  }
   function animal(a,b) {
     const icon=el("canvas",null,"animal");
     icon.width=icon.height=360;
@@ -1939,7 +2001,7 @@
     const pts=ORDER.map(k=>scores[k]), spread=Math.max(...pts)-Math.min(...pts);
     const list=[];
     if(Math.max(...pts)===0) return [];
-    if(spread===0) list.push("完全バランス型");
+    if(isBalanced(scores)) list.push("完全バランス型");
     else if(spread<=3) list.push("カメレオン");
     if(Math.min(...pts)>=25) list.push("オールラウンダー");
     if(pts.filter(n=>n===30).length===1) list.push("極めし者");
@@ -1984,6 +2046,13 @@
     const top=topTypes(r.scores);
     if(r.scores[top[0]]===0) return [
       ["今回は傾向がわかりませんでした","楽しかった出来事を一つ思い浮かべて、何がうれしかったかを話してみよう。"]
+    ];
+    if(isBalanced(r.scores)) return [
+      ["うれしいこと","「今日は何が楽しかった？」と、自分の言葉で話せるように聞いてもらうこと。"],
+      ["苦手かもしれないこと","「いつもこうだよね」と、役割を決めつけられること。"],
+      ["元気を取り戻すには","誰かと話す、小さな目標を達成する、考えを整理する、好きなものに触れる。今の気分に合う一つを選んでみよう。"],
+      ["仲直りのきっかけ","「今回は何が一番大事だった？」と、お互いの気持ちを一つずつ聞いてみよう。"],
+      ...stressRows(r,top)
     ];
     if(top.length>2) return [
       ["うれしいこと","「どうしたい？」と、今の気分を聞いてもらうこと。"],
@@ -2061,7 +2130,8 @@
     const holder=$("portrait");
     holder.classList.toggle("grid",pairs.length>1);
     holder.replaceChildren(...pairs.map(specimen));
-    if(!pairs.length && !empty) {
+    if(isBalanced(r.scores)) holder.append(catCard());
+    else if(!pairs.length && !empty) {
       const group=$("friends").cloneNode(false);
       group.removeAttribute("id");
       group.style.width="100%";
@@ -2146,8 +2216,9 @@
       const combos=characters(r.scores);
       h.append(el("b",(i?"■ ":"● ")+labels[i]));
       h.style.color=i?"#2466ac":"#b64019";
-      if(combos.length===1) h.append(animal(...combos[0]));
-      h.append(el("div",ORDER.some(k=>r.scores[k])?joinNames(topTypes(r.scores),"・"):"傾向なし"),el("small",r.id?describe(r):"入力した点数"));
+      if(isBalanced(r.scores)) h.append(catIcon());
+      else if(combos.length===1) h.append(animal(...combos[0]));
+      h.append(el("div",isBalanced(r.scores)?"バランス型":ORDER.some(k=>r.scores[k])?joinNames(topTypes(r.scores),"・"):"傾向なし"),el("small",r.id?describe(r):"入力した点数"));
       headers.append(h);
     });
     const chart=el("canvas",null,"radar");
@@ -2188,6 +2259,7 @@
   }
   function initHome(){
     drawFriends();
+    $("album").append(catCard(true));
     ORDER.forEach((k,a)=>{
       ORDER.forEach((_,b)=>$("album").append(specimen([a,b])));
       const label=el("label",TYPES[k].name);
@@ -2323,7 +2395,7 @@
     const portraits=characters(scores);
     const awards=badges(scores);
     const profileY=y;
-    const profileH=portraits.length?355:240;
+    const profileH=(portraits.length || isBalanced(scores))?355:240;
     y+=profileH+(awards.length?75:0);
     const guideY=y;
     setFont(measure,38);
@@ -2384,7 +2456,12 @@
     setFont(ctx,36);
     ctx.fillText((lastResult.size===12?"12問・30点換算":"40問")+"  /  "+(lastResult.other?"周りから見た姿":"本人の回答"), IMG_W / 2, 155);
 
-    if(portraits.length) {
+    if(isBalanced(scores)) {
+      drawCat(ctx,IMG_W/2-125,profileY+4,250);
+      setFont(ctx,54,"bold");
+      ctx.fillStyle=ink;
+      ctx.fillText(catName,IMG_W/2,profileY+313);
+    } else if(portraits.length) {
       const slot=cardW/portraits.length;
       portraits.forEach(([a,b],i)=>{
         const x=cardX+slot*(i+.5);
