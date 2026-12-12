@@ -1263,6 +1263,76 @@
     .pair-links {gap:8px}
     .pair-links button {font-size:14px}
   }
+  /* 4タイプの入口とキャラ図鑑 */
+  .landscape {pointer-events:auto;isolation:isolate;margin:6px auto 16px}
+  #meadow {position:absolute;top:0;left:0;width:100%;height:auto;z-index:-1;pointer-events:none}
+  #welcome-friends {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3% 1% 0}
+  .welcome-animal {border:0;background:transparent;color:var(--tone);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:0;border-radius:18px}
+  .welcome-animal .animal {width:100%;height:auto;margin:0;filter:drop-shadow(0 2px 0 #fffdf0)}
+  .welcome-animal:nth-child(odd) .animal {transform:rotate(-4deg) translateY(2%)}
+  .welcome-animal:nth-child(even) .animal {transform:rotate(3deg)}
+  .welcome-animal span {display:flex;align-items:center;gap:.2em;background:var(--soft);border:2px solid #fffefa;border-radius:30px;box-shadow:0 2px 4px #62463616;font-weight:750;font-size:clamp(12px,3.45vw,15px);padding:.32em .58em .32em .8em;line-height:1.35;white-space:nowrap}
+  .welcome-animal .icon {width:1em;height:1em;stroke-width:2.4}
+  @media(min-width:880px){.landscape{margin:16px auto 0}}
+  @media(max-width:360px){.welcome-animal span{font-size:11px;padding-inline:.45em}}
+  #album .specimen,#portrait .specimen {display:block;width:100%;color:var(--text);font-family:inherit;line-height:1.65}
+  #album .trait {display:block}
+  #album .specimen::after {content:"";position:absolute;top:13px;right:15px;width:7px;height:7px;border-right:2px solid #856b5b;border-top:2px solid #856b5b;transform:rotate(45deg)}
+  #album-rule dl {margin:10px auto 4px;text-align:left;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:18px;font-size:15px}
+  #album-rule dt {font-weight:bold;color:#964221}
+  #album-rule dd {margin:3px 0 0;line-height:1.8}
+  #album-rule dt:not(:first-child) {margin-top:14px}
+  #show-profile {display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;color:#99411f;font-size:14px;font-weight:700;line-height:1.4;background:#fffefa;border:1px solid #eac6a5;border-radius:40px;margin:10px auto;padding:7px 16px;box-shadow:0 2px 0 #813b1310}
+  #show-profile .icon:last-child {width:1em}
+
+  /* キャラの紹介。小さな画面でも移動と保存はいつでも押せるようにする。 */
+  body:has(#character[open]) {overflow:hidden}
+  #character {width:min(94vw,460px);max-width:none;border:0;padding:0;max-height:94vh;max-height:94dvh;background:#fffdfa;color:var(--text);border-radius:26px;box-shadow:0 20px 90px #4427134d;overflow:hidden}
+  #character::backdrop {background:#3621168a;backdrop-filter:blur(4px)}
+  .profile-frame {display:flex;flex-direction:column;max-height:94vh;max-height:94dvh}
+  .profile-bar,.profile-footer {display:flex;gap:10px;align-items:center;flex-shrink:0}
+  .profile-bar {padding:7px 10px 2px 20px;background:var(--soft);color:var(--tone);font-size:15px;font-weight:700}
+  #profile-context {display:flex;align-items:center;gap:6px;line-height:1.35}
+  #profile-position {font-size:14px;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+  #profile-close {display:grid;place-items:center;width:44px;flex:none;font-size:26px;color:inherit;border-radius:50%;text-decoration:none}
+  .profile-content {min-height:0;overflow:auto;overscroll-behavior:contain;background:linear-gradient(var(--soft),#fffdfa 245px);outline-offset:-3px}
+  .profile-scene {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;place-items:center;max-width:398px;padding:5px 14px 0;margin:0 auto;touch-action:pan-y pinch-zoom}
+  .profile-step {background:#fffefa;color:var(--tone);border:1px solid #fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;box-shadow:0 3px 10px #5b361312}
+  #profile-prev .icon {transform:rotate(180deg)}
+  #profile-art {grid-column:2;grid-row:1;width:min(95%,clamp(128px,21vh,194px));height:auto;border-radius:50%;border:5px solid #fff;box-shadow:0 4px 18px #76491d15}
+  .profile-heading {text-align:center;padding:0 12px}
+  #profile-type {display:table;background:var(--soft);color:var(--tone);font-size:13px;font-weight:700;border-radius:18px;line-height:1.5;padding:4px 13px;margin:12px auto 0}
+  #character-name {font-size:clamp(21px,6vw,26px);letter-spacing:.025em;line-height:1.4;margin:6px 0 0}
+  #profile-voice {margin:5px 0 14px;font-size:16px;font-weight:700;color:var(--tone);line-height:1.6;text-wrap:balance}
+  .profile-text {margin:0 18px 16px;padding:14px 16px;background:white;border:1px solid var(--line);border-radius:18px;font-size:15px;text-align:left;line-height:1.65}
+  .profile-text dt {display:flex;gap:6px;align-items:center;color:var(--tone);font-size:14px;font-weight:bold}
+  .profile-text dt:not(:first-child) {border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+  .profile-text dd {margin:2px 0 0;line-break:strict;text-wrap:pretty}
+  .profile-footer {padding:12px 18px 16px;border-top:1px solid var(--line);background:#fff}
+  .profile-footer button {min-height:46px;margin:0;padding:8px 4px;font-size:15px}
+  #profile-back {width:36%;flex-shrink:0}
+  #save-icon {color:var(--tone);border-color:var(--tint);background:var(--soft)}
+  #img-modal.icon-preview {width:min(94vw,428px)}
+  #img-modal.icon-preview img {width:min(100%,52vh,360px);margin:auto;border-radius:18px}
+  #img-modal.transparent-preview img {background:repeating-conic-gradient(#ede9e4 0 25%,white 0 50%) 0/22px 22px}
+  @media(max-width:365px),(max-height:730px){
+    .profile-bar {font-size:14px;padding:2px 6px 0 14px}
+    .profile-text {margin:0 12px 12px;padding:12px;font-size:14px}
+    .profile-footer {padding:10px 12px;gap:8px}
+    .profile-footer button {font-size:14px}
+    #profile-voice {font-size:15px;margin-bottom:10px}
+    #profile-type {margin-top:7px}
+    .landscape {margin-block:5px 10px}
+  }
+  @media(hover:hover) {
+    .welcome-animal:hover span,#show-profile:hover,.profile-step:hover,#save-icon:hover,#profile-close:hover {background:#fff;box-shadow:0 3px 14px #67411524}
+    #album .specimen:hover {border-color:#d3ad8d}
+  }
+  @media(prefers-reduced-motion:no-preference) and (hover:hover) {
+    .welcome-animal .animal,#portrait .animal {transition:transform .2s ease}
+    .welcome-animal:hover .animal,#portrait .specimen:hover .animal {transform:translateY(-5px) rotate(5deg)}
+    .welcome-animal:nth-child(even):hover .animal {transform:translateY(-5px) rotate(-5deg)}
+  }
 </style>
 </head>
 <body>
@@ -1333,11 +1403,48 @@
       <form method="dialog"><button class="btn-primary">わかった</button></form>
     </div>
   </dialog>
+  <dialog id="character" aria-labelledby="character-name">
+    <div class="profile-frame">
+      <header class="profile-bar">
+        <span id="profile-context"></span>
+        <span id="profile-position"></span>
+        <button id="profile-close" type="button" class="bare" aria-label="紹介を閉じる" autofocus>×</button>
+      </header>
+      <div class="profile-content" id="profile-content" tabindex="0" aria-label="キャラクターの紹介">
+        <div class="profile-scene">
+          <button class="profile-step" id="profile-prev" aria-label="前のキャラ"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <canvas id="profile-art" width="540" height="540" role="img"></canvas>
+          <button class="profile-step" id="profile-next" aria-label="次のキャラ"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </div>
+        <div class="profile-heading" aria-live="polite" aria-atomic="true">
+          <p id="profile-type"></p>
+          <h2 id="character-name"></h2>
+          <p id="profile-voice"></p>
+        </div>
+        <dl class="profile-text">
+          <dt><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>こんなときに活躍</dt>
+          <dd id="profile-scene-text"></dd>
+          <dt><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>うれしいひと言</dt>
+          <dd id="profile-kind"></dd>
+          <dt><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>試してみるなら</dt>
+          <dd id="profile-tip"></dd>
+        </dl>
+      </div>
+      <div class="profile-footer">
+        <button type="button" id="profile-back" class="btn-back"></button>
+        <button type="button" id="save-icon" class="btn-sub"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>アイコンを保存</button>
+      </div>
+    </div>
+  </dialog>
   <section id="screen-start" class="screen active" aria-labelledby="start-title">
     <div class="welcome">
       <h1 id="start-title"><span class="headline"><span class="four">4</span>タイプ</span><span class="title-end">傾向しらべ</span></h1>
-    <p class="intro">あなたの「うれしい」は、どんなとき？</p>
-    <div class="landscape"><canvas id="friends" width="1040" height="320" role="img" aria-label="キツネ、クマ、フクロウ、ウサギの仲間たち"></canvas></div>
+    <p class="intro" id="intro-line">あなたの「うれしい」は、どんなとき？</p>
+      <div class="landscape" role="group" aria-label="4つのタイプのキャラクター紹介">
+        <canvas id="friends" width="1040" height="320" hidden aria-hidden="true"></canvas>
+        <canvas id="meadow" width="1040" height="320" aria-hidden="true"></canvas>
+        <div id="welcome-friends"></div>
+      </div>
     </div>
     <div class="card setup">
       <fieldset><legend><i aria-hidden="true">1</i>だれのことを答える？</legend>
@@ -1371,8 +1478,20 @@
   </section>
   <section id="screen-book" class="screen">
     <h1><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>17キャラ図鑑</h1>
-    <p class="caption">同じ動物でも、得意なことや大切にするものはそれぞれ。</p>
-    <details class="fold rule"><summary>キャラクターの決まり方</summary><p>全問の合計が換算前で3点以下のときは、キャラクターを決めずに結果を表示します。4タイプとも同じ点数で、0点でなければ、にじいろネコが登場します。動物の種類は1位のタイプで決まります。2位が近いと、そのタイプの持ち味も加わります。40問版で4点差以上、12問版で換算前の2点差以上、または2位が0点なら、1位の個性が強いキャラクターになります。1位が2つなら両方の組み合わせ、3つなら同率の動物が並びます。</p></details>
+    <p class="caption">気になるキャラを選んで、得意なことや<br>うれしいひと言をのぞいてみよう。</p>
+    <details class="fold rule" id="album-rule">
+      <summary>キャラクターの決まり方</summary>
+      <dl>
+        <dt>動物は1位のタイプで決まります</dt>
+        <dd>注目型はキツネ、司令型はクマ、法則型はフクロウ、理想型はウサギです。</dd>
+        <dt>2位が近いと、持ち味が加わります</dt>
+        <dd>40問版で3点差以内、12問版で換算前の1点差なら、1位と2位を組み合わせます。2位が0点なら、1位の基本キャラです。</dd>
+        <dt>同点のときは？</dt>
+        <dd>1位が2つなら両方の組み合わせ、3つなら3匹の仲間が並びます。4つとも同じ点数で、0点でなければ、にじいろネコが登場します。</dd>
+        <dt>当てはまる回答が少ないとき</dt>
+        <dd>全問の合計が換算前で3点以下なら、キャラを決めずに回答のまとめを表示します。</dd>
+      </dl>
+    </details>
     <div id="family-picker" role="radiogroup" aria-label="動物で絞り込む"></div>
     <p class="caption" id="family-count" role="status"></p>
     <div class="grid" id="album"></div>
@@ -1483,6 +1602,7 @@
     <div class="card result-top">
       <div id="portrait"></div>
       <p class="trait" id="result-axis" hidden></p>
+      <button id="show-profile" hidden type="button" aria-haspopup="dialog" aria-controls="character"></button>
       <div id="awards"></div>
       <p class="result-title" id="result-title"><span class="prefix">いちばん強い傾向：</span><span id="result-name"></span></p>
       <p class="result-sub" id="result-sub" hidden></p>
@@ -1898,6 +2018,14 @@
   const QUESTION_REVISION=2;
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
+    {
+      version:"2.3.0", date:"2026-12-12",
+      notes:[
+        "トップの4匹を選ぶと、それぞれのタイプの基本キャラに出会えます。",
+        "図鑑と診断結果から、17キャラの得意な場面やうれしいひと言を読めます。",
+        "キャラを正方形のアイコンにして、背景あり・透明の2種類で保存できます。"
+      ]
+    },
     {
       version:"2.2.0", date:"2026-12-12",
       notes:[
@@ -3184,6 +3312,77 @@
     ["絵筆とパレットを持つウサギ","心に描いたものを\n丁寧に形にする。","#ead5ff","#be8bea"],
     ["虹を両手で支えるにじいろネコ","4つの点数がすべて同じときに登場。全問0点は除きます。","#fffdf6","#ffe6c4"]
   ];
+  // 図鑑の読み物。ひと言・得意な場面・うれしい言葉・小さな工夫の順。
+  const stories=[
+    ["ほら、みんな笑った！",
+      "初対面でちょっと静かなとき。自分の失敗談も楽しく話して、みんなの緊張をほぐします。",
+      "さっきの話、帰り道でも思い出して笑っちゃった。",
+      "笑ってくれた人に「そっちはどうだった？」と、マイクを渡してみよう。"],
+    ["一緒にやったら、もっと楽しいよ！",
+      "新しい企画を始めるとき。ひとりずつに声をかけて、最初の一歩をみんなで踏み出します。",
+      "誘ってくれたから、思い切って参加できたよ。",
+      "返事を迷っている人には「見てるだけでもいいよ」と伝えてみよう。"],
+    ["いまのひと言、ちょっと気になるな。",
+      "話し合いで意見がすれ違ったとき。言葉の奥の気持ちに気づいて、みんなに伝わる言い方を探します。",
+      "そうそう、それが言いたかったんだ！",
+      "気持ちを想像したら、決めつける前に「こういうことかな？」と聞いてみよう。"],
+    ["この気持ち、手紙にしよう。",
+      "大事な人をお祝いするとき。ふたりだけの思い出を、相手の心に残る言葉に変えます。",
+      "あの日のこと、覚えていてくれたんだね。",
+      "ぴったりの言葉が見つからない日は、まず「ありがとう」だけでも届けてみよう。"],
+    ["その調子。一緒にゴールしよう！",
+      "チームがあと少しで目標に届きそうなとき。仲間の小さな進歩を見つけて、もうひと踏ん張りを応援します。",
+      "あの応援で、もう一回やってみようと思えたよ。",
+      "応援する前に「いま、どんな手伝いがほしい？」と聞いてみよう。"],
+    ["次は、昨日の記録をこえるぞ！",
+      "練習の成果を試すとき。目標をはっきり決めて、うまくいかなくても次の挑戦に向かいます。",
+      "前より速くなったね。毎日の練習、見てたよ。",
+      "結果と一緒に、今日できるようになったことも一つ記録しよう。"],
+    ["まずはゴールから考えよう。",
+      "やることが多くて時間が足りないとき。締め切りから逆算し、どこから手をつけるかを決めます。",
+      "先に順番を決めてくれたから、間に合ったよ。",
+      "予定に少しだけ余白を残そう。思わぬ変更にも対応しやすくなるよ。"],
+    ["大事にしたいことは、こっちだ。",
+      "進む方向に迷ったとき。何のために始めたのかを思い出し、譲れないことを仲間に伝えます。",
+      "迷ったときに、最初の約束を思い出させてくれたね。",
+      "目指す場所が同じでも、行き方は一つとは限らないよ。別の道も聞いてみよう。"],
+    ["いつもと少し、声が違うね。",
+      "仲間の様子がいつもと違うとき。ささいな変化に気づき、相手が話し始めるまでゆっくり待てます。",
+      "急がせずに聞いてくれたから、話しやすかったよ。",
+      "気になるときは「今、話したい？」とひと声。そっとしておくのも優しさです。"],
+    ["ここまで来たら、次はこっち。",
+      "複雑な作業をみんなで分けるとき。全体を見渡して、一人ひとりが動きやすい手順に整理します。",
+      "どこを担当すればいいか、すぐわかったよ。",
+      "手順を渡したら「やりにくいところはある？」と、使う人の声も聞いてみよう。"],
+    ["どうしてだろう。確かめてみたい！",
+      "不思議なことに出会ったとき。見たことと予想を分けて考え、自分の手で仕組みを確かめます。",
+      "そこに気づくなんて面白いね。一緒に調べよう。",
+      "答えが出る前でも、途中で見つけた面白いことを一つ、誰かに話してみよう。"],
+    ["もう一度だけ、条件を変えてみよう。",
+      "あと少しで納得できそうなとき。試すたびに一つずつ条件を変えて、小さな違いを見つけます。",
+      "何度も試したから、この違いが見つかったんだね。",
+      "始める前に「今日はここまで」を決めよう。続きの楽しみは明日に残しても大丈夫。"],
+    ["この景色、どんな音がするかな。",
+      "言葉にしにくい感動を伝えるとき。音や色、たとえ話を使って、自分が見た世界を誰かと分かち合います。",
+      "聞いていたら、私にもその景色が浮かんだよ。",
+      "まずは短いひと節だけ。完成を待たずに、好きな人に聴いてもらおう。"],
+    ["変えたいなら、今日からやってみよう！",
+      "もっと良くできるのに、と感じたとき。自分が信じるやり方を、まず小さく実行してみせます。",
+      "最初に動いてくれたから、私もやってみたくなったよ。",
+      "いきなり全部を変えずに、仲間と一緒に試せることを一つ選ぼう。"],
+    ["そもそも、何を大事にしたいのかな。",
+      "正解が一つに決まらないとき。立ち止まって問い直し、自分や相手が大切にしている理由を探します。",
+      "その質問のおかげで、本当に望んでいたことに気づいたよ。",
+      "考えがまとまらないときは、最近心が動いた出来事から書き出してみよう。"],
+    ["うん、この色が出したかったんだ。",
+      "頭の中のイメージを形にするとき。細かな色合いや手触りまで、自分らしい仕上がりを追いかけます。",
+      "この小さなところまで、あなたらしさが出てるね。",
+      "いったん手を止めて少し離れて眺めよう。気に入っているところも探してみて。"],
+    ["今日は、どの色の気分かな？",
+      "いろいろな気持ちが重なったとき。仲間との時間、達成感、納得すること、自分らしさのどれにも目を向けられます。",
+      "どれか一つに決めなくていいよ。今日はどうしたい？",
+      "一日の終わりに、いちばんうれしかった瞬間を一つだけ思い出してみよう。"]
+  ];
   const fur = ["#fa9248","#89bef3","#67c5a4","#cca5ed"];
   const dark = ["#c64722","#2761a1","#206955","#804ba3"];
   const ink = "#472e28";
@@ -3745,6 +3944,7 @@
       }
       oval(c,x,119,3.5,3.5,"#f59c31");
     }
+    $("meadow").getContext("2d").drawImage($("friends"),0,0);
     [0,1,2,3].forEach((a)=>drawAnimal(c,a,a,8+a*125,[27,18,23,17][a],129,[-.07,.05,-.04,.07][a]));
   }
   function el(tag, value, cls) {
@@ -3778,7 +3978,8 @@
     return icon;
   }
   function catCard(inBook=false) {
-    const card=el("div",null,"specimen");
+    const card=el("button",null,"specimen");
+    card.dataset.character=16;
     card.append(catIcon(),el("b",catName));
     if(inBook) card.append(el("strong","バランス型"),el("small",roles[16][1]));
     return card;
@@ -3792,7 +3993,8 @@
     return icon;
   }
   function specimen([a,b]) {
-    const card=el("div",null,"specimen");
+    const card=el("button",null,"specimen");
+    card.dataset.character=a*4+b;
     card.dataset.family=a;
     card.append(animal(a,b),el("small",TYPES[ORDER[a]].name+" × "+TYPES[ORDER[b]].name),el("b",names[a][b]));
     return card;
@@ -3984,6 +4186,18 @@
       group.setAttribute("aria-label",joinNames(keys,"・")+"の仲間たち");
       drawThree(group.getContext("2d"),keys,0,0,900);
       holder.append(group);
+    }
+    const profileLink=$("show-profile");
+    const ids=limited?[]:isBalanced(r.scores)?[16]:pairs.length?
+      pairs.map(([a,b])=>a*4+b):topTypes(r.scores).map(k=>basics[ORDER.indexOf(k)]);
+    profileLink.hidden=!ids.length;
+    const context=ids.length===3 && !pairs.length?"同率の3タイプの基本キャラ":"今回のキャラ";
+    const open=id=>showCharacter(ids,id,context);
+    profileLink.replaceChildren(icon("paw"),ids.length>1?"キャラを見比べる":"キャラを詳しく見る",icon("arrow"));
+    profileLink.onclick=ids.length?()=>open(ids[0]):null;
+    for(const card of holder.querySelectorAll(".specimen")) {
+      const id=Number(card.dataset.character);
+      enableProfile(card,()=>open(id),characterName(id));
     }
     trait.hidden=!trait.textContent;
     $("awards").replaceChildren(...badges(r.scores,r.size).map(b=>el("span","★ "+b,"tag")));
@@ -4177,9 +4391,136 @@
     $("show-second").onclick=()=>openResult(second,true);
     if(activate) show("compare");
   }
+  const profileColors=[
+    ["#ffe5be","#ffc480","#933c17"],["#deefff","#abd4ff","#235c94"],
+    ["#d5f5e6","#91dbba","#1f664e"],["#f2e5ff","#d4b5fa","#6d438f"],
+    ["#fff4c4","#ffc9b2","#8b4427"]
+  ];
+  const basics=[0,5,10,15];
+  const characterName=id=>id===16?catName:names[Math.floor(id/4)][id%4];
+  function characterType(id) {
+    if(id===16) return "バランス型";
+    const a=Math.floor(id/4), b=id%4;
+    const type=TYPES[ORDER[a]].name;
+    return a===b ? type+"の基本キャラ" : type+" × "+TYPES[ORDER[b]].name;
+  }
+  // 共有用のアイコンも同じキャラクターを使い、点数・メモ・日付は含めない。
+  function paintAvatar(canvas,id,transparent=false){
+    const c=canvas.getContext("2d"), family=Math.floor(id/4);
+    const [soft,fill]=profileColors[family];
+    c.save();
+    c.scale(canvas.width/512,canvas.height/512);
+    c.clearRect(0,0,512,512);
+    if(!transparent){
+      const sky=c.createLinearGradient(0,0,120,512);
+      sky.addColorStop(0,soft);
+      sky.addColorStop(1,fill);
+      c.fillStyle=sky;c.fillRect(0,0,512,512);
+      for(let y=12;y<512;y+=38)for(let x=12+(y%76===12?0:19);x<512;x+=38)
+        oval(c,x,y,3,3,"#ffffff80");
+      oval(c,256,251,215,215,"#fffdf17a");
+      c.lineWidth=3;c.setLineDash([6,10]);
+      oval(c,256,251,231,231,null,"#fffdf5df");
+      c.setLineDash([]);
+      paint(c,"M0 421Q118 340 265 413T512 377V512H0Z","#ffffff75");
+      paint(c,"M0 442Q150 484 320 408T512 420V512H0Z","#ffffff9a");
+      for(const [x,y,k] of [[70,142,1],[412,87,.86],[454,319,.7],[94,393,.72],[361,454,.48]]){
+        c.save();c.translate(x,y);c.scale(k,k);
+        paint(c,"M0 -23Q3 -4 18 0Q3 3 0 23Q-3 3 -18 0Q-3 -4 0 -23","#fffdfa");
+        c.restore();
+      }
+    }
+    const size=transparent?458:394;
+    drawAnimal(c,family,id===16?4:id%4,(512-size)/2,(512-size)/2+2,size);
+    c.restore();
+    return canvas;
+  }
+  let profileIds=[],profileIndex=0;
+  function renderCharacter() {
+    const id=profileIds[profileIndex], dialog=$("character");
+    const [voice,scene,kind,tip]=stories[id];
+    const [soft,fill,accent]=profileColors[Math.floor(id/4)];
+    dialog.style.setProperty("--soft",soft);
+    dialog.style.setProperty("--tint",fill);
+    dialog.style.setProperty("--tone",accent);
+    $("profile-position").textContent=profileIds.length>1 ? (profileIndex+1)+" / "+profileIds.length : "";
+    $("profile-prev").hidden=$("profile-next").hidden=profileIds.length<2;
+    $("profile-art").setAttribute("aria-label",roles[id][0]);
+    paintAvatar($("profile-art"),id);
+    $("profile-type").textContent=characterType(id);
+    $("character-name").textContent=characterName(id);
+    $("profile-voice").textContent="「"+voice+"」";
+    $("profile-scene-text").textContent=scene;
+    $("profile-kind").textContent="「"+kind+"」";
+    $("profile-tip").textContent=tip;
+    $("profile-content").scrollTop=0;
+  }
+  function showCharacter(ids,id,title) {
+    profileIds=ids;
+    profileIndex=ids.indexOf(id);
+    $("profile-context").replaceChildren(icon("paw"),title);
+    $("profile-back").textContent={start:"トップへ",book:"図鑑へ",result:"結果へ"}[current];
+    renderCharacter();
+    $("character").showModal();
+  }
+  function enableProfile(button,action,label) {
+    button.type="button";
+    button.setAttribute("aria-haspopup","dialog");
+    button.setAttribute("aria-controls","character");
+    button.setAttribute("aria-label",label+"の紹介を見る");
+    button.onclick=action;
+  }
+  function setupCharacterGuide(){
+    const dialog=$("character");
+    const turn=step=>{
+      if(profileIds.length<2) return;
+      profileIndex=(profileIndex+step+profileIds.length)%profileIds.length;
+      renderCharacter();
+    };
+    $("profile-close").onclick=$("profile-back").onclick=()=>dialog.close();
+    dialog.onclick=e=>{if(e.target===dialog) dialog.close();};
+    $("profile-prev").onclick=()=>turn(-1);
+    $("profile-next").onclick=()=>turn(1);
+    dialog.addEventListener("keydown",e=>{
+      if(e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+      if(e.key==="ArrowRight" || e.key==="ArrowLeft"){
+        e.preventDefault();
+        turn(e.key==="ArrowRight"?1:-1);
+      }
+    });
+    const scene=dialog.querySelector(".profile-scene");
+    let start=null;
+    scene.addEventListener("touchstart",e=>{
+      start=e.touches.length===1 && !e.target.closest("button")?e.touches[0]:null;
+    },{passive:true});
+    scene.addEventListener("touchend",e=>{
+      if(!start) return;
+      const end=e.changedTouches[0], dx=end.clientX-start.clientX, dy=end.clientY-start.clientY;
+      start=null;
+      if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) turn(dx<0?1:-1);
+    },{passive:true});
+    scene.addEventListener("touchcancel",()=>{start=null;});
+    basics.forEach((id,i)=>{
+      const button=el("button",null,"welcome-animal");
+      button.style.setProperty("--tone",profileColors[i][2]);
+      button.style.setProperty("--soft",profileColors[i][0]);
+      const tag=el("span",TYPES[ORDER[i]].name);
+      tag.append(icon("arrow"));
+      button.append(animal(i,i),tag);
+      enableProfile(button,()=>showCharacter(basics,id,"4タイプの仲間たち"),TYPES[ORDER[i]].name+"・"+characterName(id));
+      $("welcome-friends").append(button);
+    });
+  }
   function setupAlbum() {
     const picker=$("family-picker"), cards=[...$("album").children];
     const families=["キツネ","クマ","フクロウ","ウサギ","ネコ"];
+    cards.forEach(card=>{
+      const id=Number(card.dataset.character);
+      enableProfile(card,()=>{
+        const ids=cards.filter(item=>!item.hidden).map(item=>Number(item.dataset.character));
+        showCharacter(ids,id,"キャラ図鑑");
+      },characterName(id));
+    });
     const select=key=>{
       let count=0;
       cards.forEach(card=>{
@@ -4215,11 +4556,12 @@
     ORDER.forEach((k,a)=>{
       ORDER.forEach((_,b)=>{
         const card=specimen([a,b]);
-        card.append(el("p",roles[a*4+b][1],"trait"));
+        card.append(el("span",roles[a*4+b][1],"trait"));
         $("album").append(card);
       });
     });
     setupAlbum();
+    setupCharacterGuide();
     const intro=$("intro-guide");
     $("intro-open").onclick=()=>intro.showModal();
     intro.onclick=e=>{if(e.target===intro) intro.close();};
@@ -4228,6 +4570,7 @@
       const n=selected("length");
       $("start-action").textContent=n+"問ではじめる";
       const person=selected("who")==="other"?"その人":"自分";
+      $("intro-line").textContent=person==="自分"?"あなたの「うれしい」は、どんなとき？":"あの人が笑顔になるのは、どんなとき？";
       $("mode-hint").textContent=n==="40"?person+"の傾向を、4つの場面ごとに見られます。":person+"の4つの傾向が約1分でわかります。";
     };
     document.querySelectorAll(".choices input").forEach(input=>input.onchange=hint);
@@ -4749,10 +5092,13 @@
 
   let imageOpener=null;
   function selectFormat(short) {
+    const avatar=imageOpener===$("save-icon");
     const comparing=current==="compare";
-    const format=comparing?"比較カード":short?"SNS用":"詳細版";
+    const format=avatar?(short?"透明背景":"背景あり"):comparing?"比較カード":short?"SNS用":"詳細版";
     $("formats").hidden=comparing;
-    $("img-modal-lead").textContent=comparing?"比較カードを保存・共有":"画像で保存・共有";
+    $("img-modal-lead").textContent=avatar?"アイコンを保存":comparing?"比較カードを保存・共有":"画像で保存・共有";
+    $("img-modal").classList.toggle("icon-preview",avatar);
+    $("img-modal").classList.toggle("transparent-preview",avatar && short);
     $("format-short").setAttribute("aria-pressed",String(short));
     $("format-full").setAttribute("aria-pressed",String(!short));
     const preview=$("img-modal-img"),download=$("img-modal-download");
@@ -4761,18 +5107,21 @@
     clearResultImage();
     try {
       const r=lastResult;
-      const canvas=comparing ? drawComparisonImage(pair.card) :
+      const id=profileIds[profileIndex];
+      const canvas=avatar ? paintAvatar(Object.assign(el("canvas"),{width:1024,height:1024}),id,short) :
+        comparing ? drawComparisonImage(pair.card) :
         short?drawSocialImage(r):drawResultImage(r.scores,topTypes(r.scores),r.scenes);
       const data=canvas.toDataURL("image/png");
       if(!data.startsWith("data:image/png")) throw Error("PNG");
       const blob=dataURLToBlob(data);
-      const name=comparing?"4type-comparison.png":short?"4type-card.png":"4type-result.png";
+      const name=avatar ? "4type-icon-"+(id+1)+(short?"-transparent":"")+".png" :
+        comparing?"4type-comparison.png":short?"4type-card.png":"4type-result.png";
       let file=null,url=data;
       try {url=URL.createObjectURL(blob);} catch {}
       try {file=new File([blob],name,{type:"image/png"});} catch {}
-      resultImage={url,file};
+      resultImage={url,file,title:avatar?characterName(id)+"のアイコン":"4タイプ傾向しらべの結果"};
       preview.src=url;
-      preview.alt="4タイプ傾向しらべの結果（"+format+"）";
+      preview.alt=resultImage.title+"（"+format+"）";
       download.href=url;
       download.download=name;
       $("img-status").textContent=format+" ・ "+canvas.width+" × "+canvas.height+" px";
@@ -4791,7 +5140,7 @@
     const image=resultImage;
     if(!image?.file) return;
     try {
-      await navigator.share({files:[image.file],title:"4タイプ傾向しらべの結果"});
+      await navigator.share({files:[image.file],title:image.title});
     } catch(err) {
       if(image===resultImage && err.name!=="AbortError")
         $("img-status").textContent="共有できませんでした。画像をダウンロードしてお使いください。";
@@ -4799,6 +5148,9 @@
   }
   function onSaveImageClick(event) {
     imageOpener=event.currentTarget;
+    const avatar=imageOpener===$("save-icon");
+    $("format-full").replaceChildren(avatar?"背景あり":"詳細版",el("small",avatar?"カラー":"取扱説明書つき"));
+    $("format-short").replaceChildren(avatar?"背景なし":"SNS用",el("small",avatar?"透明PNG":"縦長カード 4：5"));
     selectFormat(false);
     $("img-modal").showModal();
     document.body.style.overflow="hidden";
@@ -4810,6 +5162,7 @@
   function setupImages() {
     const modal=$("img-modal");
     $("save-pair").onclick=onSaveImageClick;
+    $("save-icon").onclick=onSaveImageClick;
     $("format-short").onclick=()=>selectFormat(true);
     $("format-full").onclick=()=>selectFormat(false);
     $("share-file").onclick=shareImage;
