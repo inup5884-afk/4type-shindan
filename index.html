@@ -497,6 +497,10 @@
   .logitem .rowbtn {border:0}
   .logitem .bare {flex-shrink:0}
   .logitem .animal {width:62px;margin:0}
+  #manual-scale {margin:12px 0 0}
+  #manual-scale legend {font-size:15px;padding-bottom:9px}
+  #manual-scale span {font-size:14px;min-height:44px;padding:8px 4px}
+  #manual-hint {margin-top:10px;text-align:left;line-height:1.65;text-wrap:pretty;word-break:auto-phrase}
   #fields {margin-top:12px}
   #fields input,#fields select {padding:10px;width:100%;min-height:46px;border-radius:10px;border:1px solid #ae998a;font:inherit;font-size:17px;color:var(--text);background:#fff}
   #fields label {min-width:0}
@@ -1191,6 +1195,7 @@
   }
   /* 比較結果。画面と画像でオレンジ・青の対応を統一 */
   #screen-compare {max-width:670px}
+  #previous-pair {margin:12px 0 0;padding:8px 12px;font-size:15px;text-wrap:balance}
   #pair-top {margin:12px auto 0;font-size:14px;color:#884628}
   #advice .sample-phrase {display:block;background:#fff4de;border-radius:6px 16px 16px 16px;padding:11px 14px;font-weight:bold;color:#733e20;margin-top:10px}
   @media(min-width:850px){
@@ -1289,13 +1294,13 @@
   body:has(#character[open]) {overflow:hidden}
   #character {width:min(94vw,460px);max-width:none;border:0;padding:0;max-height:94vh;max-height:94dvh;background:#fffdfa;color:var(--text);border-radius:26px;box-shadow:0 20px 90px #4427134d;overflow:hidden}
   #character::backdrop {background:#3621168a;backdrop-filter:blur(4px)}
-  .profile-frame {display:flex;flex-direction:column;max-height:94vh;max-height:94dvh}
+  .profile-frame {display:flex;flex-direction:column;height:min(94vh,790px);height:min(94svh,790px);max-height:94dvh}
   .profile-bar,.profile-footer {display:flex;gap:10px;align-items:center;flex-shrink:0}
   .profile-bar {padding:7px 10px 2px 20px;background:var(--soft);color:var(--tone);font-size:15px;font-weight:700}
   #profile-context {display:flex;align-items:center;gap:6px;line-height:1.35}
   #profile-position {font-size:14px;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
   #profile-close {display:grid;place-items:center;width:44px;flex:none;font-size:26px;color:inherit;border-radius:50%;text-decoration:none}
-  .profile-content {min-height:0;overflow:auto;overscroll-behavior:contain;background:linear-gradient(var(--soft),#fffdfa 245px);outline-offset:-3px}
+  .profile-content {flex:1;min-height:0;scrollbar-gutter:stable both-edges;overflow:auto;overscroll-behavior:contain;background:linear-gradient(var(--soft),#fffdfa 245px);outline-offset:-3px}
   .profile-scene {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;place-items:center;max-width:398px;padding:5px 14px 0;margin:0 auto;touch-action:pan-y pinch-zoom}
   .profile-step {background:#fffefa;color:var(--tone);border:1px solid #fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;box-shadow:0 3px 10px #5b361312}
   #profile-prev .icon {transform:rotate(180deg)}
@@ -1542,8 +1547,15 @@
         <div id="candidates"></div>
       </details>
       <details class="fold"><summary>手元の結果から点数を入力</summary>
+        <fieldset id="manual-scale" hidden>
+          <legend>手元の結果に合わせて選ぼう</legend>
+          <div class="choices">
+            <label><input id="manual-display" type="radio" name="manual-scale" value="30" checked><span>30点換算</span></label>
+            <label><input id="manual-raw" type="radio" name="manual-scale" value="9"><span>9点満点</span></label>
+          </div>
+        </fieldset>
         <form id="manual">
-          <p id="manual-hint" class="hint"></p>
+          <p id="manual-hint" aria-live="polite" class="hint"></p>
           <div id="fields" class="grid"></div>
           <button class="btn-sub">この点数で比べる</button>
         </form>
@@ -1568,6 +1580,7 @@
     <button class="btn-sub" id="show-second"></button>
     <button class="btn-back" id="show-first"></button>
     </div>
+    <button id="previous-pair" type="button" class="btn-back" hidden>← 前の比較にもどる</button>
     <button class="bare" id="pair-top"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>比較結果の先頭へ</button>
   </section>
 
@@ -2019,6 +2032,15 @@
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
     {
+      version:"2.3.1", date:"2026-12-12",
+      notes:[
+        "開始直後の連続タップによる誤回答を防ぎ、回答中にページを離れるときはブラウザに確認を求めます。",
+        "12問版の比較で9点満点と30点換算を選べます。バランス型の説明も表示中の点数にそろえました。",
+        "続けて比較したとき、ホームに戻るまでは前の比較を開けます。履歴検索と別タブでの削除も改善しました。",
+        "当てはまる回答が少ないときの画像の★表示と、キャラ紹介の矢印の位置を直しました。"
+      ]
+    },
+    {
       version:"2.3.0", date:"2026-12-12",
       notes:[
         "トップの4匹を選ぶと、それぞれのタイプの基本キャラに出会えます。",
@@ -2152,10 +2174,12 @@
     svg.append(use);
     return svg;
   }
-  function markSaved(saved) {
-    $("keep").replaceChildren(icon(saved?"check":"bookmark"),saved?"保存済み":"履歴に保存");
-    $("keep").classList.toggle("is-saved",saved);
-    $("keep").title=saved?"診断履歴を開く":"このブラウザに保存";
+  function markSaved(saved,removed=false) {
+    const keep=$("keep");
+    keep.replaceChildren(icon(saved?"check":"bookmark"),saved?"保存済み":removed?"もう一度保存":"履歴に保存");
+    keep.classList.toggle("is-saved",saved);
+    keep.toggleAttribute("data-removed",removed);
+    keep.title=saved?"診断履歴を開く":"このブラウザに保存";
   }
   function tinyPortrait(r) {
     const holder=el("span",null,"mini-art");
@@ -2424,9 +2448,24 @@
   let previous="start", previousY=0;
   // 履歴を見ている間だけ、元の結果と比較相手をメモリに残す。
   const returnPoints=[];
-  function startQuiz(n,observer,comparison=null) {
+  // 画面が切り替わるときだけ、同じ場所への連続タップを受け流す。
+  const tapDelay=320;
+  function rememberTap(event) {
+    lastTap=event?.detail>0 ?
+      {x:event.clientX,y:event.clientY,until:performance.now()+tapDelay} : null;
+  }
+  function confirmLeave(event) {
+    event.preventDefault();
+    event.returnValue=true;
+  }
+  function clearAnswers() {
+    window.removeEventListener("beforeunload",confirmLeave);
+    answers=[];
+    order=[];
+  }
+  function startQuiz(n,observer,comparison,event) {
     nextAnswerAt=0;
-    lastTap=null;
+    rememberTap(event);
     size=n;
     other=observer;
     pending=comparison;
@@ -2444,7 +2483,7 @@
     const scores=calcScores();
     if(size===12) ORDER.forEach(k=>scores[k]=quickPoints[scores[k]]);
     const r={id:Date.now(),appVersion:APP_VERSION,revision:QUESTION_REVISION,size,other,scores,scenes:size===40?calcScenes():[]};
-    answers=[];order=[];
+    clearAnswers();
     if(pending) {
       const request=pending;
       pending=null;
@@ -2458,14 +2497,18 @@
   }
   function goHome(){
     if(current==="quiz" && answers.some(v=>v!==null) && !confirm("途中の回答を破棄してもいいですか？")) return;
+    clearAnswers();
     if(current==="quiz" && pending) {
-      answers=[];order=[];
       const passBack=pending.mode!=="change";
       pending=null;
       show(passBack?"pass":"choose");
       return;
     }
-    pair=null;pending=null;lastResult=null;answers=[];order=[];
+    pair=null;pending=null;lastResult=null;
+    // ホームへ戻ったら比較の操作に結び付いた過去の組み合わせも解放する。
+    $("second").onclick=$("begin-second").onclick=$("show-first").onclick=$("show-second").onclick=null;
+    $("manual").onsubmit=$("candidate-list").ontoggle=null;
+    $("candidates").replaceChildren();
     returnPoints.length=0;
     clearResultImage();
     show("start");
@@ -2518,9 +2561,33 @@
       return true;
     } catch {return false;}
   }
+  // 「保存済み」を押す直前に別タブで削除された場合も、勝手に書き戻さない。
+  function refreshHistory(items=readLog()) {
+    updateLogCount(items.length);
+    if(lastResult) {
+      const record=items.find(item=>item.id===lastResult.id);
+      const saved=$("keep").classList.contains("is-saved");
+      if(saved && !record) {
+        markSaved(false,true);
+        $("saved").textContent="この結果は履歴から削除されました。";
+      } else if(record) {
+        if(!saved) {
+          markSaved(true);
+          $("saved").textContent="";
+        }
+        const memo=$("saved").querySelector("button");
+        if(memo) memo.replaceChildren(icon("pencil"),record.memo?"メモを編集":"メモをつける");
+      }
+    }
+    if(current==="log") renderLog();
+    if(current==="choose" && $("candidate-list").open) $("candidate-list").ontoggle();
+  }
   function saveRecord(){
+    if($("keep").hasAttribute("data-removed") &&
+       !confirm("削除された診断結果を、このブラウザの履歴にもう一度保存しますか？")) return;
     const items=readLog();
     if(items.some(r=>r.id===lastResult.id)) {openLog();return;}
+    if($("keep").classList.contains("is-saved")) {refreshHistory(items);return;}
     if(items.length>=50) {
       $("saved").textContent="履歴が50件あります。不要な履歴を削除してから保存してください。";
       return;
@@ -2616,6 +2683,10 @@
   }
   function initLog() {
     updateLogCount(readLog().length);
+    window.addEventListener("storage",event=>{
+      if(event.key===storageKey || event.key===null) refreshHistory();
+    });
+    window.addEventListener("pageshow",event=>{if(event.persisted) refreshHistory();});
     $("log-query").oninput=filterLog;
     $("log-size").onchange=$("log-who").onchange=filterLog;
     $("log-reset").onclick=()=>{
@@ -2684,8 +2755,9 @@
       const open=recordButton(r,()=>openSavedResult(r,items));
       const family=topTypes(r.scores);
       const title=analyze(r.scores,family,r.size);
-      const group=title.sparse || title.allZero ? "" : isBalanced(r.scores)?"ネコ バランス型":family.map(k=>["キツネ","クマ","フクロウ","ウサギ"][ORDER.indexOf(k)]).join(" ");
-      row.dataset.search=normalizeQuery([r.memo,group,title.headline,recordDetails(r).join(" "),...characters(r.scores,r.size).map(([a,b])=>names[a][b])].join(" "));
+      const ids=profileCharacters(r);
+      const keywords=ids.flatMap(id=>[characterName(id),characterType(id),families[Math.floor(id/4)]]);
+      row.dataset.search=normalizeQuery([r.memo,title.headline,...keywords,...recordDetails(r)].join(" "));
       const actions=el("div",null,"record-actions");
       const memo=el("button",r.memo?"メモを編集":"メモ","log-tool edit-memo");
       memo.prepend(icon("pencil"));
@@ -2742,29 +2814,44 @@
     change:"前回からの変化"
   };
   function setupManualFields(size,subject) {
-    const fields=$("fields");
+    const quick=size===12, fields=$("fields"), scale=$("manual-scale");
+    scale.hidden=!quick;
+    const startRaw=quick && $("scale-raw").getAttribute("aria-pressed")==="true";
+    $(startRaw?"manual-raw":"manual-display").checked=true;
     fields.replaceChildren();
-    $("manual-hint").textContent=subject+size+"問版の結果を見ながら、"+
-      (size===12?"表示された点数を選んでください。比較は9点満点で行います。":"0〜30の整数で点数を入力してください。");
-    ORDER.forEach(k=>{
+    for(const k of ORDER) {
       const label=el("label",TYPES[k].name);
-      const input=el(size===12?"select":"input");
+      const input=el(quick?"select":"input");
       input.id="num-"+k;
       input.required=true;
-      if(size===12) {
-        input.append(new Option("選択",""));
-        quickPoints.forEach(value=>input.append(new Option(value+"点",String(value))));
-      } else {
-        Object.assign(input,{type:"number",min:"0",max:"30",step:"1",inputMode:"numeric"});
-      }
+      if(!quick) Object.assign(input,{type:"number",min:"0",max:"30",step:"1",inputMode:"numeric"});
       label.append(input);
       fields.append(label);
-    });
+    }
+    function updateScale(){
+      const raw=$("manual-raw").checked;
+      $("manual-hint").textContent=subject+"点数を"+(raw?"9点満点":"30点換算")+"で選んでください。"+
+        (raw?"":"比較表は9点満点で表示します。");
+      // どちらの単位でも選択肢の順番は同じ。入力済みの点数も一緒に換算する。
+      for(const field of fields.querySelectorAll("select")) {
+        const selected=field.selectedIndex;
+        field.replaceChildren(new Option("選択",""));
+        quickPoints.forEach((converted,index)=>{
+          const value=raw?index:converted;
+          field.append(new Option(value+"点",String(value)));
+        });
+        field.selectedIndex=Math.max(0,selected);
+      }
+    }
+    scale.onchange=quick?updateScale:null;
+    if(quick) updateScale();
+    else $("manual-hint").textContent=subject+"点数を0〜30の整数で入力してください。";
   }
   function choose(mode) {
     const first=lastResult;
     const observer=mode==="view"?!first.other:mode==="change"?first.other:false;
-    const request={mode,first};
+    // 先に開いていた比較は今回の比較からだけ参照し、端末の履歴には保存しない。
+    const request={mode,first,previousPair:pair};
     $("choose-title").textContent=modes[mode];
     $("compare-source").replaceChildren(tinyPortrait(first),el("b",portraitName(first)||analyze(first.scores,topTypes(first.scores),first.size).headline),
       el("small",first.size+"問・"+(first.other?"他者視点":"本人の回答")));
@@ -2791,10 +2878,10 @@
       for(const r of choices) candidates.append(recordButton(r,()=>{closeChoices(); compare(request,r);}));
       if(!choices.length) candidates.append(el("p","比較できる履歴はありません。同じ質問数で、目的に合う結果が対象です。","hint"));
     };
-    const proceed=()=>startQuiz(first.size,observer,request);
-    $("second").onclick=()=>{
+    const proceed=event=>startQuiz(first.size,observer,request,event);
+    $("second").onclick=event=>{
       closeChoices();
-      if(change) {proceed();return;}
+      if(change) {proceed(event);return;}
       $("pass-note").textContent=task+" 回答が終わると、2つの結果が表示されます。";
       $("begin-second").textContent="回答をはじめる（"+first.size+"問）";
       $("begin-second").onclick=proceed;
@@ -2805,13 +2892,14 @@
     $("manual").onsubmit=e=>{
       e.preventDefault();
       const scores={};
+      const raw=first.size===12 && $("manual-raw").checked;
       for(const k of ORDER) {
         const field=$("num-"+k), value=Number(field.value);
-        if(!field.value || !validPoint(value,30) || (first.size===12 && !quickPoints.includes(value))) {
+        if(!field.value || !validPoint(value,raw?9:30) || (first.size===12 && !raw && !quickPoints.includes(value))) {
           field.focus();
           return;
         }
-        scores[k]=value;
+        scores[k]=raw?quickPoints[value]:value;
       }
       closeChoices();
       compare(request,{scores,other:observer,size:first.size,id:null,scenes:[]});
@@ -2858,14 +2946,16 @@
 
   function answer(score,event) {
     if(current!=="quiz" || performance.now()<nextAnswerAt) return;
-    nextAnswerAt=performance.now()+320;
+    lastTap=null;
+    nextAnswerAt=performance.now()+tapDelay;
+    if(!answers.some(value=>value!==null)) window.addEventListener("beforeunload",confirmLeave);
     answers[pos] = score;
     if (pos < order.length - 1) {
       pos++;
       renderQuestion();
       if(window.scrollY>0) window.scrollTo(0,0);
     } else {
-      if(event.detail>0) lastTap={x:event.clientX,y:event.clientY};
+      rememberTap(event);
       finishQuiz();
     }
   }
@@ -2898,12 +2988,18 @@
     return keys.map(function (k) { return TYPES[k].name; }).join(sep);
   }
 
+  function balanceLabel(points,unit) {
+    return "4タイプすべてが"+points+"点で並びました（"+unit+"）";
+  }
   function renderScores(r,raw) {
     const quick=r.size===12;
     const max=raw?9:30;
     const scores=raw ? Object.fromEntries(ORDER.map(k=>[k,rawPoint(r.scores[k],r.size)])) : r.scores;
     const top=topTypes(scores);
     const sparse=isSparse(r.scores,r.size);
+    if(isBalanced(scores)) {
+      $("result-sub").textContent=balanceLabel(scores[top[0]],raw?"9点満点":quick?"30点換算":"30点満点");
+    }
     $("scale-toggle").hidden=!quick;
     $("scale-raw").setAttribute("aria-pressed",String(raw));
     $("scale-display").setAttribute("aria-pressed",String(!raw));
@@ -3019,7 +3115,7 @@
       info.label = "2つの傾向が同じくらい強く出ています";
     } else if (isBalanced(scores)) {
       info.headline = "バランス型";
-      info.label = "4タイプすべてが"+scores[top[0]]+"点で並びました";
+      info.label=balanceLabel(scores[top[0]],info.quick?"30点換算":"30点満点");
     } else if (top.length === 3) {
       info.headline = "3タイプ同率";
       info.label = top.map(function (k) { return TYPES[k].name; }).join("・") + "\n同じくらい強く出ています";
@@ -4188,8 +4284,7 @@
       holder.append(group);
     }
     const profileLink=$("show-profile");
-    const ids=limited?[]:isBalanced(r.scores)?[16]:pairs.length?
-      pairs.map(([a,b])=>a*4+b):topTypes(r.scores).map(k=>basics[ORDER.indexOf(k)]);
+    const ids=profileCharacters(r,pairs);
     profileLink.hidden=!ids.length;
     const context=ids.length===3 && !pairs.length?"同率の3タイプの基本キャラ":"今回のキャラ";
     const open=id=>showCharacter(ids,id,context);
@@ -4389,6 +4484,9 @@
     buttons.replaceChildren(...ordered);
     $("show-first").onclick=()=>openResult(first,true);
     $("show-second").onclick=()=>openResult(second,true);
+    $("previous-pair").hidden=!request.previousPair;
+    $("previous-pair").textContent=request.previousPair
+      ? "← 前の比較にもどる（"+modes[request.previousPair.request.mode]+"）" : "";
     if(activate) show("compare");
   }
   const profileColors=[
@@ -4397,6 +4495,14 @@
     ["#fff4c4","#ffc9b2","#8b4427"]
   ];
   const basics=[0,5,10,15];
+  const families=["キツネ","クマ","フクロウ","ウサギ","ネコ"];
+  // 結果に表示する全キャラをそのまま履歴の検索にも使う。
+  function profileCharacters(r,pairs=characters(r.scores,r.size)) {
+    if(isBalanced(r.scores)) return [16];
+    if(pairs.length) return pairs.map(([a,b])=>a*4+b);
+    const top=topTypes(r.scores);
+    return top.length===3 && !isSparse(r.scores,r.size) ? top.map(k=>basics[ORDER.indexOf(k)]) : [];
+  }
   const characterName=id=>id===16?catName:names[Math.floor(id/4)][id%4];
   function characterType(id) {
     if(id===16) return "バランス型";
@@ -4513,7 +4619,6 @@
   }
   function setupAlbum() {
     const picker=$("family-picker"), cards=[...$("album").children];
-    const families=["キツネ","クマ","フクロウ","ウサギ","ネコ"];
     cards.forEach(card=>{
       const id=Number(card.dataset.character);
       enableProfile(card,()=>{
@@ -4573,9 +4678,9 @@
       $("intro-line").textContent=person==="自分"?"あなたの「うれしい」は、どんなとき？":"あの人が笑顔になるのは、どんなとき？";
       $("mode-hint").textContent=n==="40"?person+"の傾向を、4つの場面ごとに見られます。":person+"の4つの傾向が約1分でわかります。";
     };
-    document.querySelectorAll(".choices input").forEach(input=>input.onchange=hint);
+    document.querySelectorAll(".setup .choices input").forEach(input=>input.onchange=hint);
     hint();
-    $("btn-start").onclick=()=>startQuiz(Number(selected("length")),selected("who")==="other");
+    $("btn-start").onclick=event=>startQuiz(Number(selected("length")),selected("who")==="other",null,event);
     $("gallery").onclick=()=>{previous=current;previousY=window.scrollY;show("book");};
     document.querySelectorAll("[data-return]").forEach(b=>b.onclick=()=>{
       show(previous,true);window.scrollTo(0,previousY);
@@ -4588,6 +4693,10 @@
     $("btn-retry").onclick=goHome;
     $("cancel-choose").onclick=()=>show("result");
     $("back-pair").onclick=()=>show("compare");
+    $("previous-pair").onclick=()=>{
+      const prior=pair?.request.previousPair;
+      if(prior) compare(prior.request,prior.second);
+    };
     $("return-result").onclick=restoreResult;
     Object.keys(modes).forEach(mode=>$(mode).onclick=()=>choose(mode));
   }
@@ -4849,7 +4958,7 @@
     ctx.fillText("4つの傾向の点数（30点満点）", innerX, barsTop + 60 + 50);
     var by = barsTop + 60 + 70;
     ORDER.forEach(function (k) {
-      var isTop = scores[k] && top.indexOf(k) >= 0;
+      var isTop = !limited && top.includes(k);
       // ラベルと点数
       ctx.fillStyle = IMG_COLORS[k];
       ctx.beginPath();
@@ -5204,10 +5313,10 @@
   $("btn-save-bottom").addEventListener("click", onSaveImageClick);
   setupImages();
   buildExplainScreen();
-  // 最終回答の直後に同じ位置をタップしても、次画面のボタンを押さない。
+  // 開始ボタンと最終回答の位置には、遷移先の別のボタンが重なることがある。
   document.addEventListener("click",event=>{
-    if(!lastTap || current==="quiz") return;
-    if(performance.now()>=nextAnswerAt) {lastTap=null;return;}
+    if(!lastTap) return;
+    if(performance.now()>=lastTap.until) {lastTap=null;return;}
     if(event.detail>0 && Math.hypot(event.clientX-lastTap.x,event.clientY-lastTap.y)<36) {
       event.preventDefault();
       event.stopImmediatePropagation();
