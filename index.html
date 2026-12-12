@@ -440,7 +440,7 @@
   .bare:hover {color:var(--accent-dark);text-decoration:underline}
   #home {letter-spacing:.05em}
   #start-title {font-size:clamp(25px,7.8vw,40px);margin:4px 0;letter-spacing:.04em;font-weight:900}
-  #start-title span {color:var(--accent);font-size:1.23em;line-height:1}
+
   .intro,.hint,.links,.specimen,#awards {text-align:center}
   .intro {font-size:clamp(14px,4vw,18px);margin:4px 0;color:#644b3c}
   #friends {display:block;width:100%;position:relative;margin-bottom:-9px;pointer-events:none}
@@ -558,9 +558,374 @@
   #album .specimen:first-child {grid-column:1/-1;background:#fff4d7;padding:12px 18px}
   #album .specimen:first-child strong {color:#98311a}
   #album .specimen:first-child b {font-size:19px}
+  /* 共通のレイアウトとナビゲーション */
+  :root {
+    --text:#412e29;--sub:#766254;--line:#e9dece;--bg:#fffbef;
+    --accent:#d44b25;--accent-dark:#9d381b;
+    --shadow:0 4px 0 #97501b08,0 12px 32px #8352180a;
+  }
+  body {
+    min-height:100vh;min-height:100svh;position:relative;
+    background:radial-gradient(ellipse at top,#fffef7,#fff8e9 85%);
+    font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    isolation:isolate;
+  }
+  body:before {content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(#dbb58146 .8px,transparent 1px) 0 0/21px 21px}
+  .symbols {position:absolute;pointer-events:none}
+  @media(min-width:880px) and (max-height:750px) {
+    body #hills {height:75px}
+  }
+  #hills {position:absolute;bottom:0;width:100%;height:min(18vh,13vw);z-index:-1;pointer-events:none;display:none}
+  body:has(#screen-start.active) #hills {display:block}
+  main {max-width:1110px;padding:14px clamp(14px,4vw,40px) calc(34px + env(safe-area-inset-bottom))}
+  .screen {max-width:640px;margin:auto}
+  .screen:focus,[tabindex="-1"]:focus {outline:none}
+  h1,h2,h3,legend,.btn-primary,.btn-sub,.rowbtn,.answer {text-wrap:balance;line-break:strict}
+  .icon {display:inline-block;vertical-align:-.22em;width:1.24em;height:1.24em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  h1>.icon,h2>.icon,.btn-sub .icon {margin-right:.38em}
+  h1>.icon,h2>.icon {color:var(--accent);width:1.1em;height:1.1em;vertical-align:-.15em}
+  .mast {border:0;margin:0 auto 22px;min-height:44px;max-width:800px}
+  main:has(#screen-start.active) .mast {max-width:none;margin-bottom:0}
+  .mast button,.links button {text-decoration:none;letter-spacing:.01em;gap:7px;padding:0 13px;font-size:15px;color:#573829}
+  .mast button {border-radius:99px}
+  #home {padding-left:4px}
+  #history {border:1px solid #eadbc5;background:#fffef9;box-shadow:0 2px 0 #8b5a190b}
+  #history svg {color:#ab5328}
+  .mast .bare:hover,.links .bare:hover {color:var(--accent-dark);text-decoration:none}
+  .card,.fold,.specimen,.type-card {box-shadow:var(--shadow);border-color:var(--line)}
+  .btn-primary {border-radius:16px;letter-spacing:.04em;background:linear-gradient(180deg,#e85b32,#d24420);box-shadow:0 4px 0 #ab3519,0 7px 18px #db5b3126}
+  .btn-primary:hover {background:linear-gradient(#df4c23,#c43c1c)}
+  .btn-primary:active {transform:translateY(3px);box-shadow:0 1px 0 #ab3519}
+  .btn-back,.btn-sub {font-size:16px;border-width:1.5px;min-height:50px;border-radius:14px}
+  .btn-back {border-color:#d9c8b3;color:#704e39}
+  .btn-sub:hover,.btn-back:enabled:hover {background:#fff1e1}
+  button,.choices span,summary {transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s}
+  #to-top {position:fixed;right:max(12px,calc(50vw - 400px));bottom:calc(14px + env(safe-area-inset-bottom));width:45px;height:45px;border:1px solid #e6d3bf;background:#fffdf9f5;color:#8a4422;border-radius:50%;box-shadow:0 3px 12px #60290022;z-index:3}
+  #to-top:hover {transform:translateY(-2px)}
+  /* 診断の入り口 */
+  #screen-start {max-width:520px}
+  .welcome {text-align:center}
+  #start-title {font-size:clamp(25px,7.7vw,42px);line-height:1.23;margin:12px 0 0;font-weight:900;letter-spacing:.035em;color:#422d24}
+  .headline,.title-end {display:inline-block;position:relative}
+  #start-title .four {font-family:"Arial Rounded MT Bold","Trebuchet MS",sans-serif;display:inline-block;transform:rotate(-7deg);font-size:1.34em;line-height:.95;margin-right:.02em;color:#e8582f}
+  .title-end:after {content:"";position:absolute;left:0;right:0;bottom:1%;height:.32em;border-radius:40%;background:#ffdf74;transform:rotate(-1.8deg);z-index:-1}
+  .intro {margin:10px 0 0;font-size:clamp(14px,3.85vw,18px);font-weight:600;letter-spacing:.025em}
+  #friends {width:100%;margin:3px auto -8px;filter:drop-shadow(0 2px 0 #fffdf0)}
+  .setup {padding:22px clamp(16px,5vw,30px) 18px;border-radius:25px;border-color:#ead8c1;box-shadow:0 4px 0 #eedaac52,0 18px 45px #85551f0b}
+  legend {font-size:16px;letter-spacing:.02em;padding-bottom:10px}
+  legend i {display:inline-grid;place-content:center;background:#ffead5;color:#a33f1f;font-family:Arial,sans-serif;font-style:normal;font-weight:800;width:24px;height:24px;border-radius:50%;margin-right:9px;font-size:15px}
+  .setup fieldset {margin-bottom:19px}
+  .choices {gap:12px}
+  .choices label {min-width:0}
+  .choices span {position:relative;color:#574339;border:1.5px solid #e7ddcf;background:#fffefb;padding:13px 2px 11px;border-radius:15px;line-height:1.5;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:6px}
+  .choices .icon {color:#93755c;font-size:17px}
+  .choices small {width:100%;font-size:13px;margin-top:4px}
+  .choices input:checked+span {background:#fff3e7;color:#9d3516;border-color:#e95d2e;box-shadow:inset 0 0 0 .7px #e95d2e}
+  .choices input:checked+span .icon {color:#e2522b}
+  .choices input:checked+span:before {content:"";position:absolute;top:-5px;right:-4px;width:19px;height:19px;background:#df5127;border:2px solid #fff;border-radius:50%;margin:0}
+  .choices input:checked+span:after {content:"";position:absolute;top:3px;right:2px;width:9px;height:4px;border:solid white;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+  .choices label:hover span {border-color:#ed935a}
+  #btn-start {position:relative;display:flex;align-items:center;justify-content:center;padding:0 30px;margin-top:22px}
+  #btn-start .icon {position:absolute;right:18px}
+  .setup .hint {font-size:13px}
+  .links {margin:14px auto 4px;gap:4px}
+  .links .icon {color:#b5582a}
+  .links button+button {position:relative}
+  .links button+button:before {content:"";position:absolute;left:-3px;top:13px;height:18px;border-left:1px solid #dcc7ac}
+  .privacy {font-size:12px;line-height:1.8;margin:10px auto 0;max-width:440px;color:#705e4f}
+  .privacy .icon {margin-right:4px;color:#578466}
+  @media(min-width:880px) {
+    main {padding-top:24px}
+    #screen-start.active {
+      max-width:none;display:grid;align-items:center;
+      grid-template-columns:minmax(0,1.12fr) minmax(378px,1fr);
+      column-gap:clamp(42px,6vw,86px);row-gap:16px;
+      padding:clamp(46px,calc(50svh - 344px),158px) 0 40px;
+    }
+    .welcome {align-self:end;padding-bottom:4px}
+    #start-title {font-size:clamp(55px,5.6vw,74px);margin:0;letter-spacing:.075em;line-height:1.22}
+    .headline {display:block;font-size:1.12em}
+    .headline:before,.headline:after {content:"";position:absolute;top:48%;left:11%;width:.33em;height:.18em;transform:rotate(22deg);border-radius:4px;border-block:5px solid #f6aa48}
+    .headline:after {left:auto;right:11%;transform:rotate(-22deg)}
+    .intro {margin-top:24px;letter-spacing:.06em}
+    #friends {margin:22px auto -3px}
+    .setup {padding:34px 32px 26px;grid-row:1/3;grid-column:2;align-self:center;border-radius:30px}
+    .setup fieldset {margin-bottom:26px}
+    legend {padding-bottom:14px;font-size:18px}
+    .choices span {padding:16px 2px 14px;font-size:17px}
+    .choices small {font-size:14px}
+    #btn-start {min-height:60px;margin-top:30px}
+    .links {grid-column:1;align-self:start;margin:0 auto}
+    .links button {font-size:16px}
+    .privacy {grid-column:1/-1;max-width:none;margin-top:17px;font-size:13px}
+    .privacy br {display:none}
+  }
+  @media(max-width:879px) {
+    .mast {max-width:640px;margin-bottom:14px}
+    main:has(#screen-start.active) .mast {max-width:520px}
+    #hills {height:min(10vh,20vw)}
+  }
+  @media(max-width:600px) {
+    main {padding-top:8px}
+    .mast button,.links button {font-size:14px;padding:0 10px}
+    .mast button svg {width:19px}
+    main:has(#screen-start.active) {padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+    .privacy {max-width:355px}
+  }
+  @media(max-width:365px), (max-height:710px) and (max-width:879px) {
+    main {padding-inline:11px}
+    #start-title {margin-top:3px}
+    .intro {margin:5px 0 0}
+    .setup {padding:15px 13px 12px}
+    .setup fieldset {margin-bottom:12px}
+    legend {font-size:15px;padding-bottom:7px}
+    .choices {gap:9px}
+    .choices span {font-size:14px;column-gap:4px;padding:10px 0}
+    .choices .icon {font-size:14px}
+    .choices small {font-size:12px;margin-top:2px}
+    #btn-start {margin-top:14px;min-height:49px;font-size:18px}
+    .setup .hint {margin-top:12px;font-size:12px}
+    .links {margin-top:10px}
+    .links button {font-size:13px;padding-inline:7px}
+  }
+  /* 質問 */
+  #screen-quiz {max-width:570px}
+  #screen-quiz .card {position:relative;border-radius:22px;background:linear-gradient(160deg,#fffbf3,#fff 58%)}
+  .progress-text {font-family:"Trebuchet MS",sans-serif;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+  .progress-text:before {content:"Q ";color:var(--accent);font-size:.85em}
+  .progress-bar {height:11px;background:#f0e6d6}
+  .progress-fill {background:linear-gradient(90deg,#ffb641,#ee692e);border-radius:99px}
+  .q-label {color:#965032;font-weight:600}
+  .q-text {line-break:strict}
+  .answer {gap:13px;border:1.5px solid #e6d9c8;box-shadow:0 3px 0 #a44f1710;font-weight:700}
+  .answer .pts {margin-left:auto;font-size:14px;font-weight:600;color:var(--sub)}
+  .answer .face {width:36px;flex-shrink:0}
+  .answer:active,.answer.selected {border-color:var(--accent);background:#fff2e6}
+  @media(hover:hover) {
+    .answer:hover {border-color:#e6885d;background:#fffcf6;transform:translateY(-1px)}
+    .answer:hover .face {transform:rotate(-6deg)}
+    #album .specimen:hover .animal {transform:translateY(-3px) rotate(-4deg)}
+  }
+  #btn-back {background:transparent;min-height:44px;border:none;margin-top:12px}
+  @media(min-height:761px) and (min-width:371px) {
+    main:has(#screen-quiz.active) .mast {margin-bottom:clamp(10px,4vh,52px)}
+    #screen-quiz .card {padding:24px}
+    #screen-quiz .answer {padding:14px 20px;min-height:68px}
+    #screen-quiz .answers {gap:14px}
+    .q-label {margin-bottom:12px}
+  }
+  @media(max-height:760px),(max-width:370px) {
+    .answer .face {width:28px}
+    .answer {gap:10px}
+    .mast {min-height:0}
+  }
+  @media(max-height:610px) {
+    #btn-back {margin-top:5px}
+    .answer .face {width:26px}
+    .answer {gap:8px}
+  }
+  /* キャラ図鑑・履歴 */
+  #screen-book {max-width:845px}
+  .caption {font-size:15px;margin:0 auto;text-align:center;color:var(--sub);text-wrap:balance}
+  .rule {background:transparent;border:none;box-shadow:none;margin:4px auto 16px;max-width:530px;padding:0}
+  .rule>summary {color:#934729;font-size:14px;justify-content:center;gap:8px}
+  .rule>p {font-size:15px;line-height:1.85;background:#fff;padding:16px;border-radius:18px}
+  #album {gap:14px}
+  #album .specimen {position:relative;padding:14px 6px 18px;overflow:hidden;border-radius:21px}
+  #album .specimen[data-family="0"] {background:linear-gradient(#fff0d9,#fff 78%)}
+  #album .specimen[data-family="1"] {background:linear-gradient(#e5f2ff,#fff 78%)}
+  #album .specimen[data-family="2"] {background:linear-gradient(#e1f6eb,#fff 78%)}
+  #album .specimen[data-family="3"] {background:linear-gradient(#f2e8ff,#fff 78%)}
+  #album .animal {transition:transform .22s ease;margin-bottom:4px}
+  #album .specimen:first-child {display:grid;grid-template-columns:minmax(94px,30%) 1fr;grid-template-rows:auto auto auto;align-content:center;align-items:center;text-align:left;column-gap:20px;padding:16px 9%;background:linear-gradient(105deg,#ffefc6,#fffbeb 58%,#ffe9df)}
+  #album .specimen:first-child .animal {grid-row:1/4;align-self:center;max-width:138px}
+  #album .specimen:first-child b {align-self:end;font-size:21px}
+  #album .specimen:first-child strong {margin-top:-2px}
+  #album .specimen:first-child small {align-self:start}
+  #album small {font-size:13px;color:#765b4a}
+  #album b {font-size:16px;line-height:1.6}
+  @media(min-width:705px) {#album {grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(max-width:480px) {
+    #album {gap:9px}
+    #album .specimen:first-child {padding:12px 14px;column-gap:12px}
+    #album .specimen:first-child b {font-size:18px}
+    #album b {font-size:14px}
+    #album small {font-size:12px}
+  }
+  .mini-art {display:flex;justify-content:center;align-items:center;height:104px;margin:4px auto}
+  .mini-art .animal {margin:0;width:98px;max-width:92%}
+  .mini-art[data-count="2"] .animal {width:49%;max-width:85px}
+  .mini-art[data-count="3"] .animal {width:33%;max-width:74px}
+  .mini-art>.icon {width:36px;height:36px;color:#6c9771}
+  #records {margin-top:20px}
+  .empty-log {text-align:center;padding:24px}
+  .empty-log .animal {width:106px;margin-bottom:8px}
+  .logitem {padding:10px 14px;gap:8px}
+  .logitem .bare {font-size:13px;color:var(--sub);border-left:1px solid var(--line);padding-left:11px}
+  .entry {display:grid;line-height:1.5;gap:5px;flex:1}
+  .entry small {color:var(--sub);font-size:12px;font-weight:500}
+  .small-scores {display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;letter-spacing:.01em;font-weight:600}
+  .logitem .rowbtn,#candidates .rowbtn {gap:12px;padding-block:8px;color:var(--text)}
+  .rowbtn .mini-art {width:76px;height:76px;margin:0}
+  #candidates .rowbtn {margin-top:6px}
+  @media(max-width:500px) {
+    .rowbtn .mini-art {width:52px;height:56px}
+    .logitem {padding:10px;gap:4px}
+    .logitem .rowbtn,#candidates .rowbtn {gap:7px;font-size:14px}
+    .small-scores {gap:4px 6px}
+    .logitem .bare {font-size:12px;padding-left:7px}
+    .logitem .rowbtn:after {display:none}
+  }
+  @media(max-width:825px){
+    main:not(:has(#screen-start.active,#screen-quiz.active)) {padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  }
+  /* 結果を読む */
+  #screen-result {max-width:700px}
+  .result-top {padding:14px 18px 22px;border-radius:26px;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(175deg,var(--wash),#fff 79%)}
+  .result-top:before,.result-top:after {content:"✦";position:absolute;font-size:28px;top:12%;left:20%;transform:rotate(-10deg);color:#f5aa38;z-index:-1;text-shadow:-28px 43px #ffffff}
+  .result-top:after {top:21%;left:75%;font-size:20px;color:#ee9661;text-shadow:27px -36px #fff}
+  .result-top:has(#portrait:empty):before,.result-top:has(#portrait:empty):after {display:none}
+  #portrait:empty {display:none}
+  #portrait .specimen {box-shadow:none;padding:0 0 5px}
+  #portrait .specimen small {display:block;font-size:14px;color:var(--sub);font-weight:600;margin-top:4px}
+  #portrait b {font-size:clamp(23px,5.5vw,30px);letter-spacing:.045em;line-height:1.4;margin-top:3px}
+  #portrait.grid b {font-size:17px;letter-spacing:0}
+  #portrait .animal {width:min(145px,90%)}
+  #portrait[data-count="3"] {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #portrait[data-count="3"] small {font-size:11px}
+  #portrait[data-count="3"] b {font-size:14px}
+  #portrait>canvas {max-width:390px;margin:auto}
+  #meta {font-size:13px;letter-spacing:.03em;margin-bottom:10px}
+  .result-title {font-size:19px;margin-top:9px;line-height:1.5;text-wrap:balance}
+  .result-sub,.result-sub.pill {font-size:14px;margin-top:6px;border:none;background:transparent;color:#735946;padding:0}
+  .result-axis {margin-top:5px;font-size:14px}
+  .result-axis .nick {font-size:15px}
+  .tag {font-size:13px}
+  .actions {grid-template-columns:1.15fr 1fr;gap:10px}
+  #btn-save-top {background:var(--accent);color:white}
+  #btn-save-top:hover {background:#b63a19}
+  .actions button {font-size:16px;border-radius:15px;min-height:49px}
+  .actions button.is-saved {border-color:#99c4ac;color:#226543;background:#f3fff7}
+  .jump {display:flex;overflow:hidden;border:1px solid var(--line);background:white;box-shadow:var(--shadow);padding:6px 0;border-radius:17px;margin:14px 0 0}
+  .jump button {display:flex;flex:1;align-items:center;justify-content:center;gap:6px;font-size:15px;min-height:44px;background:transparent;border:0;color:#603f30;font-weight:700;outline-offset:-3px;padding:0}
+  .jump button+button {border-left:1px solid var(--line)}
+  .jump .icon {color:#aa4824}
+  .jump button:hover {color:var(--accent)}
+  #points,#manual-section,#compare-section {scroll-margin:20px}
+  .scores {display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:center;padding:22px;gap:15px}
+  #scale {grid-column:1/-1;grid-row:2;margin:0;font-size:13px}
+  .scores canvas {margin:auto}
+  .bars li:last-child {margin-bottom:0}
+  .bar-track {height:12px;background:#f5ede4}
+  .bar-head {font-size:16px}
+  #guide {padding:6px 20px}
+  #guide dt {display:flex;align-items:center;gap:9px;padding:13px 0 4px}
+  #guide dt .icon {height:30px;width:30px;border-radius:10px;padding:5px;background:#ffead5;color:#bd4e25}
+  #guide dt:nth-of-type(2n) .icon {background:#ece6ff;color:#7755a5}
+  #guide dt:nth-of-type(3n) .icon {background:#ddf4e8;color:#2e7860}
+  #guide dd {padding:0 0 14px 39px;line-height:1.8;margin:0}
+  #guide dd:not(:last-child) {border-bottom:1px dashed #e8dace}
+  .tools {padding:17px 20px 9px;margin-top:24px}
+  .tools h2 {margin-bottom:14px}
+  .tools .rowbtn {justify-content:flex-start;gap:10px;color:#5c3829;min-height:56px}
+  .tools .rowbtn:after {margin-left:auto}
+  .tools .icon {color:#b3552d}
+  .fold>summary {display:flex;align-items:center;min-height:32px;list-style:none;font-size:16px}
+  .fold>summary::-webkit-details-marker {display:none}
+  .fold>summary:after {content:"";display:block;width:.48em;height:.48em;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 6px 0 auto}
+  .fold[open]>summary:after {transform:rotate(225deg);margin-top:5px}
+  .rule>summary {justify-content:center;font-size:14px}
+  .rule>summary:after {margin-left:6px}
+  .type-card>.animal {float:right;width:65px;margin:0 0 5px 10px}
+  .type-card .attrs {clear:both}
+  .type-card .badge {color:var(--text);background:#f8efe0}
+  #comparison .grid>div {background:#fff5e8;border-radius:16px;padding:9px 5px 12px;display:flex;flex-direction:column;align-items:center}
+  #comparison .grid>div+div {background:#eef6ff}
+  #comparison strong {font-size:16px;text-wrap:balance;margin-bottom:4px}
+  #comparison small {white-space:pre-line;font-weight:500;line-height:1.55;font-size:12px;color:var(--sub);margin-top:auto;text-wrap:balance}
+  #comparison .radar {margin:18px auto}
+  #comparison .hint {font-size:13px}
+  #comparison .note {margin:14px 0 0}
+  #advice h2:first-child {margin-top:0}
+  .rating {padding:8px 0;border-bottom:1px solid var(--line);letter-spacing:.08em}
+  .rating b {letter-spacing:0}
+  #screen-pass.active,#screen-choose.active {max-width:510px}
+  #screen-pass .card,#screen-choose .card {padding:24px}
+  #screen-pass h1 {margin-top:0}
+  #fields input:focus {outline-offset:2px}
+  @media(max-width:575px) {
+    .scores {grid-template-columns:1fr;padding:16px}
+    #scale {grid-row:3}
+    .jump button {flex-direction:column;font-size:13px;gap:3px;min-height:52px}
+    .jump .icon {font-size:17px}
+    #guide {padding-inline:14px}
+    #guide dd {padding-left:0}
+    .tools {padding-inline:14px}
+    #comparison .mini-art {height:92px}
+    #comparison strong {font-size:14px}
+    .actions button {font-size:14px}
+    #screen-pass .card,#screen-choose .card {padding:18px 15px}
+    .rating {letter-spacing:.01em;font-size:15px}
+  }
+  @media(max-width:365px) {
+    .actions button {font-size:13px}
+    #portrait.grid b,.tools .rowbtn {font-size:14px}
+    #portrait .specimen small {font-size:12px}
+    #comparison .mini-art {height:74px}
+    #comparison {padding-inline:12px}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .screen.active {animation:enter .22s ease-out}
+    @keyframes enter {from {opacity:.6;transform:translateY(4px)}}
+  }
 </style>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" width="0" height="0" aria-hidden="true"><defs>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7.3" r="4.2"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.8"/><path d="M2 20v-1a7 5.6 0 0 1 14 0v1ZM15 4.8a3.5 3.5 0 1 1 0 6.3M18 14q4 1 4 6h-3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 3.4 12.2C-2.6 5 6-1 12 6.8 18-1 26.6 5 20.6 12.2Z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><ellipse cx="4" cy="10" rx="2.6" ry="3.4" transform="rotate(-23 4 10)"/><ellipse cx="9" cy="5.7" rx="2.7" ry="3.45"/><ellipse cx="15.5" cy="5.7" rx="2.7" ry="3.45"/><ellipse cx="20" cy="10.5" rx="2.6" ry="3.4" transform="rotate(23 20 10.5)"/><path d="M4.6 17q7.4-13 14.8 0c2 4-1 6-4 5q-3.4-1.7-7 0c-3 1-6-1-3.8-5"/></g></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="3.4"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 4-3.5 3 2 5-5 6 6"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 5q0-2 2-2h10q2 0 2 2v16l-7-5-7 5Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="3" width="4" height="18" rx="1.5"/><rect x="17" y="8" width="4" height="13" rx="1.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4"/></symbol>
+    <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.6"/><path d="M12 8v5l3 2M10 2h4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2Q8 5 3.5 5 3 18 12 22q9-4 8.5-17Q16 5 12 2Zm-4 10 3 3 5-6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C-2 5 14 7 21 2c0 12-2 19-14 17M3 22l12-12"/></symbol>
+    <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M5 17c-7-5-2-14 7-14 14 0 13 16 0 16l-3-.3L4 21Z"/><path d="M8 11h.1m4 0h.1m4 0h.1"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 17a5 5 0 1 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8M10 16l-1 4m6-4-1 4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.2 6.6 7.1 1-5.2 5 1.3 7L12 18l-6.4 3.6 1.3-7-5.2-5 7.1-1Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.1"/></symbol>
+  </defs></svg>
+  <svg id="hills" viewBox="0 0 1440 188" aria-hidden="true" preserveAspectRatio="none">
+    <defs>
+      <g id="grass"><path d="M0 0q-16-6-14-19Q-1-16 0 0m2 0q-2-19 11-24Q18-9 2 0" fill="#81b38a"/></g>
+      <g id="bud">
+        <path d="M0 0Q3-18-1-29" stroke="#68a880" stroke-width="3" fill="none"/>
+        <use href="#grass" transform="scale(.68)"/>
+        <path d="M0-26C-20-17-22-33-10-34Q-17-47-3-43Q3-54 9-41Q23-39 12-31Q13-18 0-26" fill="#fffdf0"/>
+        <circle cy="-34" r="5.6" fill="#ffb331"/>
+      </g>
+    </defs>
+    <path d="M0 95Q170-9 427 103T920 95T1440 87V188H0" fill="#e0edd6"/>
+    <path d="M0 103Q190 39 480 131Q667 178 950 127Q1290 48 1440 113V188H0" fill="#cde4c0"/>
+    <path d="M0 144Q235 96 540 171Q794 213 1130 144Q1310 108 1440 130V188H0" fill="#b7d9b0"/>
+    <use href="#grass" x="70" y="111"/><use href="#bud" x="138" y="152"/>
+    <use href="#bud" transform="translate(169,157) scale(.67) rotate(12)"/>
+    <use href="#grass" x="305" y="126"/><use href="#grass" x="380" y="167"/>
+    <use href="#grass" x="1030" y="158"/><use href="#grass" x="1290" y="100"/>
+    <use href="#bud" x="1340" y="143"/><use href="#bud" transform="translate(1310,143) scale(.62) rotate(-10)"/>
+    <use href="#grass" x="1406" y="167"/>
+  </svg>
 <main>
 
   <header class="mast">
@@ -568,39 +933,42 @@
     <button id="history" class="bare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>診断履歴</button>
   </header>
   <section id="screen-start" class="screen active" aria-labelledby="start-title">
-    <h1 id="start-title"><span>4</span>タイプ傾向しらべ</h1>
+    <div class="welcome">
+      <h1 id="start-title"><span class="headline"><span class="four">4</span>タイプ</span><span class="title-end">傾向しらべ</span></h1>
     <p class="intro">あなたの「うれしい」は、どんなとき？</p>
     <canvas id="friends" width="1040" height="320" role="img" aria-label="キツネ、クマ、フクロウ、ウサギの仲間たち"></canvas>
+    </div>
     <div class="card setup">
-      <fieldset><legend>だれのことを答える？</legend>
+      <fieldset><legend><i aria-hidden="true">1</i>だれのことを答える？</legend>
         <div class="choices">
-          <label><input type="radio" name="who" value="self" checked><span>自分のこと</span></label>
-          <label><input type="radio" name="who" value="other"><span>家族・友だち</span></label>
+          <label><input type="radio" name="who" value="self" checked><span><svg class="icon" aria-hidden="true"><use href="#i-person"/></svg>自分のこと</span></label>
+          <label><input type="radio" name="who" value="other"><span><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>家族・友だち</span></label>
         </div>
       </fieldset>
-      <fieldset><legend>質問の数</legend>
+      <fieldset><legend><i aria-hidden="true">2</i>質問の数を選ぼう</legend>
         <div class="choices">
-          <label><input type="radio" name="length" value="40" checked><span>じっくり<small>40問 ・ 約3分</small></span></label>
-          <label><input type="radio" name="length" value="12"><span>お手軽<small>12問 ・ 約1分</small></span></label>
+          <label><input type="radio" name="length" value="40" checked><span><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>じっくり<small>40問 ・ 約3分</small></span></label>
+          <label><input type="radio" name="length" value="12"><span><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>お手軽<small>12問 ・ 約1分</small></span></label>
         </div>
       </fieldset>
-      <button id="btn-start" class="btn-primary">診断をはじめる <span aria-hidden="true">→</span></button>
+      <button id="btn-start" class="btn-primary">診断をはじめる<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       <p class="hint" id="mode-hint" aria-live="polite"></p>
     </div>
     <nav class="links">
-      <button id="btn-explain-start" class="bare">4タイプの説明</button>
-      <button id="gallery" class="bare">17キャラ図鑑</button>
+      <button id="btn-explain-start" class="bare"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>4タイプの説明</button>
+      <button id="gallery" class="bare"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>17キャラ図鑑</button>
     </nav>
-    <p class="hint">非公式の診断です。回答は送信されません。<br>履歴は保存を選んだ場合だけ端末に残ります。</p>
+    <p class="hint privacy"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>回答は送信されません。履歴は保存を選んだ場合のみ、この端末に残ります。<br>楽しむための非公式の診断です。</p>
   </section>
   <section id="screen-book" class="screen">
-    <h1>17キャラ図鑑</h1>
-    <p>動物は一番強い傾向、小物はもう一つの持ち味。1位と2位の差が40問版で4点以上、12問版で換算前の2点以上なら、動物と小物が同じタイプになります。2位が0点のときも同じです。</p>
+    <h1><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>17キャラ図鑑</h1>
+    <p class="caption">動物は一番強い傾向、小物はもう一つの持ち味。</p>
+    <details class="fold rule"><summary>キャラクターの決まり方</summary><p>1位と2位の差が40問版で4点以上、12問版で換算前の2点以上なら、動物と小物が同じタイプになります。2位が0点のときも同じです。1位が2つなら両方の組み合わせ、3つなら同率の動物が並びます。</p></details>
     <div class="grid" id="album"></div>
     <button class="btn-back" data-return>← もどる</button>
   </section>
   <section id="screen-log" class="screen">
-    <h1>診断履歴</h1>
+    <h1><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>診断履歴</h1>
     <p class="hint">保存した結果を開くと、同じ質問数の結果と比べられます。</p>
     <div id="records"></div>
     <button class="btn-back" data-return>← もどる</button>
@@ -644,7 +1012,7 @@
   <section id="screen-quiz" class="screen" aria-labelledby="q-text">
     <div class="progress-row">
       <div class="progress-text" id="progress-text" aria-live="polite">1/40</div>
-      <div class="progress-bar" role="progressbar" aria-valuemin="1" aria-valuemax="40" aria-valuenow="1" id="progress-bar">
+      <div class="progress-bar" role="progressbar" aria-label="質問の進み具合" aria-valuemin="1" aria-valuemax="40" aria-valuenow="1" id="progress-bar">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
     </div>
@@ -674,23 +1042,28 @@
     </div>
 
     <div class="grid actions">
-      <button id="btn-save-top" class="btn-sub">画像で保存・共有</button>
+      <button id="btn-save-top" class="btn-sub"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>画像で保存・共有</button>
       <button id="keep" class="btn-sub">履歴に保存</button>
     </div>
     <p id="saved" class="hint" role="status"></p>
-    <div class="card tools">
-      <h2>結果をくらべる</h2>
-      <button id="match" class="rowbtn">2人の相性をみる</button>
-      <button id="view" class="rowbtn">自分と周りの見方をくらべる</button>
-      <button id="change" class="rowbtn">前の自分とくらべる</button>
-    </div>
-    <h2 id="guide-title">わたしの取扱説明書</h2>
-    <div class="card" id="guide"></div>
-    <h2>4つの傾向の点数</h2>
-    <div class="card">
+    <nav class="jump" aria-label="結果の目次">
+      <button data-jump="points"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>スコア</button>
+      <button data-jump="manual-section"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>取扱説明書</button>
+      <button data-jump="compare-section"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>くらべる</button>
+    </nav>
+    <div id="points" tabindex="-1"><h2><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>4つの傾向の点数</h2>
+    <div class="card scores">
       <p id="scale" class="hint"></p>
       <canvas class="radar" id="plot" width="680" height="500" aria-hidden="true"></canvas>
       <ul class="bars" id="bars"></ul>
+    </div></div>
+    <div id="manual-section" tabindex="-1"><h2 id="guide-title">わたしの取扱説明書</h2>
+    <div class="card" id="guide"></div></div>
+    <div class="card tools" id="compare-section" tabindex="-1">
+      <h2><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>結果をくらべる</h2>
+      <button id="match" class="rowbtn">2人の相性をみる</button>
+      <button id="view" class="rowbtn">自分と周りの見方をくらべる</button>
+      <button id="change" class="rowbtn">前の自分とくらべる</button>
     </div>
     <details class="fold"><summary>組み合わせを詳しく読む</summary>
     <h2 id="combo-heading">あなたの読み解き</h2>
@@ -718,7 +1091,7 @@
     </details>
     <button id="btn-explain-result" class="btn-sub" type="button">4タイプぜんぶの説明と付き合い方を見る</button>
 
-    <button id="btn-save-bottom" class="btn-sub btn-save" type="button">結果を画像で保存・共有</button>
+    <button id="btn-save-bottom" class="btn-sub btn-save" type="button"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>結果を画像で保存・共有</button>
 
     <p class="footer-note">楽しむための診断です。何度でもやり直せます。</p>
     <button id="btn-retry" class="btn-primary" type="button">もう一度やる</button>
@@ -764,6 +1137,7 @@
     <button id="btn-explain-back" class="btn-back" type="button">← もどる</button>
   </section>
 
+  <button id="to-top" hidden aria-label="ページの先頭に戻る"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
 </main>
 
 <script>
@@ -1129,11 +1503,86 @@
   var explainScroll = 0;
   var current = "start";
 
+  function icon(name) {
+    const ns="http://www.w3.org/2000/svg";
+    const svg=document.createElementNS(ns,"svg");
+    const use=document.createElementNS(ns,"use");
+    svg.setAttribute("class","icon");
+    svg.setAttribute("aria-hidden","true");
+    use.setAttribute("href","#i-"+name);
+    svg.append(use);
+    return svg;
+  }
+  function markSaved(saved) {
+    $("keep").replaceChildren(icon(saved?"check":"bookmark"),saved?"保存済み":"履歴に保存");
+    $("keep").classList.toggle("is-saved",saved);
+    $("keep").title=saved?"診断履歴を開く":"このブラウザに保存";
+  }
+  function tinyPortrait(r) {
+    const holder=el("span",null,"mini-art");
+    const keys=topTypes(r.scores);
+    if(!r.scores[keys[0]]) holder.append(icon("leaf"));
+    else if(isBalanced(r.scores)) holder.append(catIcon());
+    else if(keys.length<=2) {
+      const combos=characters(r.scores,r.size);
+      holder.append(...combos.map(pair=>animal(...pair)));
+    } else keys.forEach(k=>{
+      const i=ORDER.indexOf(k);
+      holder.append(animal(i,i));
+    });
+    holder.dataset.count=holder.childElementCount;
+    return holder;
+  }
+  function shortMeta(r){
+    if(!r.id) return "入力した点数";
+    const date=new Date(r.id);
+    const time=date.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+    return (date.getMonth()+1)+"月"+date.getDate()+"日 "+time+"\n"+r.size+"問・"+(r.other?"他者視点":"本人の回答");
+  }
+  function initNavigation(){
+    document.querySelectorAll("[data-jump]").forEach(button=>{
+      button.onclick=()=>{
+        const section=$(button.dataset.jump);
+        section.focus({preventScroll:true});
+        section.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+      };
+    });
+    const up=$("to-top");
+    const update=()=>{
+      up.hidden=window.scrollY<460 || current==="quiz" || current==="pass";
+    };
+    window.addEventListener("scroll",update,{passive:true});
+    up.onclick=()=>{
+      screens[current].focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    };
+  }
+  // 回答の強さを、点数と小さな表情の両方で区別する。
+  function faceIcon(n){
+    const face=el("canvas",null,"face");
+    face.width=face.height=108;
+    face.setAttribute("aria-hidden","true");
+    const c=face.getContext("2d");
+    c.scale(3,3);c.lineWidth=1.75;c.lineCap="round";
+    const bg=["#e5dcfb","#d3e9ff","#c6efd9","#ffdf85"][n];
+    oval(c,18,18,15.7,15.7,bg,ink);
+    [8.8,27.2].forEach(x=>oval(c,x,20,3,1.9,"#ff9f94"));
+    [12,24].forEach(x=>{
+      if(n===3) paint(c,"M"+(x-2.5)+" 15q2.5-5 5 0",null,ink);
+      else {oval(c,x,15,1.9,2.7,ink);oval(c,x-.55,14,.63,.67,"#fff");}
+    });
+    if(n===3) {
+      paint(c,"M13 20Q18 22 23 20Q18 32 13 20",ink,ink);
+      oval(c,18,23.5,2.3,1.4,"#fa8883");
+    } else paint(c,["M15 23Q18 20 21 23","M15 22H21","M14 21Q18 26 22 21"][n],null,ink);
+    return face;
+  }
   function show(name, keepScroll) {
     Object.keys(screens).forEach(function (k) {
       screens[k].classList.toggle("active", k === name);
     });
     current = name;
+    $("to-top").hidden=true;
     $("history").hidden=!["start","result"].includes(name);
     $("home").hidden=name==="pass";
     $("home").lastChild.textContent=name==="quiz"?"診断をやめる":"ホーム";
@@ -1165,6 +1614,8 @@
       var dd = document.createElement("dd"); dd.textContent = r[1];
       dl.appendChild(dt); dl.appendChild(dd);
     });
+    const idx=ORDER.indexOf(k);
+    card.appendChild(animal(idx,idx));
     card.appendChild(h); card.appendChild(c); card.appendChild(dl);
     return card;
   }
@@ -1381,15 +1832,21 @@
       return;
     }
     if(writeLog([lastResult,...items])) {
-      $("keep").textContent="保存済み";
+      markSaved(true);
       $("saved").textContent="このブラウザに保存しました。共有端末ではほかの人も履歴を見られます。";
     } else $("saved").textContent="保存できませんでした。ブラウザの設定や空き容量をご確認ください。";
   }
   function recordButton(r,action) {
     const button=el("button",null,"rowbtn");
-    const label=el("span",analyze(r.scores,topTypes(r.scores),r.size).headline);
-    label.append(el("br"),el("small",describe(r)),el("br"),el("small",ORDER.map(k=>TYPES[k].name.slice(0,2)+r.scores[k]).join(" ")));
-    button.append(label);
+    const label=el("span",null,"entry");
+    const points=el("span",null,"small-scores");
+    ORDER.forEach((k,i)=>{
+      const s=el("span",TYPES[k].name.slice(0,2)+" "+r.scores[k]);
+      s.style.color=dark[i];
+      points.append(s);
+    });
+    label.append(el("small",describe(r)),el("b",analyze(r.scores,topTypes(r.scores),r.size).headline),points);
+    button.append(tinyPortrait(r),label);
     button.onclick=action;
     return button;
   }
@@ -1397,7 +1854,11 @@
     const records=$("records");
     const items=readLog();
     records.replaceChildren();
-    if(!items.length) records.append(el("p","まだ履歴はありません。診断後に「履歴に保存」を選んでください。","note"));
+    if(!items.length) {
+      const empty=el("div",null,"card empty-log");
+      empty.append(animal(2,2),el("b","まだ履歴はありません"),el("p","結果画面の「履歴に保存」を押すと、ここから見返せます。","hint"));
+      records.append(empty);
+    }
     items.forEach(r=>{
       const row=el("div",null,"card logitem");
       const del=el("button","削除","bare");
@@ -1405,7 +1866,7 @@
         if(!confirm(describe(r)+" の履歴を削除しますか？")) return;
         if(writeLog(readLog().filter(x=>x.id!==r.id))) {
           if(lastResult && r.id===lastResult.id) {
-            $("keep").textContent="履歴に保存";
+            markSaved(false);
             $("saved").textContent="";
           }
           openLog();
@@ -1476,6 +1937,10 @@
     var total = order.length;
     $("q-text").textContent = q.text;
     $("progress-text").textContent = (pos + 1) + "/" + total;
+    $("progress-bar").setAttribute("aria-valuetext",(pos+1)+"問目、全"+total+"問");
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches && $("q-text").animate) {
+      $("q-text").animate([{opacity:.55,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:160});
+    }
     $("progress-fill").style.width = ((pos + 1) / total * 100) + "%";
     $("progress-bar").setAttribute("aria-valuenow", String(pos + 1));
 
@@ -1483,6 +1948,7 @@
     for (var i = 0; i < btns.length; i++) {
       var s = Number(btns[i].getAttribute("data-score"));
       btns[i].classList.toggle("selected", answers[pos] === s);
+      btns[i].setAttribute("aria-pressed",String(answers[pos]===s));
     }
     $("btn-back").disabled = (pos === 0);
     $("btn-back").style.opacity = (pos === 0) ? "0.45" : "1";
@@ -1913,72 +2379,162 @@
     p.ellipse(x,y,w,h,angle,0,Math.PI*2);
     paint(c,p,color,edge);
   }
-  function drawAnimal(c, a, b, x, y, size, tilt=0) {
+  // 色の重なりと表情を、どのサイズのアイコンでも同じ比率で描く。
+  function drawAnimal(c,a,b,x,y,size,tilt=0) {
     c.save();
     c.translate(x+size/2,y+size/2);
     c.scale(size/120,size/120);
     c.rotate(tilt);
     c.translate(-60,-60);
-    c.lineJoin = c.lineCap = "round";
-    c.lineWidth = 2.6;
-    const f=fur[a], d=dark[b];
+    c.lineJoin=c.lineCap="round";
+    c.lineWidth=2.5;
+    const fox=a===0,bear=a===1,owl=a===2,bunny=a===3,cat=a===4;
     const path=(s,fill,edge=ink)=>paint(c,s,fill,edge);
     const dot=(x,y,w,h,fill,edge,t)=>oval(c,x,y,w,h,fill,edge,t);
-    const both=fn=>{ for(const side of [1,-1]) {
-      c.save(); if(side===-1){c.translate(120,0);c.scale(-1,1);} fn(); c.restore();
+    const both=fn=>{for(const side of [1,-1]){
+      c.save(); if(side<0){c.translate(120,0);c.scale(-1,1);} fn(side); c.restore();
     }};
-    dot(60,112,46,5,"#73472918");
-    both(()=>{
-      if(a===0) {
-        path("M18 61Q12 40 18 19Q20 14 44 39Z",f);
-        path("M23 47L22 27L36 40Z","#ae4e30",null);
-      } else if(a===1) {
-        dot(25,40,16,16,f,ink); dot(25,40,9,9,"#568dce");
-      } else if(a===3) {
-        dot(40,31,12,28,f,ink,-.25); dot(40,30,5,20,"#f8d0e7",null,-.25);
+    function gradient(y1,y2,top,bottom) {
+      const g=c.createLinearGradient(0,y1,0,y2);
+      g.addColorStop(0,top);g.addColorStop(1,bottom);
+      return g;
+    }
+    const light=["#ffbe65","#aadaff","#a6ebc1","#ebd0ff","#fffcf4"][a];
+    const shade=["#f78239","#74a8ea","#54bc9a","#c599ef","#ffe5bd"][a];
+    const f=gradient(28,95,light,shade);
+    const scarf=["#f46c56","#487bd1","#278b77","#a46add","#6fc9aa"][b];
+    dot(60,112,45,5.7,"#76441e23");
+    path("M23 103Q25 74 60 74Q95 74 97 103Q89 115 60 114Q31 115 23 103Z",f);
+    path("M25 82Q60 93 95 82L90 100Q60 114 30 100Z",scarf);
+    path("M41 101Q60 108 79 101",null,"#ffffff73");
+    both(side=>{
+      if(fox){
+        path("M16 55Q8 35 14 14Q16 6 46 32Z",f);
+        path("M21 46Q15 25 19 21Q31 26 37 36Z","#a75538",null);
+        path("M23 42l-2-11 7 5 1-4 5 7Z",cream,null);
+      }else if(bear){
+        dot(24,37,16.5,16.5,light,ink);dot(24,37,10,10,"#558ac9");
+        dot(24,39,9,8,"#ffc7ba");
+      }else if(bunny){
+        const angle=side===1?-.35:.22;
+        dot(37,32,12.5,29,light,ink,angle);
+        dot(37,31,6,21,"#f49fbd",null,angle);
+        dot(36,31,4,19,"#ffc8d4",null,angle);
       }
     });
-    path("M28 105Q31 78 60 78Q89 78 92 105Q82 116 60 114Q38 116 28 105Z",f);
-    path("M30 84Q60 98 90 84L86 98Q60 111 34 98Z",d);
-    path("M67 100L81 96L91 112L77 114Z",d);
-    for(let i=0;i<4;i++)dot(39+i*14, i===0||i===3?95:98,1.7,1.7,cream);
-    if(a===2) {
-      path("M17 60L14 27Q22 35 35 34Q60 24 85 34Q98 35 106 27L103 60Q112 94 60 94Q8 94 17 60Z",f);
-      both(()=>dot(40,62,21,23,cream));
+    const face=cat?"M14 52Q10 30 16 16Q18 10 43 29Q60 25 77 29Q102 10 104 16Q110 30 106 52C117 86 94 97 60 97C26 97 3 86 14 52Z":
+      owl?"M14 55Q10 41 13 24Q27 34 36 30Q60 20 84 30Q93 34 107 24Q110 41 106 55C115 87 94 98 60 98C26 98 5 87 14 55Z":
+      fox?"M13 61C17 16 103 16 107 61L113 65L108 70L112 74Q99 98 60 98Q21 98 8 74L12 70L7 65Z":
+      "M13 62C14 15 106 15 107 62Q116 98 60 98Q4 98 13 62Z";
+    path(face,f);
+    c.save();
+    c.clip(new Path2D(face));
+    if(cat) {
+      dot(22,16,35,31,fur[0],null,-.5);
+      dot(98,16,35,31,fur[1],null,.5);
+      dot(14,89,16,15,fur[2]);
+      dot(106,89,16,15,fur[3]);
+      both(()=>path("M20 39Q18 28 21 22L35 34Z","#ff9b9c",null));
+    }
+    if(fox) path("M5 63Q26 57 43 74Q60 61 77 74Q94 57 115 63V100H5Z","#fff8e5",null);
+    if(owl){
+      both(()=>dot(39,64,23.5,26,"#fff8df"));
+      path("M45 40L50 44L55 40M55 34L60 38L65 34M65 40L70 44L75 40",null,"#418f73");
+    }
+    if(bear)dot(60,76,18,14,"#fff4da");
+    if(bunny)dot(60,87,29,16,"#fffbff7d");
+    if(!owl) {
+      both(()=>dot(39,43,5.6,2.4,"#ffffff8c",null,-.28));
+      dot(57,37,3,5,"#ffffff63",null,-.25);
+      dot(64,37,2.3,4,"#ffffff63",null,.22);
+    }
+    path("M3 68Q19 102 60 93Q100 103 117 68V110H3Z","#943f2114",null);
+    c.restore();
+    path(face,null);
+    both(side=>{
+      // ほっぺと、光が2つ映る丸い目
+      const cy=owl?79:76;
+      const cx=owl?32:29;
+      dot(cx,cy,9,5.2,"#ff817b44");
+      dot(cx,cy,7.8,4.3,"#ff958c");
+      c.lineWidth=1.25;
+      for(let i=-3;i<=3;i+=3)path("M"+(cx+i-1)+" "+(cy+1.4)+"l2 -2.8",null,"#fff0cf");
+      const wink=fox && b!==2 && side===-1 || cat && side===1 || bunny && b===0;
+      if(wink) {
+        c.lineWidth=3.3;
+        path("M32 65Q37 55 44 64",null);
+      } else {
+        const rx=owl?8:6.6;
+        dot(38,62.5,rx,rx+1.8,ink);
+        dot(38,66.7,rx*.66,rx*.39,"#97603d");
+        dot(38-2.1*side,59.5,rx*.39,rx*.39,"#fff");
+        dot(38+2.8*side,65.8,1.35,1.35,"#fff2dd");
+      }
+      c.lineWidth=2;
+      if(bear)path("M32 49Q36 46 41 49",null,"#674533");
+      if(cat)path("M19 70L5 66M19 76L6 79",null);
+      if(bunny && !wink)path("M33 60l-3-3",null);
+      if(fox && b!==2)path("M32 51q4-4 8-2",null,"#934b28");
+    });
+    if(owl) {
+      path("M53 72Q60 65 67 72Q60 85 53 72Z","#ffb72e");
+      dot(59,71,2,1,"#ffeb9d");
     } else {
-      path(a===0 ? "M18 55Q29 30 60 32Q91 30 102 55L112 68Q104 91 60 94Q16 91 8 68Z" :
-        "M15 64C15 18 105 18 105 64Q110 94 60 94Q10 94 15 64Z",f);
-      if(a===0)path("M11 68Q24 59 45 74Q60 62 75 74Q96 59 109 68Q99 90 60 92Q21 90 11 68",cream,null);
-      else dot(60,76,18,13,cream);
+      if(bunny) path("M56 69Q56 65 60 67Q64 65 64 69L60 72Z","#ec828d");
+      else {
+        dot(60,70,fox?4.4:5,3.2,ink);
+        dot(58.8,69.4,1.6,.8,"#ffffff90");
+      }
+      if(!bunny){
+        path("M53 77Q60 72 67 77Q66 87 60 87Q54 87 53 77Z",ink);
+        path("M55 82Q60 77 65 82Q60 90 55 82Z","#ff8c89",null);
+      }
+      c.lineWidth=2.4;
+      path("M60 72Q57 80 50 76M60 72Q63 80 70 76",null);
+    }
+    // 抱える前足と首元の飾り
+    if(cat) {
+      c.lineWidth=1.9;
+      for(let i=0;i<4;i++){
+        const t=i*Math.PI/2;
+        dot(60+7*Math.cos(t),103+7*Math.sin(t),5.5,5.5,fur[i],ink);
+      }
+      dot(60,103,4.5,4.5,"#ffdb66",ink);
+    } else {
+      c.lineWidth=2;
+      path("M60 103C47 94 48 105 50 110L60 107L70 110C72 105 73 94 60 103Z",scarf);
+      dot(60,104,4.1,4.1,"#ffcd51",ink);
     }
     both(()=>{
-      dot(30,73,6,3.4,"#fb8b7c");
-      if(a===0 && b!==2)path("M35 63Q40 54 45 63",null);
-      else {dot(40,61,3.8,5.5,ink); dot(41,59,1.2,1.3,"white");}
-      if(a===1)path("M35 50L43 52",null);
-      dot(25,102,11,9,f,ink,-.25);
-      path("M21 106l-1 -3M26 106l-1 -3",null);
+      c.lineWidth=2.45;
+      dot(27,101,13,10.5,gradient(93,113,light,shade),ink,-.27);
+      c.lineWidth=1.6;
+      if(owl)path("M20 100q5 7 9-1q4 5 8 0",null,"#36896f");
+      else path("M22 109l-1 -4M28 110l-1 -4",null);
+      dot(23,96,3,1.6,"#ffffff99",null,-.22);
     });
-    if(a===2)path("M53 70Q60 64 67 70L60 78Z","#ffbd36");
-    else {
-      dot(60,71,5,3.4,ink);
-      path("M60 74Q57 81 52 77M60 74Q63 81 68 77",null);
-    }
     if(b===0){
+      path("M93 42Q108 44 106 30Q97 30 93 42Z","#81cf81");
+      c.lineWidth=2;
       for(let j=0;j<5;j++){
-        const r=j*Math.PI*2/5;
-        dot(87+8*Math.cos(r),39+8*Math.sin(r),6,6,"#ffcb38",ink);
+        const r=j*Math.PI*2/5-1.57;
+        dot(89+8*Math.cos(r),36+8*Math.sin(r),6.3,6.3,"#fff8e6",ink);
       }
-      dot(87,39,6,6,"#ed603b",ink);
-    } else if(b===1){
-      path("M42 36L36 16L51 24L60 9L69 24L84 16L78 36Q60 32 42 36Z","#ffcd42");
-      dot(60,26,3.5,4,d);
-    } else if(b===2){
-      both(()=>{dot(40,61,16,15,"#ffffff26",ink);path("M29 59q1 -5 6 -7",null,"white");});
-      path("M56 60Q60 57 64 60",null);
-    } else {
-      path("M25 40C16 27 35 14 55 16L54 10L61 9L62 16Q95 16 85 33Q51 32 25 40Z",d);
-      path("M35 30Q40 24 47 24",null,"#edc7ff");
+      dot(89,36,6.1,6.1,"#ffc339",ink);
+      dot(87,34,1.7,1.4,"#fff8cc");
+    } else if(b===1) {
+      path("M39 32L36 12L50 20L60 6L70 20L84 12L81 32Q60 29 39 32Z",gradient(12,32,"#ffeb77","#ffb72d"));
+      for(const [u,v] of [[36,12],[60,6],[84,12]])dot(u,v,2.7,2.7,"#ffcf48",ink);
+      path("M55 22L60 16L65 22L60 27Z","#ff8067");
+      path("M39 30Q60 27 81 30L81 35Q60 32 39 35Z","#ffdf65");
+    } else if(b===2) {
+      c.lineWidth=2.75;
+      both(()=>{dot(38,62,17.5,16.5,"#ffffff14",ink);path("M26 60q1-6 7-9",null,"white");});
+      path("M55.5 61Q60 58 64.5 61",null);
+    } else if(b===3) {
+      path("M30 39C11 30 24 16 44 14L42 9Q43 5 48 6L51 13Q79 9 84 28L81 33Q51 29 30 39Z",gradient(10,38,"#aa78d9","#8556be"));
+      path("M32 26Q37 20 44 20",null,"#ebc9fc");
+      path("M64 25l2-4 2 4 4 2-4 2-2 4-2-4-4-2Z","#ffe797",null);
     }
     c.restore();
   }
@@ -2012,43 +2568,7 @@
   }
   const catName="にじいろネコ";
   function drawCat(c,x,y,size) {
-    c.save();
-    c.translate(x,y);
-    c.scale(size/120,size/120);
-    c.lineWidth=2.5;
-    c.lineJoin=c.lineCap="round";
-    const path=(s,fill,edge=ink)=>paint(c,s,fill,edge);
-    const dot=(x,y,w,h,fill,edge,t)=>oval(c,x,y,w,h,fill,edge,t);
-    dot(60,112,49,5,"#73472918");
-    path("M27 105Q29 80 60 80Q91 80 93 105Q84 116 60 114Q36 116 27 105Z",cream);
-    path("M25 83Q60 94 95 83L88 100Q60 110 32 100Z","#6ec6ae");
-    const face="M16 53Q10 36 17 13Q20 9 42 31Q60 26 78 31Q100 9 103 13Q110 36 104 53C121 106 -1 106 16 53Z";
-    path(face,"#fff7e6");
-    c.save();
-    c.clip(new Path2D(face));
-    dot(21,17,37,33,fur[0],null,-.5);
-    dot(99,17,37,33,fur[1],null,.5);
-    dot(19,82,13,14,fur[2]);
-    dot(101,82,13,14,fur[3]);
-    c.restore();
-    path(face,null);
-    for(const side of [1,-1]){
-      c.save();
-      if(side<0){c.translate(120,0);c.scale(-1,1);}
-      path("M21 41Q19 33 21 22L35 35Z","#fcac98",null);
-      dot(33,69,7,4,"#ffae93");
-      path("M33 60Q39 50 45 60M60 66Q56 73 51 69M20 64L6 61M21 70L8 74",null);
-      dot(24,102,12,9,"#fff7e6",ink,-.27);
-      path("M20 106l-1 -3M25 106l-1 -3",null);
-      c.restore();
-    }
-    dot(60,64,4,2.8,ink);
-    for(let i=0;i<4;i++) {
-      const t=i*Math.PI/2;
-      dot(60+8*Math.cos(t),100+8*Math.sin(t),6.2,6.2,fur[i],ink);
-    }
-    dot(60,100,5,5,"#ffdb66",ink);
-    c.restore();
+    drawAnimal(c,4,4,x,y,size);
   }
   function drawThree(c,keys,x,y,w) {
     const slot=w/3;
@@ -2081,6 +2601,7 @@
   }
   function specimen([a,b]) {
     const card=el("div",null,"specimen");
+    card.dataset.family=a;
     card.append(animal(a,b),el("small",TYPES[ORDER[a]].name+" × "+TYPES[ORDER[b]].name),el("b",names[a][b]));
     return card;
   }
@@ -2196,7 +2717,7 @@
       pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));
       p.closePath();paint(c,p,fill,edge);
     }
-    for(const n of [30,20,10]) poly(ORDER.map((_,i)=>point(i,n)),null,"#d3c9be");
+    for(const n of [30,20,10]) poly(ORDER.map((_,i)=>point(i,n)),n===20?"#fff":"#fff8ed","#dfd2c1");
     paint(c,"M170 34V216M79 125H261",null,"#d3c9be");
     c.textAlign="center";c.textBaseline="middle";setFont(c,15,"bold");
     ORDER.forEach((k,i)=>{
@@ -2208,7 +2729,7 @@
       const pts=ORDER.map((k,i)=>point(i,s[k]));
       const color=j?"#2466ac":"#c44b21";
       c.lineWidth=2.5;c.setLineDash(j?[5,4]:[]);
-      poly(pts,color+"20",color);
+      poly(pts,color+"29",color);
       c.setLineDash([]);
       pts.forEach(([x,y])=>{
         if(j){c.fillStyle=color;c.fillRect(x-3,y-3,6,6);}
@@ -2222,10 +2743,14 @@
     const empty=ORDER.every(k=>r.scores[k]===0);
     $("detail-heading").parentElement.hidden=empty;
     $("guide-title").hidden=empty;
+    document.querySelector('[data-jump="manual-section"]').hidden=empty;
     $("change").textContent=r.other?"前の見方とくらべる":"前の自分とくらべる";
     $("scene-area").hidden=empty || !r.scenes.length;
     const holder=$("portrait");
     holder.classList.toggle("grid",pairs.length>1);
+    holder.dataset.count=pairs.length;
+    const primary=pairs.length===1?pairs[0][0]:4;
+    document.querySelector(".result-top").style.setProperty("--wash",["#ffecd0","#deeeff","#d9f5e8","#eee3fc","#fff1ce"][primary]);
     holder.replaceChildren(...pairs.map(specimen));
     if(isBalanced(r.scores)) holder.append(catCard());
     else if(!pairs.length && !empty) {
@@ -2242,11 +2767,17 @@
     $("awards").replaceChildren(...badges(r.scores,r.size).map(b=>el("span","★ "+b,"tag")));
     $("meta").textContent=describe(r);
     $("guide-title").textContent=r.other?"周りから見た取扱説明書":"わたしの取扱説明書";
+    $("guide-title").prepend(icon("book"));
     $("guide").replaceChildren(definitions(guideRows(r)));
+    $("guide").querySelectorAll("dt").forEach((item,i)=>item.prepend(icon(["heart","cloud","sun","bubble","leaf","people"][i])));
+    ["match","view","change"].forEach((id,i)=>{
+      $(id).querySelector(".icon")?.remove();
+      $(id).prepend(icon(["heart","compare","clock"][i]));
+    });
     $("scale").textContent=r.size===12?"判定には各3問の合計（9点満点）を使います。グラフは30点満点に換算して四捨五入しています。場面別の結果は40問版で見られます。":"各10問、30点満点。";
     radar($("plot"),r.scores);
     $("saved").textContent="";
-    $("keep").textContent=readLog().some(item=>item.id===r.id)?"保存済み":"履歴に保存";
+    markSaved(readLog().some(item=>item.id===r.id));
     $("back-pair").hidden=!pair;
     document.querySelectorAll("#screen-result details").forEach(d=>d.open=false);
   }
@@ -2314,12 +2845,9 @@
     const headers=el("div",null,"grid");
     [a,b].forEach((r,i)=>{
       const h=el("div");
-      const combos=characters(r.scores,r.size);
       h.append(el("b",(i?"■ ":"● ")+labels[i]));
       h.style.color=i?"#2466ac":"#b64019";
-      if(isBalanced(r.scores)) h.append(catIcon());
-      else if(combos.length===1) h.append(animal(...combos[0]));
-      h.append(el("div",isBalanced(r.scores)?"バランス型":ORDER.some(k=>r.scores[k])?joinNames(topTypes(r.scores),"・"):"傾向なし"),el("small",r.id?describe(r):"入力した点数"));
+      h.append(tinyPortrait(r),el("strong",isBalanced(r.scores)?"バランス型":ORDER.some(k=>r.scores[k])?joinNames(topTypes(r.scores),"・"):"傾向なし"),el("small",shortMeta(r)));
       headers.append(h);
     });
     const chart=el("canvas",null,"radar");
@@ -2360,6 +2888,11 @@
   }
   function initHome(){
     drawFriends();
+    const favicon=el("link");
+    favicon.rel="icon";
+    favicon.type="image/png";
+    favicon.href=catIcon().toDataURL("image/png");
+    document.head.append(favicon);
     $("album").append(catCard(true));
     ORDER.forEach((k,a)=>{
       ORDER.forEach((_,b)=>$("album").append(specimen([a,b])));
@@ -2904,6 +3437,8 @@
 
   // イベント
   initHome();
+  initNavigation();
+  document.querySelectorAll(".answer").forEach(button=>button.prepend(faceIcon(Number(button.dataset.score))));
   $("btn-back").addEventListener("click", goBack);
 
   $("btn-explain-start").addEventListener("click", function () { openExplain("start"); });
