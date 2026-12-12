@@ -879,6 +879,10 @@
     .screen.active {animation:enter .22s ease-out}
     @keyframes enter {from {opacity:.6;transform:translateY(4px)}}
   }
+  #album .trait {white-space:pre-line;font-size:13px;line-height:1.6;font-weight:500;color:#684e42;margin:6px 7px 0;line-break:strict;text-wrap:balance}
+  #album .specimen .animal {width:min(94%,142px)}
+  #album .specimen {padding-top:10px}
+  @media(max-width:480px){#album .trait{font-size:12px;margin-inline:3px}}
 </style>
 </head>
 <body>
@@ -962,8 +966,8 @@
   </section>
   <section id="screen-book" class="screen">
     <h1><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>17キャラ図鑑</h1>
-    <p class="caption">動物は一番強い傾向、小物はもう一つの持ち味。</p>
-    <details class="fold rule"><summary>キャラクターの決まり方</summary><p>1位と2位の差が40問版で4点以上、12問版で換算前の2点以上なら、動物と小物が同じタイプになります。2位が0点のときも同じです。1位が2つなら両方の組み合わせ、3つなら同率の動物が並びます。</p></details>
+    <p class="caption">同じ動物でも、得意なことや大切にするものはそれぞれ。</p>
+    <details class="fold rule"><summary>キャラクターの決まり方</summary><p>動物は1位のタイプで決まります。2位が近いと、そのタイプの持ち味も加わります。40問版で4点差以上、12問版で換算前の2点差以上、または2位が0点なら、1位の個性が強いキャラクターになります。1位が2つなら両方の組み合わせ、3つなら同率の動物が並びます。</p></details>
     <div class="grid" id="album"></div>
     <button class="btn-back" data-return>← もどる</button>
   </section>
@@ -2356,15 +2360,33 @@
   var resultImage = null;  // 表示中の保存用画像だけを保持
   var lastResult = null;
 
-  // 4種の動物と4種の小物。図鑑・結果・共有画像で同じ絵を使う。
+  // 4種の動物とそれぞれの個性。図鑑・結果・共有画像で同じ絵を使う。
   const names = [
     ["天性のスター","人気者のリーダー","空気を読む分析家","ロマンチスト"],
     ["カリスマ","生粋の勝負師","戦略家","信念のリーダー"],
     ["人間観察の達人","合理的な指揮官","探究者","こだわりの研究者"],
     ["感性豊かな表現者","情熱の革命家","哲学者","生粋の芸術家"]
   ];
-  const animals = ["キツネ","クマ","フクロウ","ウサギ"];
-  const props = ["花飾り","王冠","丸メガネ","ベレー帽"];
+  // 図鑑・診断・画像は同じ順序。主タイプごとに4役、最後が全タイプ同点。
+  const roles = [
+    ["マイクを持って歌うキツネ","みんなを笑顔に\nするのが大好き。","#ffbc53","#f77e33"],
+    ["メガホンで呼びかけるキツネ","仲間を誘って、\n目標へ一緒に進む。","#ffda76","#ee913b"],
+    ["ヘッドホンで声に耳を傾けるキツネ","気持ちをくみ取り、\n話を整理する。","#ffe0a1","#e99e55"],
+    ["ハートの手紙を抱くキツネ","自分の言葉で、\n好きな気持ちを届ける。","#ffbd91","#ed7764"],
+    ["ポンポンで仲間を応援するクマ","チームを励まし、\n喜びを分け合う。","#b8ecff","#72c1e8"],
+    ["優勝カップを掲げるクマ","決めた目標に向かって\n最後までやり切る。","#93ccff","#5087db"],
+    ["作戦ボードを読むクマ","ゴールから逆算して\n作戦を立てる。","#9eb9dd","#6184b1"],
+    ["方位磁針を手に山頂を目指すクマ","自分のやり方で\n高い目標に挑む。","#c0ddff","#779be3"],
+    ["小鳥の話を聞くフクロウ","相手の様子を見て、\n話に耳を傾ける。","#c1efb2","#78bf80"],
+    ["地図を広げて道を示すフクロウ","進む順番を決め、\n仲間を導く。","#82dccc","#299b92"],
+    ["虫眼鏡をのぞくフクロウ","自分の目で仕組みを\n確かめる。","#aceaca","#5ec292"],
+    ["フラスコを見つめるフクロウ","納得できるまで\n一つのことを調べる。","#b9e6dc","#77b6aa"],
+    ["ウクレレを弾くウサギ","自分の好きな世界を\nみんなに伝える。","#f7d6ff","#dc96d8"],
+    ["ハートの旗を掲げるウサギ","信じたことを\n自分から行動に移す。","#cfb3ff","#9967df"],
+    ["本を開いて考えるウサギ","大切なことの理由を\nじっくり考える。","#dddafe","#a499df"],
+    ["絵筆とパレットを持つウサギ","心に描いたものを\n丁寧に形にする。","#ead5ff","#be8bea"],
+    ["虹を両手で支えるにじいろネコ","4つの点数がすべて同じときに登場。全問0点は除きます。","#fffdf6","#ffe6c4"]
+  ];
   const fur = ["#fa9248","#89bef3","#67c5a4","#cca5ed"];
   const dark = ["#c64722","#2761a1","#206955","#804ba3"];
   const ink = "#472e28";
@@ -2379,162 +2401,519 @@
     p.ellipse(x,y,w,h,angle,0,Math.PI*2);
     paint(c,p,color,edge);
   }
-  // 色の重なりと表情を、どのサイズのアイコンでも同じ比率で描く。
+  // 120×120 の座標で描く。顔は中心を軸に傾け、手足と持ち物は別に配置する。
   function drawAnimal(c,a,b,x,y,size,tilt=0) {
+    const id=a===4?16:a*4+b;
+    const [, ,light,shade]=roles[id];
+    const fox=a===0,bear=a===1,owl=a===2,bunny=a===3,cat=a===4;
+    const honey="#ffca40",milk="#fff8e5",red="#f65c56",mint="#4bc3ac",navy="#435b85";
+    const path=(s,fill,edge=ink)=>paint(c,s,fill,edge);
+    const dot=(x,y,w,h,fill,edge,t)=>oval(c,x,y,w,h,fill,edge,t);
+    function at(x,y,angle,fn,scale=1){
+      c.save(); c.translate(x,y); c.rotate(angle); c.scale(scale,scale); fn(); c.restore();
+    }
+    function line(s,color=ink,w=2) {
+      c.save(); c.lineWidth=w; path(s,null,color); c.restore();
+    }
+    function both(fn){
+      for(const side of [1,-1]) {
+        c.save(); if(side<0){c.translate(120,0);c.scale(-1,1);} fn(side); c.restore();
+      }
+    }
+    function gradient(y1,y2,top,bottom) {
+      const g=c.createLinearGradient(0,y1,0,y2);
+      g.addColorStop(0,top);g.addColorStop(1,bottom);
+      return g;
+    }
+    function star(x,y,r,color=honey,angle=0) {
+      at(x,y,angle,()=>{
+        c.lineWidth=1.6;
+        const p=new Path2D();
+        for(let i=0;i<10;i++) {
+          const t=Math.PI*i/5-Math.PI/2, d=i%2?r*.55:r;
+          p.lineTo(d*Math.cos(t),d*Math.sin(t));
+        }
+        p.closePath(); paint(c,p,color,ink);
+      });
+    }
+    function sparkle(x,y,r,color="#ffac23") {
+      at(x,y,0,()=>path("M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9",color,null),r/9);
+    }
+    function heart(x,y,r,color=red,t=0) {
+      at(x,y,t,()=>{
+        c.lineWidth=1.8;
+        path("M0 9C-18 -2 -5 -13 0 -5C5 -13 18 -2 0 9Z",color);
+        dot(-4,-3.6,1.7,1.2,"#fff9",null,-.6);
+      },r/9);
+    }
+    function note(x,y,t,color) {
+      at(x,y,t,()=>{
+        line("M0 0v-13l6 3",color,3.2);
+        dot(-3,0,4.5,3.4,color,null,-.23);
+      });
+    }
+    function flower(x,y,r,petal) {
+      at(x,y,0,()=>{
+        c.lineWidth=1.7;
+        for(let i=0;i<5;i++) {
+          const t=i*2*Math.PI/5-1.57;
+          dot(6*Math.cos(t),6*Math.sin(t),4.7,4.7,petal,ink);
+        }
+        dot(0,0,4.2,4.2,honey,ink);
+      },r/11);
+    }
+    function paw(x,y,t=0,r=1,up=false) {
+      at(x,y,t,()=>{
+        c.lineWidth=2.35;
+        dot(0,0,10.5,9.1,gradient(-8,9,light,shade),ink);
+        if(up) {
+          dot(0,2.4,4.6,3.6,"#fa887d",ink);
+          for(let i=-1;i<=1;i++)dot(5*i,Math.abs(i)*1.7-4,1.75,1.9,"#a65041");
+        } else {
+          line(owl?"M-7 0Q-4 6 0 0Q4 6 7 0":"M-3 8v-3M2 8v-3",ink,1.4);
+          dot(-3,-4,2.7,1.5,"#fff9",null,-.4);
+        }
+      },r);
+    }
+    function body(x,color,lean=0) {
+      at(x,90,lean,()=>{
+        dot(-16,18,11,6.6,owl?honey:light,ink,-.1);
+        dot(16,18,11,6.6,owl?honey:light,ink,.1);
+        path("M-29 7Q-30 -23 0 -24Q30 -23 29 7C28 27 -28 27 -29 7Z",color);
+        if(owl) {
+          path("M-22 -11Q0 -3 22 -11Q20 16 0 18Q-20 16 -22 -11",milk,null);
+          for(const dx of [-9,1,11])at(dx,5,0,()=>line("M-3 -1L0 2L3 -1",shade));
+        } else {
+          path("M-22 -16L0 -2L22 -16L22 -5L0 4L-22 -5Z",milk);
+          dot(0,11,2,2,honey,ink);
+        }
+      });
+    }
+    function bow(x,y,color,t=0) {
+      at(x,y,t,()=>{
+        path("M0 0C-18-17-21 15-1 5C20 15 18-17 0 0Z",color);
+        dot(0,2,4.5,4.5,honey,ink);
+      });
+    }
+    function face(x,y,s,t=0) {
+      at(x,y,t,()=>{
+        c.translate(-60,-62);
+        c.lineWidth=2.85;
+        const f=gradient(27,96,light,shade);
+        both(side=>{
+          if(fox) {
+            if((id===2 && side===1)||(id===3 && side===-1)) {
+              path("M19 53Q-3 41 8 25Q17 17 44 33Z",f);
+              path("M9 30L28 36Q10 46 9 30Z","#b66142",null);
+            } else {
+              path("M16 56Q9 37 14 14Q16 6 46 32Z",f);
+              path("M21 46Q15 25 19 21Q31 26 37 36Z","#a75538",null);
+              path("M23 42l-2-11 7 5 1-4 5 7Z",cream,null);
+            }
+          } else if(bear) {
+            const r=id===4?19:id===6?14:16.5;
+            dot(24,37,r,r,light,ink);
+            dot(24,37,r*.63,r*.63,shade,ink);
+            dot(24,40,r*.52,r*.43,"#ffc7ba");
+          } else if(bunny) {
+            const flop=(id===12 && side===1)||(id===14 && side===-1)||(id===15 && side===1);
+            if(flop) {
+              path("M47 38C38-19-8 16 9 48Q18 59 27 33Q30 26 34 42Z",f);
+              path("M14 44Q10 21 27 21Q19 25 19 42Q17 47 14 44","#f69ebf",null);
+            } else {
+              const angle=id===13?(side===1?-.72:.24):id===14?-.08:-.34;
+              const top=id===13?34:30;
+              dot(37,top,12.8,29,light,ink,angle);
+              dot(37,top,6.5,22,"#ed96b2",null,angle);
+              dot(36,top,4.6,20,"#ffccda",null,angle);
+            }
+          }
+        });
+        const shape=cat?"M14 52Q10 30 16 16Q18 10 43 29Q60 25 77 29Q102 10 104 16Q110 30 106 52C117 86 94 97 60 97C26 97 3 86 14 52Z":
+          owl && id!==8?"M14 55Q10 41 13 24Q27 34 36 30Q60 20 84 30Q93 34 107 24Q110 41 106 55C115 87 94 98 60 98C26 98 5 87 14 55Z":
+          fox?"M13 61C17 16 103 16 107 61L113 65L108 70L112 74Q99 98 60 98Q21 98 8 74L12 70L7 65Z":
+          "M13 62C14 15 106 15 107 62Q116 98 60 98Q4 98 13 62Z";
+        path(shape,f);
+        c.save(); c.clip(new Path2D(shape));
+        if(cat) {
+          dot(22,16,35,31,fur[0],null,-.5);dot(98,16,35,31,fur[1],null,.5);
+          dot(14,89,16,15,fur[2]);dot(106,89,16,15,fur[3]);
+          both(()=>path("M20 39Q18 28 21 22L35 34Z","#ff9b9c",null));
+        }
+        if(fox) {
+          path(id===2?"M4 60Q49 69 60 30Q71 69 116 60V99H4Z":"M5 63Q26 57 43 74Q60 61 77 74Q94 57 115 63V100H5Z",milk,null);
+          if(id===1) path("M50 24L56 43L61 37L66 43L73 24",milk,null);
+        }
+        if(owl) {
+          both(()=>dot(39,64,id===8?26:23,26,milk));
+          line("M45 40L50 44L55 40M55 34L60 38L65 34M65 40L70 44L75 40","#418f73");
+        }
+        if(bear) {
+          dot(60,76,id===7?24:18,14,milk);
+          if(id===6)both(()=>dot(38,63,16,14,"#48567c73"));
+        }
+        if(bunny)dot(60,87,29,16,"#fffbff7d");
+        if(id===14)path("M26 23Q50 38 60 34Q36 56 26 23","#fff9",null);
+        if(!owl && !cat) {
+          both(()=>dot(39,43,5.6,2.4,"#ffffff91",null,-.28));
+          dot(57,37,3,5,"#ffffff63",null,-.25);dot(64,37,2.3,4,"#ffffff63",null,.22);
+        }
+        path("M3 68Q19 102 60 93Q100 103 117 68V110H3Z","#943f2114",null);
+        c.restore();path(shape,null);
+        both(side=>{
+          const cy=owl?79:76,cx=owl?32:29;
+          dot(cx,cy,9,5.2,"#ff817b44");dot(cx,cy,7.8,4.3,"#ff958c");
+          for(let i=-3;i<=3;i+=3)line("M"+(cx+i-1)+" "+(cy+1.4)+"l2 -2.8","#fff0cf",1.25);
+          const closed=id===4||id===12||(id===0 && side===-1)||(id===15 && side===1)||(cat && side===1);
+          const calm=id===3 || (id===8 && side===1);
+          const gaze=[0,3,-2,0,0,0,2,-2,3,-2,0,3,0,-3,-3,2,0][id];
+          const lookY=id===6||id===11?2:id===7||id===14?-3:0;
+          if(closed) line(id===4?"M32 56L44 62L32 65":"M31 65Q37 54 45 64",ink,3.65);
+          else if(calm)line("M30 60Q37 70 45 60M30 60l-2-2",ink,3.1);
+          else {
+            const rx=owl?8:id===6?5.8:6.9;
+            const u=38+side*gaze,v=62+lookY;
+            dot(u,v,rx,rx+1.9,ink);
+            dot(u,v+4.5,rx*.68,rx*.4,"#985638");
+            if(id===5 || id===0)at(u,v-.8,0,()=>path("M0-6Q1-1 5 0Q1 1 0 6Q-1 1-5 0Q-1-1 0-6","#fff3ac",null));
+            else dot(u-2.1*side,v-3,rx*.4,rx*.4,"#fff");
+            dot(u+2.8*side,v+3,1.4,1.4,"#fff6ee");
+          }
+          if([1,5,7,9,13].includes(id))line("M30 46Q36 48 44 52",ink,3);
+          if([0,2,4,8].includes(id))line("M32 50Q37 46 42 50","#865239",2.1);
+          if([6,11,14].includes(id))line(side===1?"M31 48L43 51":"M31 48Q36 42 43 47",ink,2.6);
+          if(cat)line("M19 70L5 66M19 76L6 79");
+          if(bunny && !closed)line("M31 60l-3-3");
+        });
+        if(owl) {
+          path("M53 72Q60 65 67 72Q60 85 53 72Z","#ffb72e");
+          dot(59,71,2,1,"#ffeb9d");
+        } else {
+          if(bunny)path("M56 69Q56 65 60 67Q64 65 64 69L60 72Z","#ec828d");
+          else {dot(60,70,fox?4.4:5,3.2,ink);dot(58.8,69.4,1.6,.8,"#ffffff90");}
+          if([0,1,4,5,12,13,16].includes(id)){
+            path("M52 76Q60 73 68 76Q66 89 60 89Q54 89 52 76Z",ink);
+            path("M55 83Q60 77 65 83Q60 91 55 83Z","#ff8c89",null);
+          }
+          if(id===6||id===7)line("M54 78Q61 81 68 75",ink,2.8);
+          else if(id===14)dot(60,78,3.1,2.9,ink);
+          else line("M60 72Q57 80 50 76M60 72Q63 80 70 76",ink,2.5);
+        }
+        if([2,6,11,14].includes(id)) {
+          c.lineWidth=2.8;
+          both(()=>{
+            if(id===6)path("M20 51H55L53 70Q35 79 23 70Z","#fffffe22");
+            else dot(38,62,17.5,16.5,"#ffffff1c",ink);
+            line("M26 60q1-6 7-8","#fff",2.6);
+          });
+          line("M55 61Q60 58 65 61",ink,3);
+        }
+        headgear();
+      },s);
+    }
+    function headgear() {
+      switch(id) {
+        case 0:
+          star(91,37,15,honey,.22);dot(88,35,2.5,1.8,"white");
+          break;
+        case 1:
+          path("M15 40Q31 10 61 16Q88 15 101 38Q51 30 15 40Z","#497ec9");
+          path("M46 34Q85 27 117 34Q121 43 93 44Q78 36 46 34Z","#75bffc");
+          star(59,25,8);break;
+        case 2:
+          line("M12 61C11 -1 110 -1 108 61",ink,9);
+          line("M12 61C11 -1 110 -1 108 61","#4cbba5",4);
+          both(()=>{
+            dot(13,62,9,15,"#2b766d",ink);
+            dot(10,61,5,10,"#73dac0");
+          });break;
+        case 3:
+          flower(26,37,13,"#fffdec");flower(42,31,8,"#ff92a8");break;
+        case 4:
+          path("M14 53Q59 39 106 53L103 41Q60 25 17 41Z","#e8514a");
+          path("M16 43Q60 30 104 43",null,"#fff3cb");star(60,40,9);
+          path("M22 42Q-6 27 7 18Q22 17 22 42","#ff7863");break;
+        case 5:
+          path("M39 32L34 9L50 19L60 4L70 19L86 9L81 32Q60 29 39 32Z",gradient(12,32,"#ffea79","#ffb22e"));
+          for(const [u,v] of [[34,9],[60,4],[86,9]]) dot(u,v,2.8,2.8,honey,ink);
+          path("M55 22L60 16L65 22L60 27Z",red);
+          path("M39 30Q60 27 81 30L81 35Q60 32 39 35Z","#ffdf65");break;
+        case 6:
+          path("M38 29Q31 14 51 22Q48 7 70 25L78 29Q71 36 38 29Z",shade);
+          line("M50 26L58 29","#cedaf3");break;
+        case 7:
+          path("M27 32Q29 8 59 7Q87 7 94 34Z","#eb9650");
+          path("M13 38Q8 23 52 23Q104 24 110 39Q109 46 90 39Q49 30 13 38Z","#ffc76c");
+          line("M31 20Q56 12 87 22",navy,5);
+          path("M47 30L55 20L64 31Z",milk);break;
+        case 8:
+          path("M45 29Q29 11 56 23Q46 2 68 22Q89 9 78 29",light);
+          flower(26,39,10,milk);break;
+        case 9:
+          path("M27 29L14 12Q58 -8 106 12L94 29Z",navy);
+          path("M27 27Q60 21 94 27C80 45 39 45 27 27Z","#2e4264");
+          line("M26 23Q60 18 95 23",honey,4);
+          star(60,16,10,honey);break;
+        case 10:
+          path("M27 35Q28 4 60 7Q90 4 94 35Z","#f6c776");
+          path("M31 22Q60 17 89 22L92 30H28Z","#bd7644");
+          path("M8 34Q60 19 112 34Q116 46 87 39Q60 33 24 40Q5 44 8 34Z","#ffdf91");
+          path("M84 26Q84 6 102 6Q105 22 84 26Z","#86cf61");break;
+        case 11:
+          path("M28 33Q16 20 46 21Q64 22 74 9Q85 22 73 31L61 37L67 28Q60 40 43 39L48 32Z",milk);break;
+        case 12:
+          flower(87,38,13,"#ff899b");flower(71,30,8,"#fff5de");break;
+        case 13:
+          path("M27 35Q60 20 99 40L101 30Q55 10 26 24Z",red);
+          heart(61,27,10,honey);break;
+        case 14:
+          path("M19 34Q16 21 36 25Q45 19 52 25Q70 17 79 28Q63 41 51 39L57 30Q35 46 19 34Z",light);
+          line("M36 31L44 29","#fff",3);break;
+        case 15:
+          path("M30 39C11 30 24 16 44 14L42 9Q43 5 48 6L51 13Q79 9 84 28L81 33Q51 29 30 39Z",gradient(10,38,"#ae84e7","#7946bd"));
+          line("M32 26Q37 20 44 20","#ebc9fc",3);
+          star(68,25,7);dot(26,77,5,3,"#30acaa",null,.4);dot(33,81,2,2,"#30acaa");break;
+      }
+    }
+    function notebook(x,y,t,color){
+      at(x,y,t,()=>{
+        path("M-29 -12L-29 12Q-12 10 0 16Q14 10 29 12V-12Z",color);
+        path("M-26 -15Q-12 -17 0 -10Q13 -17 26 -15V8Q10 6 0 12Q-11 6 -26 8Z",milk);
+        line("M0-10V12");
+        for(const n of [-9,-4,1]) {
+          line("M-20 "+n+"q8 0 14 3","#ba886a",1.6);
+          line("M20 "+n+"q-8 0 -14 3","#ba886a",1.6);
+        }
+      });
+    }
+    function pom(x,y,color) {
+      at(x,y,0,()=>{
+        const p=new Path2D();
+        for(let k=0;k<28;k++){
+          const r=k%2?14:20,t=k*Math.PI/14;
+          p.lineTo(Math.cos(t)*r,Math.sin(t)*r);
+        }
+        p.closePath();paint(c,p,color,ink);
+        line("M-10 1L-5 -3L-6 -10M11 -4L4 2L9 9M-1 10L-2 4",milk,3);
+      });
+    }
     c.save();
     c.translate(x+size/2,y+size/2);
     c.scale(size/120,size/120);
     c.rotate(tilt);
     c.translate(-60,-60);
     c.lineJoin=c.lineCap="round";
-    c.lineWidth=2.5;
-    const fox=a===0,bear=a===1,owl=a===2,bunny=a===3,cat=a===4;
-    const path=(s,fill,edge=ink)=>paint(c,s,fill,edge);
-    const dot=(x,y,w,h,fill,edge,t)=>oval(c,x,y,w,h,fill,edge,t);
-    const both=fn=>{for(const side of [1,-1]){
-      c.save(); if(side<0){c.translate(120,0);c.scale(-1,1);} fn(side); c.restore();
-    }};
-    function gradient(y1,y2,top,bottom) {
-      const g=c.createLinearGradient(0,y1,0,y2);
-      g.addColorStop(0,top);g.addColorStop(1,bottom);
-      return g;
+    c.lineWidth=2.2;
+    dot(60,111,45,5.7,"#7347291f");
+    if(fox && id!==2) {
+      c.save();
+      if(id===0||id===3){c.translate(120,0);c.scale(-1,1);}
+      path("M43 108C-4 117 4 80 4 58Q10 53 25 68Q43 83 43 108Z",shade);
+      path("M5 60Q13 58 25 70L20 71L18 77L11 74L6 78Z",milk,null);
+      c.restore();
     }
-    const light=["#ffbe65","#aadaff","#a6ebc1","#ebd0ff","#fffcf4"][a];
-    const shade=["#f78239","#74a8ea","#54bc9a","#c599ef","#ffe5bd"][a];
-    const f=gradient(28,95,light,shade);
-    const scarf=["#f46c56","#487bd1","#278b77","#a46add","#6fc9aa"][b];
-    dot(60,112,45,5.7,"#76441e23");
-    path("M23 103Q25 74 60 74Q95 74 97 103Q89 115 60 114Q31 115 23 103Z",f);
-    path("M25 82Q60 93 95 82L90 100Q60 114 30 100Z",scarf);
-    path("M41 101Q60 108 79 101",null,"#ffffff73");
-    both(side=>{
-      if(fox){
-        path("M16 55Q8 35 14 14Q16 6 46 32Z",f);
-        path("M21 46Q15 25 19 21Q31 26 37 36Z","#a75538",null);
-        path("M23 42l-2-11 7 5 1-4 5 7Z",cream,null);
-      }else if(bear){
-        dot(24,37,16.5,16.5,light,ink);dot(24,37,10,10,"#558ac9");
-        dot(24,39,9,8,"#ffc7ba");
-      }else if(bunny){
-        const angle=side===1?-.35:.22;
-        dot(37,32,12.5,29,light,ink,angle);
-        dot(37,31,6,21,"#f49fbd",null,angle);
-        dot(36,31,4,19,"#ffc8d4",null,angle);
-      }
-    });
-    const face=cat?"M14 52Q10 30 16 16Q18 10 43 29Q60 25 77 29Q102 10 104 16Q110 30 106 52C117 86 94 97 60 97C26 97 3 86 14 52Z":
-      owl?"M14 55Q10 41 13 24Q27 34 36 30Q60 20 84 30Q93 34 107 24Q110 41 106 55C115 87 94 98 60 98C26 98 5 87 14 55Z":
-      fox?"M13 61C17 16 103 16 107 61L113 65L108 70L112 74Q99 98 60 98Q21 98 8 74L12 70L7 65Z":
-      "M13 62C14 15 106 15 107 62Q116 98 60 98Q4 98 13 62Z";
-    path(face,f);
-    c.save();
-    c.clip(new Path2D(face));
-    if(cat) {
-      dot(22,16,35,31,fur[0],null,-.5);
-      dot(98,16,35,31,fur[1],null,.5);
-      dot(14,89,16,15,fur[2]);
-      dot(106,89,16,15,fur[3]);
-      both(()=>path("M20 39Q18 28 21 22L35 34Z","#ff9b9c",null));
-    }
-    if(fox) path("M5 63Q26 57 43 74Q60 61 77 74Q94 57 115 63V100H5Z","#fff8e5",null);
-    if(owl){
-      both(()=>dot(39,64,23.5,26,"#fff8df"));
-      path("M45 40L50 44L55 40M55 34L60 38L65 34M65 40L70 44L75 40",null,"#418f73");
-    }
-    if(bear)dot(60,76,18,14,"#fff4da");
-    if(bunny)dot(60,87,29,16,"#fffbff7d");
-    if(!owl) {
-      both(()=>dot(39,43,5.6,2.4,"#ffffff8c",null,-.28));
-      dot(57,37,3,5,"#ffffff63",null,-.25);
-      dot(64,37,2.3,4,"#ffffff63",null,.22);
-    }
-    path("M3 68Q19 102 60 93Q100 103 117 68V110H3Z","#943f2114",null);
-    c.restore();
-    path(face,null);
-    both(side=>{
-      // ほっぺと、光が2つ映る丸い目
-      const cy=owl?79:76;
-      const cx=owl?32:29;
-      dot(cx,cy,9,5.2,"#ff817b44");
-      dot(cx,cy,7.8,4.3,"#ff958c");
-      c.lineWidth=1.25;
-      for(let i=-3;i<=3;i+=3)path("M"+(cx+i-1)+" "+(cy+1.4)+"l2 -2.8",null,"#fff0cf");
-      const wink=fox && b!==2 && side===-1 || cat && side===1 || bunny && b===0;
-      if(wink) {
-        c.lineWidth=3.3;
-        path("M32 65Q37 55 44 64",null);
-      } else {
-        const rx=owl?8:6.6;
-        dot(38,62.5,rx,rx+1.8,ink);
-        dot(38,66.7,rx*.66,rx*.39,"#97603d");
-        dot(38-2.1*side,59.5,rx*.39,rx*.39,"#fff");
-        dot(38+2.8*side,65.8,1.35,1.35,"#fff2dd");
-      }
-      c.lineWidth=2;
-      if(bear)path("M32 49Q36 46 41 49",null,"#674533");
-      if(cat)path("M19 70L5 66M19 76L6 79",null);
-      if(bunny && !wink)path("M33 60l-3-3",null);
-      if(fox && b!==2)path("M32 51q4-4 8-2",null,"#934b28");
-    });
-    if(owl) {
-      path("M53 72Q60 65 67 72Q60 85 53 72Z","#ffb72e");
-      dot(59,71,2,1,"#ffeb9d");
-    } else {
-      if(bunny) path("M56 69Q56 65 60 67Q64 65 64 69L60 72Z","#ec828d");
-      else {
-        dot(60,70,fox?4.4:5,3.2,ink);
-        dot(58.8,69.4,1.6,.8,"#ffffff90");
-      }
-      if(!bunny){
-        path("M53 77Q60 72 67 77Q66 87 60 87Q54 87 53 77Z",ink);
-        path("M55 82Q60 77 65 82Q60 90 55 82Z","#ff8c89",null);
-      }
-      c.lineWidth=2.4;
-      path("M60 72Q57 80 50 76M60 72Q63 80 70 76",null);
-    }
-    // 抱える前足と首元の飾り
-    if(cat) {
-      c.lineWidth=1.9;
-      for(let i=0;i<4;i++){
-        const t=i*Math.PI/2;
-        dot(60+7*Math.cos(t),103+7*Math.sin(t),5.5,5.5,fur[i],ink);
-      }
-      dot(60,103,4.5,4.5,"#ffdb66",ink);
-    } else {
-      c.lineWidth=2;
-      path("M60 103C47 94 48 105 50 110L60 107L70 110C72 105 73 94 60 103Z",scarf);
-      dot(60,104,4.1,4.1,"#ffcd51",ink);
-    }
-    both(()=>{
-      c.lineWidth=2.45;
-      dot(27,101,13,10.5,gradient(93,113,light,shade),ink,-.27);
-      c.lineWidth=1.6;
-      if(owl)path("M20 100q5 7 9-1q4 5 8 0",null,"#36896f");
-      else path("M22 109l-1 -4M28 110l-1 -4",null);
-      dot(23,96,3,1.6,"#ffffff99",null,-.22);
-    });
-    if(b===0){
-      path("M93 42Q108 44 106 30Q97 30 93 42Z","#81cf81");
-      c.lineWidth=2;
-      for(let j=0;j<5;j++){
-        const r=j*Math.PI*2/5-1.57;
-        dot(89+8*Math.cos(r),36+8*Math.sin(r),6.3,6.3,"#fff8e6",ink);
-      }
-      dot(89,36,6.1,6.1,"#ffc339",ink);
-      dot(87,34,1.7,1.4,"#fff8cc");
-    } else if(b===1) {
-      path("M39 32L36 12L50 20L60 6L70 20L84 12L81 32Q60 29 39 32Z",gradient(12,32,"#ffeb77","#ffb72d"));
-      for(const [u,v] of [[36,12],[60,6],[84,12]])dot(u,v,2.7,2.7,"#ffcf48",ink);
-      path("M55 22L60 16L65 22L60 27Z","#ff8067");
-      path("M39 30Q60 27 81 30L81 35Q60 32 39 35Z","#ffdf65");
-    } else if(b===2) {
-      c.lineWidth=2.75;
-      both(()=>{dot(38,62,17.5,16.5,"#ffffff14",ink);path("M26 60q1-6 7-9",null,"white");});
-      path("M55.5 61Q60 58 64.5 61",null);
-    } else if(b===3) {
-      path("M30 39C11 30 24 16 44 14L42 9Q43 5 48 6L51 13Q79 9 84 28L81 33Q51 29 30 39Z",gradient(10,38,"#aa78d9","#8556be"));
-      path("M32 26Q37 20 44 20",null,"#ebc9fc");
-      path("M64 25l2-4 2 4 4 2-4 2-2 4-2-4-4-2Z","#ffe797",null);
+    switch(id) {
+      case 0: // 天性のスター
+        body(53,red);
+        face(53,50,.8,-.11);
+        bow(53,85,red);
+        at(28,91,-.52,()=>{
+          path("M-5 -8H5L3 17H-3Z",navy);
+          dot(0,-13,11.5,11.5,"#c5cae6",ink);
+          line("M-10-15L10-15M-10-10L10-10M-3-22V-5M3-22V-5","#666c94",1.4);
+          line("M-6-4H6","#ffdc50",3.2);
+        });
+        path("M71 90Q77 86 81 79L93 86Q92 99 76 101Z",red);
+        paw(33,97,.19,.94);paw(86,82,.36,1.08,true);
+        note(103,29,.2,"#ed655e");sparkle(10,41,8);break;
+      case 1: // 人気者のリーダー
+        body(55,navy);
+        face(51,51,.78,-.12);
+        paw(35,97,-.4);
+        at(83,75,-.38,()=>{
+          path("M-15 4L-9 23H1L-2 5Z",navy);
+          path("M-26 -5H-13V6H-26Z",honey);
+          path("M-17 -6Q0 -7 20 -20V20Q0 8 -17 6Z","#fff8df");
+          path("M-16 -6L-6 -8V8L-16 6Z",red);
+          dot(20,0,6.7,20,red,ink);dot(21,0,3,13,"#983b32");
+        });
+        paw(79,98,-.6,.96);
+        line("M102 43l1 -8M109 46l6 -6M111 52l6 -1","#ed7327",3.3);break;
+      case 2: // 空気を読む分析家
+        body(59,"#498e86");
+        face(58,50,.84,.08);
+        at(60,99,-.08,()=>{
+          path("M-24-13H24V14H-24Z","#f0bb68");
+          path("M-20-10H20V11H-20Z","white",null);
+          path("M-8-16H8V-10H-8Z",mint);
+          line("M-16 3H-9L-5 -4L1 6L6 -2L10 2H16","#278576",2.6);
+        });
+        paw(33,101,-.3);paw(86,96,.25);
+        path("M88 19Q80 3 101 3C119 3 118 23 105 24L100 31L97 24Q92 24 88 19Z","white");
+        heart(101,14,7);break;
+      case 3: // ロマンチスト
+        body(57,"#ed8399");
+        face(56,53,.84,.17);
+        at(57,94,-.11,()=>{
+          path("M-25 -15H25V16H-25Z","#ffd4cc");
+          path("M-25-15L0 3L25-15Z",milk);
+          line("M-24 15L-9 0M24 15L9 0","#be7664",1.6);
+          heart(0,2,9,"#f7516a");
+        });
+        paw(34,94,.4);paw(80,91,-.4);
+        heart(99,22,10,"#ef6180",.23);heart(79,10,5.7,"#ff96a5",-.28);
+        sparkle(12,76,6);break;
+      case 4: // カリスマ
+        body(60,red);
+        face(60,50,.83,-.12);
+        star(60,97,11);
+        both(()=>{
+          paw(31,89,.3,.89);
+          pom(22,75,honey);
+          line("M10 49l-4-6M18 48v-8",red,2.8);
+        });break;
+      case 5: // 生粋の勝負師
+        body(54,navy);
+        face(54,52,.83,.03);
+        at(88,83,.14,()=>{
+          path("M-14 -11C-35 -22 -29 5 -9 4M14 -11C35 -22 29 5 9 4",honey);
+          path("M-17 -16H17Q17 5 4 9V17H11V22H-11V17H-4V9Q-17 5-17 -16Z",gradient(-15,16,"#fff186","#f59434"));
+          line("M-11 -10L-9 -3","white",2.8);star(1,-5,6.8,red);
+        });
+        paw(33,92,-.22,1.05,true);paw(82,98,.05,.95);
+        sparkle(106,40,11);sparkle(14,17,7);break;
+      case 6: // 戦略家
+        body(61,navy);
+        face(60,49,.84,-.05);
+        at(53,97,.07,()=>{
+          path("M-29-16H29V16H-29Z","#326f68");
+          line("M-22 4q11-21 32-9M4 -11l8 6-8 5",milk,2.1);
+          line("M-8 4l6 6m0 -6-6 6M17 1l6 6m0 -6-6 6","#ffb266",2.6);
+          dot(-21,6,4,4,honey,ink);
+        });
+        paw(24,100,-.5,.92);
+        path("M102 76L91 108L84 105L94 73L102 68Z",honey);
+        paw(91,96,.45);sparkle(102,25,7);break;
+      case 7: // 信念のリーダー
+        path("M61 94L93 34L117 89Z","#8eb2cb");
+        path("M80 58L93 34L105 61L95 54L92 60L86 54Z","white");
+        line("M93 34V8");path("M94 8L113 14L94 21Z",red);
+        dot(28,83,20,22,"#a76342",ink);
+        body(55,"#c08645");
+        face(51,51,.8,.08);
+        path("M26 73Q55 86 80 75L73 94L49 89L18 104L21 89L35 83Z",red);
+        paw(39,99,-.25);
+        dot(86,92,19,19,"#ffcc65",ink);dot(86,92,14.5,14.5,milk,ink);
+        path("M92 80L88 95L80 104L83 89Z",navy);
+        path("M92 80L88 95L83 89Z",red);
+        paw(70,104,.45,.86);break;
+      case 8: // 人間観察の達人
+        body(53,shade);face(49,52,.87,-.15);
+        bow(48,90,"#ff8d5d");
+        path("M68 97Q94 99 104 84Q107 115 73 111Z",shade);
+        // 相手の方へ首を傾けて、小鳥の話を聞く。
+        path("M101 89L116 81Q113 102 92 102",honey);
+        dot(93,84,16,17,"#ffe27c",ink);
+        dot(100,89,7,5,"#ffb041",ink,-.35);
+        dot(88,80,2.5,3,ink);
+        path("M80 82L71 86L81 89Z","#ff913b");
+        paw(30,93,-.44);
+        heart(101,54,7,"#ef7c7c",.1);note(91,34,.1,"#4aa589");break;
+      case 9: // 合理的な指揮官
+        body(55,navy);
+        path("M76 80Q93 76 114 48Q119 56 110 68Q119 66 108 77Q108 85 84 96Z",light);
+        line("M112 55l4-8M102 48l2-8","#ed9c23",2.8);
+        face(53,49,.82,-.07);
+        at(50,98,.06,()=>{
+          path("M-28-16L-9-11L10-17L30-12V15L10 10L-9 16L-28 10Z","#fff2be");
+          line("M-9 -10V14M10-15V9","#cf9552",1.6);
+          c.save();c.setLineDash([3,3]);line("M-18 5Q-19 -8 0 2Q9 7 17-3","#29775a",3);c.restore();
+          dot(-18,5,3,3,mint,ink);
+          line("M15 -9l8 8m0 -8-8 8","#e85437",3);
+        });
+        paw(23,97,-.42);break;
+      case 10: // 探究者
+        body(58,shade);
+        face(58,54,.86,-.11);
+        bow(51,91,"#ee9551");
+        paw(30,99,-.32);
+        at(77,52,-.08,()=>{
+          line("M12 16L29 43",ink,11);line("M12 16L29 43","#c6804c",6);
+          dot(0,0,23,23,honey,ink);dot(0,0,19,19,"#eafcf4",ink);
+          dot(-1,1,11.8,13,ink);
+          dot(-1,8,7,4,"#96603b");
+          dot(-5,-4,4.2,4.2,"white");dot(3,6,2.3,2.3,milk);
+          line("M7 -14Q14-11 15-5","white",3.5);
+        });
+        paw(99,89,.44);
+        sparkle(14,28,10);sparkle(107,21,7);break;
+      case 11: // こだわりの研究者
+        body(52,"#f8ffff");face(49,49,.79,.13);
+        path("M35 77L33 86L56 107L46 81Z",milk);
+        path("M68 77L72 86L56 107L56 81Z",milk);
+        paw(33,100,-.6);
+        path("M85 65H99V71H96V82L111 103Q113 111 105 111H78Q71 111 73 103L88 82V71H85Z","#dcf8ff");
+        path("M85 91Q91 87 100 92L108 104Q110 109 103 109H79Q74 109 76 104Z","#9166da",null);
+        dot(86,103,2,2,milk);dot(96,97,3,3,"#fff9");dot(96,57,4,4,"#ad80e7",ink);
+        dot(105,46,5.5,5.5,"#77e7d2",ink);dot(97,34,2.7,2.7,"#ad80e7",ink);
+        paw(72,103,.16,.89);break;
+      case 12: // 感性豊かな表現者
+        body(57,"#ea83ac");face(52,57,.8,-.19);
+        note(105,40,.3,"#e55f88");note(13,15,-.28,"#8f6acb");
+        at(54,97,-.45,()=>{
+          path("M4-3H54V4H4Z","#bb7747");
+          path("M46-6H62V6H46Z","#f7a554");
+          path("M0 -12C20-24 30-4 20 9Q17 16 1 13C-32 30-37-30 0-12Z","#ffc55a");
+          dot(9,0,6,6,"#8a4d39",ink);line("M-10 -7V7",ink,3);
+          line("M-10-1H60M-10 2H60",milk,1.2);
+        });
+        paw(37,91,-.24,.85);paw(89,86,.23,.89);break;
+      case 13: // 情熱の革命家
+        path("M40 71Q24 94 3 96L15 101L10 111Q38 115 57 93Z",red);
+        path("M75 85Q83 92 98 81L104 93Q86 105 72 98Z",shade);
+        body(56,"#8450ac");
+        line("M103 106L92 9",ink,5.4);
+        path("M93 10C109 16 111 7 117 7L118 38C111 48 106 37 96 42Z",red);
+        heart(106,26,7,milk);
+        face(51,57,.79,-.05);
+        path("M28 80Q48 91 81 78L54 103Z",red);
+        star(54,92,7,honey);
+        paw(17,74,-.23,1.16);paw(102,87,-.08);
+        line("M7 56l-3-7M15 54l1-8",red,3);break;
+      case 14: // 哲学者
+        body(62,"#655986");face(61,57,.82,.18);
+        notebook(65,100,-.04,navy);
+        paw(40,82,-.42);paw(94,103,.13,.88);
+        line("M11 21C11 10 28 11 26 21Q26 25 20 27L20 30","#765395",4);
+        dot(20,37,2.3,2.3,"#765395");sparkle(107,54,7);break;
+      case 15: // 生粋の芸術家
+        body(61,"#408f8c");face(61,54,.82,.09);
+        at(87,97,-.34,()=>{
+          path("M7 -16C-18 -23 -32 7 -14 14C-4 19 0 13 0 8C2 1 13 13 20 4Q26 -9 7 -16Z","#ffda92");
+          dot(-13,4,4.5,4.5,"#ea5551");dot(-6,-7,4.6,4.6,"#4685dd");
+          dot(5,-10,4,4,honey);dot(13,-3,4,4,"#38b789");
+        });
+        at(23,82,-.29,()=>{
+          path("M-4 -8H4L2 26H-2Z","#db8d4c");
+          path("M-4 -17H4V-8H-4Z","#c7d5ea");
+          path("M-4-17Q-13-23 0-42Q13-21 4-17Z","#ff8195");
+          path("M-4 -26Q0-35 1-38L6-25L2-27L-2-23Z","#ed4f63",null);
+        });
+        paw(26,96,-.3);paw(102,94,.2,.84);
+        dot(24,30,3,3,red);dot(10,24,2,2,"#47b8a9");break;
+      case 16: // にじいろネコ
+        body(60,light);
+        face(60,50,.9,-.03);
+        for(let i=0;i<4;i++){
+          c.beginPath();c.arc(60,110,31-i*5,Math.PI,2*Math.PI);
+          c.lineWidth=5.5;c.strokeStyle=fur[i];c.stroke();
+        }
+        c.lineWidth=2.1;
+        path("M18 112C3 112 5 96 15 97C17 84 37 86 38 99C50 97 50 112 41 112Z",milk);
+        path("M79 112C68 112 70 97 82 99C83 86 103 84 105 97C115 96 117 112 102 112Z",milk);
+        paw(31,99,.21);paw(89,99,-.21);
+        star(60,105,10);sparkle(58,10,9);
+        sparkle(42,16,5,"#f88458");sparkle(78,14,6,"#9e7acd");break;
     }
     c.restore();
   }
@@ -2543,7 +2922,7 @@
     c.scale(2,2);
     // 丘、草花、星の飾り
     paint(c,"M6 151Q30 79 143 113Q228 33 339 100Q471 64 514 151Z","#deedc7");
-    for (const [x,y,s] of [[17,69,1],[131,40,.8],[258,68,.7],[369,32,1],[496,57,.7],[235,13,.5]]) {
+    for (const [x,y,s] of [[12,47,.85],[135,21,.6],[262,34,.65],[383,16,.6],[496,57,.7],[235,13,.5]]) {
       c.save();c.translate(x,y);c.scale(s,s);
       paint(c,"M0 -11Q2 -2 9 0Q2 2 0 11Q-2 2 -9 0Q-2 -2 0 -11","#eba323");
       c.restore();
@@ -2553,7 +2932,7 @@
       oval(c,x+4,132,4,11,"#85bc65",null,.5);
       oval(c,x,119,4,4,"#f99154");
     }
-    [0,1,2,3].forEach((a)=>drawAnimal(c,a,a,8+a*122,[24,16,23,14][a],134,[-.09,.06,-.04,.1][a]));
+    [0,1,2,3].forEach((a)=>drawAnimal(c,a,a,8+a*125,[27,18,23,17][a],129,[-.07,.05,-.04,.07][a]));
   }
   function el(tag, value, cls) {
     const n=document.createElement(tag);
@@ -2581,21 +2960,21 @@
     const icon=el("canvas",null,"animal");
     icon.width=icon.height=360;
     icon.setAttribute("role","img");
-    icon.setAttribute("aria-label",catName);
+    icon.setAttribute("aria-label",roles[16][0]);
     drawCat(icon.getContext("2d"),0,0,360);
     return icon;
   }
   function catCard(inBook=false) {
     const card=el("div",null,"specimen");
     card.append(catIcon(),el("b",catName));
-    if(inBook) card.append(el("strong","バランス型"),el("small","4つの点数がすべて同じときに登場。全問0点は除きます。"));
+    if(inBook) card.append(el("strong","バランス型"),el("small",roles[16][1]));
     return card;
   }
   function animal(a,b) {
     const icon=el("canvas",null,"animal");
     icon.width=icon.height=360;
     icon.setAttribute("role","img");
-    icon.setAttribute("aria-label",props[b]+"の"+animals[a]);
+    icon.setAttribute("aria-label",roles[a*4+b][0]);
     drawAnimal(icon.getContext("2d"),a,b,0,0,360);
     return icon;
   }
@@ -2895,7 +3274,11 @@
     document.head.append(favicon);
     $("album").append(catCard(true));
     ORDER.forEach((k,a)=>{
-      ORDER.forEach((_,b)=>$("album").append(specimen([a,b])));
+      ORDER.forEach((_,b)=>{
+        const card=specimen([a,b]);
+        card.append(el("p",roles[a*4+b][1],"trait"));
+        $("album").append(card);
+      });
       const label=el("label",TYPES[k].name);
       const input=el("input");
       Object.assign(input,{type:"number",min:"0",max:"30",required:true,id:"num-"+k,inputMode:"numeric"});
