@@ -1336,6 +1336,9 @@
     .with-cast .landscape {max-width:318px}
     .with-cast .welcome-animal .cast-name {margin:0 0 2px;font-size:12px}
   }
+  #title-tap {display:inline-block;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  #title-tap:focus-visible {outline:3px solid #19737e;border-radius:12px}
+
   #album .specimen,#portrait .specimen {display:block;width:100%;color:var(--text);font-family:inherit;line-height:1.65}
   #album .trait {display:block}
   #album .specimen::after {content:"";position:absolute;top:13px;right:15px;width:7px;height:7px;border-right:2px solid #856b5b;border-top:2px solid #856b5b;transform:rotate(45deg)}
@@ -1653,14 +1656,14 @@
   </dialog>
   <section id="screen-start" class="screen active" aria-labelledby="start-title">
     <div class="welcome">
-      <h1 id="start-title"><span class="headline"><span class="four">4</span>タイプ</span><span class="title-end">傾向しらべ</span></h1>
+      <h1 id="start-title"><span id="title-tap" role="button" tabindex="0"><span class="headline"><span class="four">4</span>タイプ</span><span class="title-end">傾向しらべ</span></span></h1>
     <p class="intro" id="intro-line">あなたの「うれしい」は、どんなとき？</p>
       <div class="landscape" role="group" aria-label="4つのタイプのキャラクター紹介">
         <canvas id="friends" width="1040" height="320" hidden aria-hidden="true"></canvas>
         <canvas id="meadow" width="1040" height="320" aria-hidden="true"></canvas>
         <div id="welcome-friends"></div>
       </div>
-      <div class="cast-switch" role="radiogroup" aria-label="キャラモード">
+      <div class="cast-switch" hidden role="radiogroup" aria-label="キャラモード">
         <label><input type="radio" name="cast" id="cast-original" value="original" checked><span><canvas id="cast-default-icon" width="164" height="124" aria-hidden="true"></canvas>いつものキャラ</span></label>
         <label><input type="radio" name="cast" id="cast-stars" value="sol-serena" disabled><span><canvas id="cast-duo-icon" width="164" height="124" aria-hidden="true"></canvas>ソル・セレナ</span></label>
       </div>
@@ -2398,6 +2401,7 @@
   const QUESTION_REVISION=2;
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
+    {version:"2.6.2",date:"2026-12-19",notes:["タイトル画面に小さな隠し機能を追加しました。"]},
     {
       version:"2.6.1", date:"2026-12-19",
       notes:["ソル・セレナモードのスミレを、仲間と同じタッチで描き直しました。"]
@@ -4259,6 +4263,39 @@
     drawAnimal(preview,0,0,-7,12,108);
     drawAnimal(preview,3,3,62,4,114);
     original.checked=true;
+    const trigger=$("title-tap"), controls=stars.closest(".cast-switch");
+    const unlockedKey=key+".unlocked";
+    let unlocked=false, preferred=false, taps=0, failed=false;
+    try {
+      unlocked=localStorage.getItem(unlockedKey)==="1";
+      preferred=unlocked && localStorage.getItem(key)===stars.value;
+    } catch {}
+    function reveal(){
+      controls.hidden=false;
+      trigger.removeAttribute("role");
+      trigger.removeAttribute("tabindex");
+      if(failed) $("cast-error").hidden=false;
+    }
+    if(unlocked) reveal();
+    else {
+      document.addEventListener("click",event=>{
+        if(!trigger.contains(event.target)) taps=0;
+      },true);
+      trigger.onclick=()=>{
+        if(unlocked || ++taps<5) return;
+        unlocked=preferred=true;
+        try {localStorage.setItem(unlockedKey,"1");localStorage.setItem(key,stars.value);} catch {}
+        reveal();
+        if(!stars.disabled) applyMode(true);
+        if(document.activeElement===trigger && !stars.disabled) stars.focus({preventScroll:true});
+      };
+      trigger.onkeydown=e=>{
+        if(e.key==="Enter" || e.key===" "){
+          e.preventDefault();
+          if(!e.repeat) trigger.click();
+        }
+      };
+    }
     const sheets=JSON.parse($("cast-sheets").content.textContent);
     Promise.all(Object.entries(sheets).map(async ([name,data])=>{
       const im=new Image();
@@ -4276,10 +4313,9 @@
         applyMode(stars.checked);
         try {if(duoMode) localStorage.setItem(key,stars.value);else localStorage.removeItem(key);} catch {}
       };
-      let preferred=false;
-      try {preferred=localStorage.getItem(key)===stars.value;} catch {}
+
       if(preferred) applyMode(true);
-    }).catch(()=>{$("cast-error").hidden=false;});
+    }).catch(()=>{failed=true;if(unlocked) $("cast-error").hidden=false;});
   }
   // 120×120 の座標で描く。顔は中心を軸に傾け、手足と持ち物は別に配置する。
   function drawAnimal(c,a,b,x,y,size,tilt=0) {
