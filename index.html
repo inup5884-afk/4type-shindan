@@ -1353,6 +1353,50 @@
     @keyframes light-star {from{transform:scale(.5) rotate(-32deg)}55%{transform:scale(1.32) rotate(8deg)}}
     @keyframes cast-arrival {from{transform:translateY(5px);box-shadow:0 0 0 0 #f990b8aa}to{transform:none;box-shadow:0 0 0 10px #f990b800}}
   }
+  .club-sky,#club-tools {display:none}
+  .with-cast body {background:radial-gradient(ellipse at top,#fff9f4,#f7f1ff 90%)}
+  .with-cast body:before {background-image:radial-gradient(#a47ac533 .85px,transparent 1px)}
+  .with-cast body #hills {filter:hue-rotate(185deg);opacity:.5}
+  .with-cast .welcome {position:relative;isolation:isolate}
+  .with-cast .club-sky {display:block;position:absolute;inset:0 -4px 65px;z-index:-1;overflow:hidden;border-radius:26px;background:radial-gradient(ellipse at 50% 67%,#ffb58e 0%,#e286ab 23%,transparent 57%),linear-gradient(#312757,#75568f 40%,#ea91a5 63%,#533469 75%);box-shadow:0 5px 15px #43275426;pointer-events:none}
+  .with-cast #start-title {color:white;padding-top:12px;text-shadow:0 2px 4px #301842b3;margin-top:4px}
+  .with-cast #start-title .four {color:#ffda80}
+  .with-cast .title-end:after {bottom:0;height:.15em}
+  .with-cast .intro,.with-cast #star-status {color:#fff;text-shadow:0 1px 4px #281036,0 1px 3px #281036}
+  .with-cast #star-status i.lit {background:#ffdf80}
+  .with-cast #meadow {display:none}
+  .with-cast .landscape {margin-bottom:12px}
+  .with-cast .welcome-animal .cast-name {color:white;text-shadow:0 1px 4px #241439}
+  .with-cast .cast-switch {background:#e9ddf3;box-shadow:inset 0 0 0 1px #dfcbea}
+  .with-cast .cast-switch span {color:#614e70}
+  .with-cast .cast-switch #cast-stars:checked+span {color:#883265;background:white;box-shadow:0 2px 8px #6d3b7026,inset 0 0 0 1.5px #c8639a}
+  .with-cast .setup {border-color:#e4d6eb;box-shadow:0 4px 0 #e8daef,0 14px 36px #794f9514}
+  .with-cast .setup legend i {color:#833876;background:#f6e4fa}
+  .with-cast .choices input:checked+span {color:#872959;background:#fff1f7;border-color:#c34079;box-shadow:inset 0 0 0 .6px #c34079}
+  .with-cast .choices input:checked+span .icon {color:#b42e70}
+  .with-cast .choices input:checked+span:before {background:#b83271}
+  .with-cast #btn-start {background:linear-gradient(110deg,#bd3069,#823e9e);box-shadow:0 4px 0 #68285e,0 8px 16px #ad488729}
+  .with-cast #btn-start:hover {filter:brightness(1.08)}
+  .with-cast #btn-start:active {box-shadow:0 1px 0 #68285e}
+  .with-cast .progress-fill {background:linear-gradient(90deg,#ec7f9f,#9553bb)}
+  .with-cast #family-picker input:checked+span {background:#63386c;border-color:#63386c}
+  .with-cast #club-tools {display:flex;align-items:center;gap:8px;width:min(100%,430px);margin:14px auto 0;border:1px solid #dec8e6;padding:0 12px;background:white;color:#895386;border-radius:22px}
+  #club-tools:focus-within {outline:2px solid #895386}
+  #club-query {border:0;outline:none;background:none;padding:0;min-width:0;width:100%;height:44px;font:inherit;font-size:16px;color:#4a304b}
+  #club-reset {min-height:44px;color:#803c74;font-size:14px;white-space:nowrap}
+  .with-cast #album.single-match .specimen:not(:first-child) {grid-column:1/-1;justify-self:center;width:min(100%,280px)}
+  .with-cast #album.single-match .specimen:not(:first-child) .animal {max-width:148px}
+  .with-cast .club-sky:after {content:"";position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(transparent,#35234f 65%)}
+  .with-cast .club-sky {bottom:58px}
+  .with-cast #profile-art {border:3px solid white;box-shadow:0 4px 18px #572c6320;border-radius:50%}
+  .with-cast .profile-scene {background:radial-gradient(ellipse,#fff9,transparent 68%)}
+  .with-cast #profile-voice {display:table;margin:10px auto 14px;padding:8px 14px;background:var(--soft);border-radius:16px}
+  @media(min-width:880px){.with-cast .club-sky{inset:-6px -10px 63px}.with-cast #start-title {font-size:clamp(48px,4.7vw,64px)}}
+  @media(prefers-reduced-motion:no-preference){
+    .with-cast .glints {animation:twinkle 2s ease-in-out 2}
+    @keyframes twinkle {50%{opacity:.35}}
+  }
+
   #album .specimen,#portrait .specimen {display:block;width:100%;color:var(--text);font-family:inherit;line-height:1.65}
   #album .trait {display:block}
   #album .specimen::after {content:"";position:absolute;top:13px;right:15px;width:7px;height:7px;border-right:2px solid #856b5b;border-top:2px solid #856b5b;transform:rotate(45deg)}
@@ -1670,6 +1714,23 @@
   </dialog>
   <section id="screen-start" class="screen active" aria-labelledby="start-title">
     <div class="welcome">
+    <div class="club-sky" aria-hidden="true">
+      <svg viewBox="0 0 400 240" preserveAspectRatio="none" width="100%" height="100%">
+        <defs>
+          <pattern id="star-dust" width="113" height="83" patternUnits="userSpaceOnUse">
+            <g fill="#fff3d6"><circle cx="12" cy="28" r="1"/><circle cx="59" cy="11" r=".8"/><circle cx="35" cy="71" r=".75"/><circle cx="92" cy="53" r="1.15"/><circle cx="85" cy="22" r=".55"/><circle cx="50" cy="47" r=".7"/></g>
+          </pattern>
+          <path id="sky-flare" d="M0 -7Q1 -1 5 0Q1 1 0 7Q-1 1 -5 0Q-1 -1 0 -7" fill="#ffe59b"/>
+          <pattern id="windows" width="10" height="14" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="4" height="7" fill="#ffdda1" opacity=".52"/></pattern>
+          <g id="academy"><path fill="#493365" d="M0 240V148H16V113H13L26 85L39 113H36V148H93L106 134L119 148H210V240Z"/><path fill="url(#windows)" d="M0 157H194V182H0Z"/><circle cx="26" cy="124" r="6" fill="#ffd49b"/><path d="M26 120V124L29 126" fill="none" stroke="#563363"/></g>
+        </defs>
+        <rect width="400" height="240" fill="url(#star-dust)" opacity=".75"/>
+        <path d="M0 59L17 44L42 55L53 34M353 70L375 53L392 62L400 49" stroke="#ffebbd" stroke-opacity=".5" fill="none"/>
+        <g class="glints"><use href="#sky-flare" x="17" y="44"/><use href="#sky-flare" x="42" y="55"/><use href="#sky-flare" x="375" y="53"/><use href="#sky-flare" x="392" y="62"/></g>
+        <path d="M379 10A13 13 0 1 0 392 28A14 14 0 0 1 379 10" fill="#fff1b9"/>
+        <use href="#academy"/><use href="#academy" transform="translate(400 0) scale(-1 1)"/>
+      </svg>
+    </div>
       <h1 id="start-title"><span id="title-tap" role="button" tabindex="0"><span class="headline"><span class="four">4</span>タイプ</span><span class="title-end">傾向しらべ</span></span></h1>
     <div class="intro"><span id="intro-line">あなたの「うれしい」は、どんなとき？</span><span id="star-status" role="status" aria-atomic="true"></span></div>
       <div class="landscape" role="group" aria-label="4つのタイプのキャラクター紹介">
@@ -1729,6 +1790,10 @@
         <dd>全問の合計が換算前で3点以下なら、キャラを決めずに回答のまとめを表示します。</dd>
       </dl>
     </details>
+    <div id="club-tools"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="club-query" type="search" maxlength="50" aria-label="名前や役名で検索" placeholder="名前や役名で検索" autocomplete="off">
+      <button id="club-reset" class="bare" hidden>クリア</button>
+    </div>
     <div id="family-picker" role="radiogroup" aria-label="動物で絞り込む"></div>
     <p class="caption" id="family-count" role="status"></p>
     <div class="grid" id="album"></div>
@@ -2415,6 +2480,7 @@
   const QUESTION_REVISION=2;
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
+    {version:"2.7.0",date:"2026-12-19",notes:["ソル・セレナモードのホームを星空に。図鑑で仲間の名前や役名を検索できるようになりました。"]},
     {version:"2.6.3",date:"2026-12-19",notes:["タイトルに小さな星の演出を加えました。"]},
     {version:"2.6.2",date:"2026-12-19",notes:["タイトル画面に小さな隠し機能を追加しました。"]},
     {
@@ -4250,6 +4316,7 @@
     const picker=$("family-picker");
     function applyMode(on){
       duoMode=on;
+      $("club-query").value="";
       original.checked=!on;
       stars.checked=on;
       document.documentElement.classList.toggle("with-cast",on);
@@ -5533,13 +5600,20 @@
         showCharacter(ids,id,"キャラ図鑑");
       },characterName(id));
     });
+    const query=$("club-query"), reset=$("club-reset");
     const select=key=>{
+      const terms=duoMode?normalizeQuery(query.value).trim().split(/\s+/).filter(Boolean):[];
+      reset.hidden=!query.value;
       let count=0;
       cards.forEach(card=>{
-        card.hidden=key!==-1 && Number(card.dataset.family)!==key;
+        const id=Number(card.dataset.character);
+        const words=normalizeQuery(actorName(id)+" "+characterName(id)+" "+characterType(id));
+        card.hidden=(key!==-1 && Number(card.dataset.family)!==key) || !terms.every(term=>words.includes(term));
         if(!card.hidden) count++;
       });
-      $("family-count").textContent=(key===-1?"全キャラクター":familyLabel(key)+"のキャラクター")+"　"+count+" / "+cards.length;
+      $("album").classList.toggle("single-match",duoMode && count===1);
+      if(!count) $("family-count").textContent="見つかりません。名前やタイプを変えてみてね。";
+      else $("family-count").textContent=(key===-1?"全キャラクター":families[key]+"のキャラクター")+"　"+count+" / "+cards.length;
     };
     ["すべて",...families].forEach((name,i)=>{
       const label=el("label"), input=el("input");
@@ -5548,6 +5622,8 @@
       label.append(input,el("span",name));
       picker.append(label);
     });
+    query.oninput=()=>select(Number(picker.querySelector("input:checked").value));
+    reset.onclick=()=>{query.value="";query.oninput();query.focus();};
     select(-1);
   }
   function initHome(){
