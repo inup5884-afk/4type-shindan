@@ -1339,6 +1339,20 @@
   #title-tap {display:inline-block;width:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   #title-tap:focus-visible {outline:3px solid #19737e;border-radius:12px}
 
+  .welcome .intro {position:relative}
+  #star-status {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.38em;color:#973659;font-weight:800;letter-spacing:.02em;pointer-events:none}
+  .intro.signaling #intro-line {visibility:hidden}
+  #star-status i {width:1.2em;height:1.2em;background:#e4d8cc;clip-path:polygon(50% 0,65% 32%,100% 38%,74% 63%,81% 100%,50% 82%,19% 100%,26% 63%,0 38%,35% 32%)}
+  #star-status i.lit {background:linear-gradient(#ffce39,#f47825)}
+  #star-status b {margin-left:.4em;font-size:.93em}
+  .with-cast .title-end:after {background:linear-gradient(95deg,#ffd371,#ffa6c2,#cdb5ff)}
+  .with-cast #start-title .four {color:#cb3967}
+  @media(prefers-reduced-motion:no-preference){
+    #star-status .new-star {animation:light-star .32s ease-out}
+    .cast-switch.arrived {animation:cast-arrival .46s ease-out}
+    @keyframes light-star {from{transform:scale(.5) rotate(-32deg)}55%{transform:scale(1.32) rotate(8deg)}}
+    @keyframes cast-arrival {from{transform:translateY(5px);box-shadow:0 0 0 0 #f990b8aa}to{transform:none;box-shadow:0 0 0 10px #f990b800}}
+  }
   #album .specimen,#portrait .specimen {display:block;width:100%;color:var(--text);font-family:inherit;line-height:1.65}
   #album .trait {display:block}
   #album .specimen::after {content:"";position:absolute;top:13px;right:15px;width:7px;height:7px;border-right:2px solid #856b5b;border-top:2px solid #856b5b;transform:rotate(45deg)}
@@ -1657,7 +1671,7 @@
   <section id="screen-start" class="screen active" aria-labelledby="start-title">
     <div class="welcome">
       <h1 id="start-title"><span id="title-tap" role="button" tabindex="0"><span class="headline"><span class="four">4</span>タイプ</span><span class="title-end">傾向しらべ</span></span></h1>
-    <p class="intro" id="intro-line">あなたの「うれしい」は、どんなとき？</p>
+    <div class="intro"><span id="intro-line">あなたの「うれしい」は、どんなとき？</span><span id="star-status" role="status" aria-atomic="true"></span></div>
       <div class="landscape" role="group" aria-label="4つのタイプのキャラクター紹介">
         <canvas id="friends" width="1040" height="320" hidden aria-hidden="true"></canvas>
         <canvas id="meadow" width="1040" height="320" aria-hidden="true"></canvas>
@@ -2401,6 +2415,7 @@
   const QUESTION_REVISION=2;
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
+    {version:"2.6.3",date:"2026-12-19",notes:["タイトルに小さな星の演出を加えました。"]},
     {version:"2.6.2",date:"2026-12-19",notes:["タイトル画面に小さな隠し機能を追加しました。"]},
     {
       version:"2.6.1", date:"2026-12-19",
@@ -4270,6 +4285,30 @@
       unlocked=localStorage.getItem(unlockedKey)==="1";
       preferred=unlocked && localStorage.getItem(key)===stars.value;
     } catch {}
+    const status=$("star-status");
+    let hintTimer;
+    function clearHint(){
+      clearTimeout(hintTimer);
+      status.replaceChildren();
+      status.parentElement.classList.remove("signaling");
+    }
+    function signal(){
+      clearHint();
+      status.parentElement.classList.add("signaling");
+      for(let i=0;i<5;i++){
+        const star=document.createElement("i");
+        star.setAttribute("aria-hidden","true");
+        if(i<taps) star.classList.add("lit");
+        if(i===taps-1) star.classList.add("new-star");
+        status.append(star);
+      }
+      if(taps>1){
+        const label=document.createElement("b");
+        label.textContent=taps===5?"ソル・セレナ登場！":"あと"+(5-taps)+"回";
+        status.append(label);
+      }
+      hintTimer=setTimeout(clearHint,taps===1?1300:3200);
+    }
     function reveal(){
       controls.hidden=false;
       trigger.removeAttribute("role");
@@ -4279,15 +4318,21 @@
     if(unlocked) reveal();
     else {
       document.addEventListener("click",event=>{
-        if(!trigger.contains(event.target)) taps=0;
+        if(!trigger.contains(event.target) && taps){ taps=0; clearHint(); }
       },true);
       trigger.onclick=()=>{
-        if(unlocked || ++taps<5) return;
+        if(unlocked) return;
+        taps++;
+        if(taps<5){signal();return;}
+        clearHint();
+        controls.classList.add("arrived");
+        controls.addEventListener("animationend",()=>controls.classList.remove("arrived"),{once:true});
+        const focusSwitch=document.activeElement===trigger;
         unlocked=preferred=true;
         try {localStorage.setItem(unlockedKey,"1");localStorage.setItem(key,stars.value);} catch {}
         reveal();
-        if(!stars.disabled) applyMode(true);
-        if(document.activeElement===trigger && !stars.disabled) stars.focus({preventScroll:true});
+        if(!stars.disabled){applyMode(true);signal();}
+        if(focusSwitch && !stars.disabled) stars.focus({preventScroll:true});
       };
       trigger.onkeydown=e=>{
         if(e.key==="Enter" || e.key===" "){
@@ -4314,7 +4359,7 @@
         try {if(duoMode) localStorage.setItem(key,stars.value);else localStorage.removeItem(key);} catch {}
       };
 
-      if(preferred) applyMode(true);
+      if(preferred){applyMode(true);if(taps===5) signal();}
     }).catch(()=>{failed=true;if(unlocked) $("cast-error").hidden=false;});
   }
   // 120×120 の座標で描く。顔は中心を軸に傾け、手足と持ち物は別に配置する。
