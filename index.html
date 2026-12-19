@@ -1397,6 +1397,24 @@
     @keyframes twinkle {50%{opacity:.35}}
   }
 
+  html:not(.with-cast) .club-part {display:none}
+  #club-summary,#club-core {text-align:left;line-height:1.8;line-break:strict;text-wrap:pretty;font-size:15px;color:#473844}
+  #club-summary {margin:12px auto 0;max-width:36em;padding:10px 14px;border-radius:15px;background:#ffffffd9;border:1px solid var(--tint)}
+  #club-summary p {margin:0}
+  #club-summary p+p {border-top:1px dashed var(--tint);margin-top:9px;padding-top:9px}
+  #club-summary strong {color:var(--tone)}
+  #club-core {margin:0 22px 12px}
+  #reading-nav {display:flex;margin:0 14px 12px;gap:5px;justify-content:center;flex-wrap:wrap}
+  #reading-nav button {font:inherit;font-size:13px;font-weight:bold;padding:6px 9px;min-height:40px;border:none;background:var(--soft);color:var(--tone);border-radius:12px}
+  #reading-nav button:hover {box-shadow:inset 0 0 0 1px var(--tone)}
+  .peer-caption {display:block;color:var(--tone);font-size:14px;margin:4px 0 6px;line-height:1.65}
+  .with-cast .profile-text dd {line-height:1.85;margin-top:5px}
+  .with-cast .profile-text dt {font-size:15px}
+  .with-cast .profile-text dt:not(:first-child) {padding-top:15px;margin-top:14px}
+  html:not(.with-cast) .profile-text #profile-scene-text {margin-top:2px}
+  @media(max-width:380px){#reading-nav {display:grid;grid-template-columns:1fr 1fr}#club-core,#club-summary {font-size:14px}}
+
+  html:not(.with-cast) #part-episode + dd + dt {border:0;margin-top:0;padding-top:0}
   #album .specimen,#portrait .specimen {display:block;width:100%;color:var(--text);font-family:inherit;line-height:1.65}
   #album .trait {display:block}
   #album .specimen::after {content:"";position:absolute;top:13px;right:15px;width:7px;height:7px;border-right:2px solid #856b5b;border-top:2px solid #856b5b;transform:rotate(45deg)}
@@ -1674,13 +1692,28 @@
           <h2 id="character-name"></h2>
           <p id="profile-voice"></p>
         </div>
+        <p id="club-core" hidden></p>
+        <nav id="reading-nav" aria-label="キャラ紹介の目次" hidden>
+          <button type="button" data-section="episode">エピソード</button>
+          <button type="button" data-section="strain">悩んだら</button>
+          <button type="button" data-section="talk">伝え方</button>
+          <button type="button" data-section="diff">読み解き</button>
+        </nav>
         <dl class="profile-text">
+          <dt class="club-part" id="part-episode" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>放課後のひとこま</span></dt>
+          <dd class="club-part" id="club-episode"></dd>
           <dt><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>こんなときに活躍</dt>
           <dd id="profile-scene-text"></dd>
+          <dt class="club-part" id="part-strain" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span>頑張りすぎたとき</span></dt>
+          <dd class="club-part" id="club-strain"></dd>
+          <dt class="club-part" id="part-talk" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-bubble"/></svg><span>気持ちの伝え方</span></dt>
+          <dd class="club-part" id="club-talk"></dd>
           <dt><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>うれしいひと言</dt>
           <dd id="profile-kind"></dd>
           <dt><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>試してみるなら</dt>
           <dd id="profile-tip"></dd>
+          <dt class="club-part" id="part-diff" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>似ている仲間との違い</span></dt>
+          <dd class="club-part" id="club-diff"></dd>
         </dl>
       </div>
       <div class="profile-footer">
@@ -1944,6 +1977,7 @@
       <div id="awards"></div>
       <p class="result-title" id="result-title"><span class="prefix">いちばん強い傾向：</span><span id="result-name"></span></p>
       <p class="result-sub" id="result-sub" hidden></p>
+      <div id="club-summary" hidden></div>
       <div class="result-actions">
         <button id="show-profile" hidden type="button" aria-haspopup="dialog" aria-controls="character"></button>
         <button id="show-reason" type="button" aria-haspopup="dialog" aria-controls="score-reader"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>判定の理由</button>
@@ -2480,6 +2514,7 @@
   const QUESTION_REVISION=2;
   // アプリの表示版は設問の改訂番号や保存形式とは独立。新しい版を先頭に追加する。
   const RELEASES=[
+    {version:"2.8.0",date:"2026-12-19",notes:["ソル・セレナモードの17キャラに、放課後のエピソードや気持ちの伝え方を追加。結果画面でも性格の特徴を読めます。"]},
     {version:"2.7.0",date:"2026-12-19",notes:["ソル・セレナモードのホームを星空に。図鑑で仲間の名前や役名を検索できるようになりました。"]},
     {version:"2.6.3",date:"2026-12-19",notes:["タイトルに小さな星の演出を加えました。"]},
     {version:"2.6.2",date:"2026-12-19",notes:["タイトル画面に小さな隠し機能を追加しました。"]},
@@ -5251,7 +5286,18 @@
     profileLink.hidden=!ids.length;
     const context=ids.length===3 && !pairs.length?"同率の3タイプの基本キャラ":"今回のキャラ";
     const open=id=>showCharacter(ids,id,context);
-    profileLink.replaceChildren(icon("paw"),ids.length>1?"キャラを見比べる":"キャラ紹介");
+    const summary=$("club-summary");
+    summary.replaceChildren();
+    summary.hidden=!duoMode || !ids.length;
+    if(!summary.hidden){
+      for(const id of ids){
+        const p=el("p");
+        if(ids.length>1) p.append(el("strong",actorName(id)+"　"));
+        p.append(clubReadings[actorName(id)].core);
+        summary.append(p);
+      }
+    }
+    profileLink.replaceChildren(icon("paw"),ids.length>1?"キャラを見比べる":duoMode?"詳しく読む":"キャラ紹介");
     profileLink.onclick=ids.length?()=>open(ids[0]):null;
     for(const card of holder.querySelectorAll(".specimen")) {
       const id=Number(card.dataset.character);
@@ -5515,6 +5561,143 @@
     c.restore();
     return canvas;
   }
+  const clubReadings={
+  "セレナ": {
+    "core": "自分のひと言で誰かの表情がふっと緩む。その瞬間がうれしくて、初対面の人同士にも話のきっかけを作ります。",
+    "episode": "放課後の部室で、転校生が入口に立ったまま。セレナは自分が初日に隣の教室へ飛び込んだ話をします。転校生が笑って「実は私も」と続けたら、そこからは聞き役に。自分の失敗を、相手も話せるきっかけに変えられます。",
+    "strain": "返事が短いと「つまらなかったかな」と焦って、もう一つ話を足したくなることも。静かに楽しむ人もいます。次の話題に移る前に、飲み物をひと口飲むくらい待ってみて。",
+    "talk": "盛り上げ役を休みたい日は「今日はみんなの話を聞いていたいな」。いつも明るい人ほど、こう伝えるだけで友だちも話を振りやすくなります。",
+    "diff": "ミオも人を誘うのが得意。セレナはその場で笑い合えたことに、ミオはそこから一緒に何かが始まったことに喜びを感じます。",
+    "peer": "ミオ"
+  },
+  "ミオ": {
+    "core": "「楽しそう」と言った人の背中をそっと押して、やってみたい気持ちをみんなの予定に変えます。仲間が増えるほど、やる気も膨らみます。",
+    "episode": "文化祭の出し物が決まらないとき、ミオは休み時間の落書きを覚えています。「あの地図、宝探しに使えそう。入口だけ描いてみない？」。一人の好きなことから、ほかの人も参加できる企画を育てます。",
+    "strain": "楽しい想像が先へ進むと、相手の「いいね」を参加の約束として受け取ってしまうことがあります。担当表に名前を書く前に、本人の希望を聞くと安心です。",
+    "talk": "「描くのと、アイデアを出すのと、遊びに来るのならどれが楽しそう？」　関わり方を選べる誘い方なら、忙しい友だちも本音を言いやすくなります。",
+    "diff": "リオとミオは同じチームで力を発揮します。ミオが仲間を集めて最初の一歩を作り、リオは途中で勢いが落ちた仲間をもう一度ゴールへ向かわせます。",
+    "peer": "リオ"
+  },
+  "ルオ": {
+    "core": "言葉の行き違いに気づくと、両方の話を聞きたくなります。みんなが「それならわかる」と思える言い方を探すのが得意です。",
+    "episode": "「音楽を流そう」「静かにして」と意見が割れた部室。ルオが理由を聞くと、一人は来客を歓迎したくて、もう一人は説明を聞いてほしかったようです。「入口だけ音楽を流すのは？」と、両方の願いがかなう場所を見つけます。",
+    "strain": "仲介に夢中になるうち、自分がどうしたかったかを忘れがち。気づけば、どちらの意見にも賛成したように受け取られていることもあります。",
+    "talk": "話を整理したら「ここまでは二人の意見。私はこうしたい」と付け足してみて。自分の希望も話し合いの材料にして大丈夫です。",
+    "diff": "スミレは一人の小さな変化を見つけ、理由をゆっくり確かめます。ルオが特に気になるのは、二人の間でどの言葉がすれ違ったかです。",
+    "peer": "スミレ"
+  },
+  "フィオナ": {
+    "core": "相手と過ごした時間をよく覚えていて、その人にしか伝わらない小さな思い出を、贈り物や言葉に込めます。",
+    "episode": "先輩の送別カードに、フィオナが描いたのは雨の日の赤い傘。入部したばかりの頃、先輩が駅まで送ってくれた日の傘です。「あの日から部室に通うのが楽しみになったよ」と添えると、何気ない親切がどれほど支えになったかが届きます。",
+    "strain": "思いを込めたぶん、相手の反応が想像より淡いと寂しくなることがあります。すぐ言葉にできず、家で何度も読み返す人もいます。",
+    "talk": "返事がほしいときは「どの思い出が浮かんだ？」と聞いてみて。感想を待ち続けるより、二人で続きを話すきっかけになります。",
+    "diff": "エトワールも気持ちを表現するのが得意。フィオナは届けたい相手の顔から、エトワールは自分の心が動いた景色から、表現を考え始めます。",
+    "peer": "エトワール"
+  },
+  "リオ": {
+    "core": "チームで目標を達成したい気持ちが強く、仲間の「もう少しでできそう」を見逃しません。努力を言葉にして、次の挑戦を後押しします。",
+    "episode": "発表の練習で仲間がまた同じところで止まりました。リオは「今日はそこまで原稿を見ずに話せたよ」と前回との違いを伝えます。本人にも進歩が見えると、次に練習する一文を一緒に決められます。",
+    "strain": "自分が励まされると頑張れるぶん、疲れている人にもつい「もう一回！」と言いがち。悔しさを聞いてほしいだけのときもあります。",
+    "talk": "「今は一緒に練習する？　それとも少し歩く？」と相手に選んでもらおう。自分が疲れたときも、応援を交代してもらって大丈夫です。",
+    "diff": "ミオは参加してみたくなる入口を作る人。リオは挑戦の途中で、小さな成果を見つけて仲間が続けられるようにする人です。",
+    "peer": "ミオ"
+  },
+  "レオ": {
+    "core": "はっきりした目標があると、今やることを自分で決めて動けます。前の自分を超えたとわかる瞬間が、次の挑戦の原動力です。",
+    "episode": "謎解き大会で最後の一問に間に合わなかったレオ。次の練習では解く時間と答えを書き写す時間を別々に測ります。書き直しが多いとわかると、解答欄の使い方から練習し直します。悔しさを次の行動に変えるのが早い人です。",
+    "strain": "勝敗だけを見ていると、準備が上達していても「負けたから全部だめ」と感じやすくなります。相手の強さや当日の運も結果に影響します。",
+    "talk": "落ち込んだ日は「次も続けること」と「一つ変えること」を仲間と出し合ってみて。反省会でできたことを先に話すと、失敗の相談もしやすくなります。",
+    "diff": "シオンも目標を大切にします。レオはまず一度挑んで手応えをつかみ、シオンは先に残り時間と手段を比べて勝ち筋を考えます。",
+    "peer": "シオン"
+  },
+  "シオン": {
+    "core": "目標が決まると、そこまでの道のりを頭の中で何通りも試します。時間や人手が限られるほど、何を先にするかの判断が光ります。",
+    "episode": "展示まであと三日。ポスターを描く前に、シオンが確かめたのは印刷室の予約です。明日しか空いていないと知り、今日のうちに題名と会場図を完成させ、飾りは印刷後に手で描き足す計画に変えました。",
+    "strain": "頭の中でいくつも案を比べたあとの結論は、周りには突然の指示に聞こえることがあります。理由が見えないと、せっかくの案にも不安が残ります。",
+    "talk": "「明日しか印刷できないから、先に地図を作りたい。困る人はいる？」　判断の決め手と、変更できる部分を一緒に伝えると協力を得やすくなります。",
+    "diff": "レンは作業の仕組みを整えて、誰でも迷わず動けるようにします。シオンが先に考えるのは、今回の条件でどの方法なら目標に届くかです。",
+    "peer": "レン"
+  },
+  "ノワール": {
+    "core": "難しいことにも挑めるのは、やり遂げたい理由が自分の中にあるから。大事な約束を守りながら、最後まで責任を持とうとします。",
+    "episode": "大会前日、難しすぎる問題をそのまま出すかで部員が迷います。ノワールが思い出したのは「初めての人も自力で解ける会にしよう」という約束。難問は残し、希望者が途中で開けられるヒントの封筒を用意しました。",
+    "strain": "守りたいことがあると、やり方を変える提案まで約束を破る話に聞こえがち。全部を一人で引き受けてしまうと、仲間が力を貸す余地も減ります。",
+    "talk": "「最後は自分で解けたと思ってほしい。ヒントの出し方は任せてもいい？」　譲れない点を一つに絞ると、仲間の工夫が生きます。",
+    "diff": "アルカは違和感をきっかけに新しいやり方を試します。ノワールは決めた目的を守るため、難しい局面でも方針を選び直せます。",
+    "peer": "アルカ"
+  },
+  "スミレ": {
+    "core": "いつもの様子を覚えているから、声の調子や返事の間に気づきます。すぐに理由を決めず、相手が話せるタイミングを探します。",
+    "episode": "いつも真っ先に謎を解きに来る友だちが、今日は窓辺で片づけばかり。スミレはみんなの前で理由を聞かず、帰りに隣を歩きます。「今日は見てる方がよかった？」。友だちがぽつりと話したのは、昨日の失敗がまだ気になるということでした。",
+    "strain": "細かい変化に気づくぶん、「さっきの言い方で傷つけたかな」と夜まで考え続けることも。わかっているのは返事が短かったことまで。理由にはいくつもの可能性があります。",
+    "talk": "「帰り、一緒に歩く？　一人で帰りたい日ならまた今度ね」。断れる余地を残して誘ったら、返事を急がせず、自分の予定にも戻っていいのです。",
+    "diff": "ルオが二人の言葉の食い違いをほどくのに対し、スミレは一人の普段との違いを手がかりにします。まだ言葉になっていない気持ちにも目を向けます。",
+    "peer": "ルオ"
+  },
+  "レン": {
+    "core": "物事のつながりをつかんで、誰がどこで迷うかを先回りして考えます。複雑な作業がみんなの手で回り始めると、うれしくなります。",
+    "episode": "貸し出した鍵がいつも行方不明になる部室。レンは借りた人と一緒に、返却までの動きをたどります。返す箱と記録帳が離れていたので、一つの棚にまとめました。これなら初めての当番でも返却の記録を忘れにくくなります。",
+    "strain": "抜けをなくそうと説明を増やすほど、初めての人は何から読めばいいか迷います。相手が自分なりの手順を見つけていることもあります。",
+    "talk": "「一回やってみて、迷ったところだけ教えて」。一緒に試してから説明を足すと、本当に必要な手順が見えてきます。",
+    "diff": "シオンは締め切りに間に合う作戦を立てます。レンは担当が明日入れ替わっても同じように進められるかが気になります。",
+    "peer": "シオン"
+  },
+  "アイリス": {
+    "core": "「どうしてそうなるの？」が頭に浮かぶと、自分で確かめずにはいられません。見たことと想像したことを分けて、仕組みを見つけます。",
+    "episode": "夕方の廊下にだけ現れる不思議な影。アイリスは床に印をつけ、同じ場所を一時間おきに撮影します。太陽の動きに合わせて影が伸びた先をたどると、窓辺の小さな飾りに行き着きました。",
+    "strain": "面白い疑問ほど質問が続き、相手には疑われているように感じられることがあります。困った話を打ち明けた人は、まず気持ちを聞いてほしいのかもしれません。",
+    "talk": "「びっくりしたよね。仕組みが気になるから、一緒に確かめてもいい？」　何に興味を持ったのかを先に伝えると、質問が共同作業の始まりになります。",
+    "diff": "トキ先生も実験が好きです。アイリスは現象を説明できる仕組みを見つけると満足し、トキ先生は説明に合わなかった一例をさらに追いかけます。",
+    "peer": "トキ先生"
+  },
+  "トキ先生": {
+    "core": "一度わかったと思ったことにも、小さな例外があると心に残ります。自分で納得できる説明を求めて、同じ問いに何度でも戻れます。",
+    "episode": "暗号の紙を光に透かすと、一枚だけ文字が薄い。トキ先生は紙の厚さ、インク、光の角度を一つずつ変えて比べます。やがて同じ紙でも折り目の上だけ線が薄く見えると気づき、次の実験用にその一枚を取っておきました。",
+    "strain": "「あと一回」が続くと、食事の時間や、結果を待っている人との約束が後回しに。まだわからない点が一つあるだけで、わかった部分まで伝えにくくなります。",
+    "talk": "「ここまでは確か。残る疑問はこれ」と途中経過を渡そう。次に試す条件を一行残しておけば、いったん休んでも続きから始められます。",
+    "diff": "アイリスが仕組みの発見を楽しむ一方で、トキ先生はその説明がどこまで通用するかを確かめたい人です。例外が見つかると、新しい問いが生まれます。",
+    "peer": "アイリス"
+  },
+  "エトワール": {
+    "core": "心が動いた瞬間を、音や色や言葉に置き換えて誰かと分かち合います。相手から思いがけない感想が返ってくると、表現の幅が広がります。",
+    "episode": "夕立のあとの運動場を見て、エトワールは短い曲を作りました。友だちに聴かせると「水たまりに光が跳ねてるみたい」。その言葉が気に入って、高い音を一つ足します。聴いた人の感じ方も作品の一部になります。",
+    "strain": "大切な作品ほど、感想が一言だけだと自分まで軽く扱われた気がすることがあります。相手も何を言えばいいか迷っているのかもしれません。",
+    "talk": "「最初にどんな景色が浮かんだ？」と聞いてみて。うまくできたかを尋ねるより、伝わったものを知る手がかりが増えます。",
+    "diff": "フィオナは特定の相手との思い出から言葉を選びます。エトワールはまず自分の感動を形にして、そこから誰かと気持ちが通じる瞬間を待ちます。",
+    "peer": "フィオナ"
+  },
+  "アルカ": {
+    "core": "「こうだったらいいのに」という思いが、すぐに試してみる力になります。実際に見せることで、周りの人にも変化を想像してもらえます。",
+    "episode": "会議では毎回同じ人だけが発言しています。アルカは次の集まりに小さな紙を持ってきて、最初の三分だけ全員が無記名で案を書けるようにしました。普段は聞き役の後輩から、その日の一番人気の案が出ました。",
+    "strain": "変えたい気持ちが強いと、今の方法を大切にしてきた人の工夫を見落とすことがあります。意外な反対に出会ったら、何を残したいのかを聞く好機です。",
+    "talk": "「今の自由な話し合いは残して、最初の三分だけ試してみない？」　試す期間と、合わなければ戻せることを伝えると、一緒に動く人が増えます。",
+    "diff": "ノワールは仲間との約束を守り抜くことに力を注ぎます。アルカは今のやり方に疑問を感じたとき、理想に近づく最初の実験を始めます。",
+    "peer": "ノワール"
+  },
+  "ミシェル": {
+    "core": "選択に迷うとき、自分が何を大切にしているかをじっくり考えます。誰もが当たり前だと思っていた言葉に、別の意味を見つける人です。",
+    "episode": "「公平に当番を決めよう」と言うと全員が賛成。でも同じ回数にする案と、忙しさに合わせる案で割れました。ミシェルは「回数と負担、どっちをそろえたい？」と問いかけます。短い仕事と長い仕事を組み合わせる案がそこから生まれました。",
+    "strain": "全員が納得する理由を見つけようとすると、小さな決断にも時間がかかります。考えている間の沈黙が、周りには反対の合図に見えることもあります。",
+    "talk": "「今はこの案がいいと思う。負担の偏りだけ、来週もう一度見たいな」。一度決めても考え直せる機会があれば、迷いを抱えたままでも前へ進めます。",
+    "diff": "トキ先生は観察や実験から確かな説明を探します。ミシェルが掘り下げたいのは、同じ事実を前にしても人によって判断が分かれる理由です。",
+    "peer": "トキ先生"
+  },
+  "ソル": {
+    "core": "心の中に「こう仕上げたい」という景色があり、細かな違いにも気づきます。自分の感覚と目の前のものがぴたりと重なる瞬間が、いちばんの喜びです。",
+    "episode": "部室のポスターを描くソルは、夕焼けの紫を何度も塗り直しています。描きたいのは、謎が解けて顔を上げたとき、もう日が暮れていたあの感じ。窓に明かりを一つ描き足すと、ようやく筆を置いて笑いました。",
+    "strain": "完成の基準が自分の中にあるので、周りから「もう十分」と言われても手が止まらないことがあります。直すところばかり見えてきたら、最初に表したかったものを思い出してみて。",
+    "talk": "「色はもう少し自分で考えたい。文字の読みやすさを見てくれる？」　大切にしたい部分と助けてほしい部分を分ければ、自分らしさを守りながら人の力も借りられます。",
+    "diff": "エトワールは誰かの反応を受けて表現を広げます。ソルは一人で見返したときにも「これだ」と思えるかを、仕上がりの目印にします。",
+    "peer": "エトワール"
+  },
+  "ベル": {
+    "core": "今回は、人とつながる喜び、やり遂げる喜び、わかる喜び、自分らしく作る喜びの点数が同じでした。どの喜びが顔を出すか、場面を変えて見てみましょう。",
+    "episode": "文化祭の帰り道、ベルは部室で四枚の写真を見つけました。友だちと笑った一枚、完売の札、謎が解けたメモ、自分で描いた看板。一枚だけ机に飾るなら、今日はどれを選びますか？　その理由に、今の自分が大切にしたいことが表れます。",
+    "strain": "合計が同じでも、どの質問に強くうなずいたかは人それぞれ。学校では達成感がうれしくて、家では自分の好きなことに集中したい日もあります。毎回四つを同じように満たす必要はありません。",
+    "talk": "迷ったら「今日はみんなと過ごしたい。明日は一人で仕上げたい」と、時間を分けて伝えてみて。いくつもある希望から、まず一つ選びやすくなります。",
+    "diff": "ベルが登場するのは、四つの点数が同じで、すべてが0点ではないときです。点数の高さや場面ごとの違いまではこの名前だけではわかりません。いちばん最近うれしかった出来事を、四枚の写真に重ねてみてください。"
+  }
+};
   let profileIds=[],profileIndex=0;
   function renderCharacter() {
     const id=profileIds[profileIndex], dialog=$("character");
@@ -5533,6 +5716,16 @@
     $("profile-scene-text").textContent=scene;
     $("profile-kind").textContent="「"+kind+"」";
     $("profile-tip").textContent=tip;
+    const reading=duoMode?clubReadings[actorName(id)]:null;
+    $("club-core").hidden=$("reading-nav").hidden=!reading;
+    for(const key of ["core","episode","strain","talk","diff"]) $("club-"+key).textContent=reading?.[key]||"";
+    if(reading?.peer){
+      const peer=classmates.indexOf(reading.peer);
+      const caption=el("strong",reading.peer+"（"+characterType(peer).replace("の基本キャラ","")+"）・"+characterName(peer),"peer-caption");
+      $("club-diff").prepend(caption);
+    }
+    $("part-diff").querySelector("span").textContent=id===16?"同点の読み解き方":"似ている仲間との違い";
+    $("part-strain").querySelector("span").textContent=id===16?"場面によって変わること":"頑張りすぎたとき";
     $("profile-content").scrollTop=0;
   }
   function showCharacter(ids,id,title) {
@@ -5552,6 +5745,13 @@
   }
   function setupCharacterGuide(){
     const dialog=$("character");
+    $("reading-nav").querySelectorAll("button").forEach(button=>{
+      button.onclick=()=>{
+        const target=$("part-"+button.dataset.section), area=$("profile-content");
+        area.scrollTop+=target.getBoundingClientRect().top-area.getBoundingClientRect().top-12;
+        target.focus({preventScroll:true});
+      };
+    });
     const turn=step=>{
       if(profileIds.length<2) return;
       profileIndex=(profileIndex+step+profileIds.length)%profileIds.length;
